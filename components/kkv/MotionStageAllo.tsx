@@ -16,13 +16,13 @@ export function MotionStageAllo({ v, endRef }: { v: any; endRef: Ref<HTMLSpanEle
         </rect>
       </svg>
       <div style={{ opacity: v.o.s0 }}>
-        <div aria-hidden="true" style={{ position: "absolute", left: "50%", top: "700px", transform: "translateX(-50%)", whiteSpace: "nowrap", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "150px", lineHeight: "1", letterSpacing: "-0.06em", color: "transparent", WebkitTextStroke: "1.5px #2e2b35" }}>
+        <div aria-hidden="true" style={{ position: "absolute", left: "50%", top: `${700 * v.ky}px`, transform: "translateX(-50%)", whiteSpace: "nowrap", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "150px", lineHeight: "1", letterSpacing: "-0.06em", color: "transparent", WebkitTextStroke: "1.5px #2e2b35" }}>
           {"andormarcsi"}
         </div>
-        <p style={{ position: "absolute", left: "20px", top: "92px", margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
+        <p style={{ position: "absolute", left: "20px", top: `${92 * v.ky}px`, margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
           {"CLAUDE KKV-KNAK · ANDOR MARCSI"}
         </p>
-        <h1 style={{ position: "absolute", left: "18px", top: "116px", margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "52px", lineHeight: "0.96", letterSpacing: "-0.05em", color: "#ffffff" }}>
+        <h1 style={{ position: "absolute", left: "18px", top: `${116 * v.ky}px`, margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "52px", lineHeight: "0.96", letterSpacing: "-0.05em", color: "#ffffff" }}>
           <span style={{ display: "block" }}>
             {"Kevesebb"}
           </span>
@@ -33,65 +33,65 @@ export function MotionStageAllo({ v, endRef }: { v: any; endRef: Ref<HTMLSpanEle
             {"több ügyfél."}
           </span>
         </h1>
-        <div style={{ position: "absolute", left: "20px", top: "636px", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.12em", color: "#ffffff" }}>
+        <div style={{ position: "absolute", left: "20px", top: `${636 * v.ky}px`, fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.12em", color: "#ffffff" }}>
           {"> IDŐT SPÓROLÓ RUTINOK · "}{v.pct}{"%"}
           <span className="ma-caret" style={{ display: "inline-block", width: "8px", height: "13px", marginLeft: "6px", verticalAlign: "-2px", background: "#e47a52" }}>
           </span>
         </div>
-        <div style={{ position: "absolute", left: "20px", top: "662px", fontFamily: "'DM Mono', monospace", fontSize: "10px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
+        <div style={{ position: "absolute", left: "20px", top: `${662 * v.ky}px`, fontFamily: "'DM Mono', monospace", fontSize: "10px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
           {"GÖRGESS – A PONT VEZET ↓"}
         </div>
       </div>
-      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", opacity: v.o.s2 }}>
-        <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", clipPath: `inset(0 0 0 ${v.wipe.x}px)` }}>
-          <div style={{ position: "absolute", left: "0", top: "112px", whiteSpace: "nowrap", transform: `translateX(${v.rows.a}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "transparent", WebkitTextStroke: "1.5px #6f6a78" }}>
+      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, opacity: v.o.s2 }}>
+        <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, clipPath: `inset(0 0 0 ${v.wipe.x}px)` }}>
+          <div style={{ position: "absolute", left: "0", top: `${112 * v.ky}px`, whiteSpace: "nowrap", transform: `translateX(${v.rows.a}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "transparent", WebkitTextStroke: "1.5px #6f6a78" }}>
             {"KÉZZEL · KÉZZEL · KÉZZEL · KÉZZEL · KÉZZEL ·"}
           </div>
-          <div style={{ position: "absolute", left: "0", top: "362px", whiteSpace: "nowrap", transform: `translateX(${v.rows.b}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "transparent", WebkitTextStroke: "1.5px #6f6a78" }}>
+          <div style={{ position: "absolute", left: "0", top: `${362 * v.ky}px`, whiteSpace: "nowrap", transform: `translateX(${v.rows.b}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "transparent", WebkitTextStroke: "1.5px #6f6a78" }}>
             {"ÓRÁKIG · ÓRÁKIG · ÓRÁKIG · ÓRÁKIG · ÓRÁKIG ·"}
           </div>
-          <div style={{ position: "absolute", left: "0", top: "560px", whiteSpace: "nowrap", transform: `translateX(${v.rows.c}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "transparent", WebkitTextStroke: "1.5px #6f6a78" }}>
+          <div style={{ position: "absolute", left: "0", top: `${560 * v.ky}px`, whiteSpace: "nowrap", transform: `translateX(${v.rows.c}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "transparent", WebkitTextStroke: "1.5px #6f6a78" }}>
             {"KÉZZEL · KÉZZEL · KÉZZEL · KÉZZEL · KÉZZEL ·"}
           </div>
-          <div style={{ position: "absolute", left: "75px", top: "250px", width: "240px", height: "300px", opacity: v.o.s2card }}>
+          <div style={{ position: "absolute", left: "75px", top: `${250 * v.ky}px`, width: "240px", height: "300px", opacity: v.o.s2card }}>
             <img src="/marcsi-fej.webp" alt="Andor Marcsi, fekete-fehérben" style={{ width: "240px", height: "300px", objectFit: "contain", filter: "grayscale(1)", display: "block" }} />
             <span style={{ position: "absolute", left: "50%", bottom: "-14px", transform: "translateX(-50%)", whiteSpace: "nowrap", padding: "6px 12px", borderRadius: "999px", background: "#141216", color: "#ffffff", fontFamily: "'DM Mono', monospace", fontSize: "10px", letterSpacing: "0.14em" }}>
               {"ELŐTTE · KÉZZEL"}
             </span>
           </div>
         </div>
-        <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", clipPath: `inset(0 ${v.wipe.r}px 0 0)` }}>
-          <div style={{ position: "absolute", left: "0", top: "112px", whiteSpace: "nowrap", transform: `translateX(${v.rows.a}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "#ffffff" }}>
+        <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, clipPath: `inset(0 ${v.wipe.r}px 0 0)` }}>
+          <div style={{ position: "absolute", left: "0", top: `${112 * v.ky}px`, whiteSpace: "nowrap", transform: `translateX(${v.rows.a}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "#ffffff" }}>
             {"GYORSABBAN · GYORSABBAN · GYORSABBAN ·"}
           </div>
-          <div style={{ position: "absolute", left: "0", top: "362px", whiteSpace: "nowrap", transform: `translateX(${v.rows.b}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "#e47a52" }}>
+          <div style={{ position: "absolute", left: "0", top: `${362 * v.ky}px`, whiteSpace: "nowrap", transform: `translateX(${v.rows.b}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "#e47a52" }}>
             {"ELŐRÉBB · ELŐRÉBB · ELŐRÉBB · ELŐRÉBB ·"}
           </div>
-          <div style={{ position: "absolute", left: "0", top: "560px", whiteSpace: "nowrap", transform: `translateX(${v.rows.c}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "#ffffff" }}>
+          <div style={{ position: "absolute", left: "0", top: `${560 * v.ky}px`, whiteSpace: "nowrap", transform: `translateX(${v.rows.c}px)`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "74px", lineHeight: "1", letterSpacing: "-0.04em", color: "#ffffff" }}>
             {"GYORSABBAN · GYORSABBAN · GYORSABBAN ·"}
           </div>
-          <div style={{ position: "absolute", left: "75px", top: "250px", width: "240px", height: "300px", opacity: v.o.s2card }}>
+          <div style={{ position: "absolute", left: "75px", top: `${250 * v.ky}px`, width: "240px", height: "300px", opacity: v.o.s2card }}>
             <img src="/marcsi-fej.webp" alt="Andor Marcsi, színesben" style={{ width: "240px", height: "300px", objectFit: "contain", display: "block" }} />
             <span style={{ position: "absolute", left: "50%", bottom: "-14px", transform: "translateX(-50%)", whiteSpace: "nowrap", padding: "6px 12px", borderRadius: "999px", background: "#e47a52", color: "#141216", fontFamily: "'DM Mono', monospace", fontSize: "10px", letterSpacing: "0.14em" }}>
               {"UTÁNA · ELŐRÉBB"}
             </span>
           </div>
         </div>
-        <p style={{ position: "absolute", left: "24px", right: "24px", top: "710px", margin: "0", textAlign: "center", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "700", fontSize: "18px", lineHeight: "1.25", letterSpacing: "-0.02em", color: "#ffffff" }}>
+        <p style={{ position: "absolute", left: "24px", right: "24px", top: `${710 * v.ky}px`, margin: "0", textAlign: "center", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "700", fontSize: "18px", lineHeight: "1.25", letterSpacing: "-0.02em", color: "#ffffff" }}>
           {"Amíg a konkurencia még gépel, te már a következő ügyfélnél tartasz."}
         </p>
       </div>
-      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", opacity: v.o.s3 }}>
-        <p style={{ position: "absolute", left: "20px", top: "92px", margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
+      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, opacity: v.o.s3 }}>
+        <p style={{ position: "absolute", left: "20px", top: `${92 * v.ky}px`, margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
           {"AMIT MEGTANULSZ"}
         </p>
-        <h2 style={{ position: "absolute", left: "18px", top: "112px", margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "40px", lineHeight: "1", letterSpacing: "-0.045em", color: "#ffffff" }}>
+        <h2 style={{ position: "absolute", left: "18px", top: `${112 * v.ky}px`, margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "40px", lineHeight: "1", letterSpacing: "-0.045em", color: "#ffffff" }}>
           {"A káoszból "}
           <span style={{ color: "#f4a582" }}>
             {"rend."}
           </span>
         </h2>
-        <p style={{ position: "absolute", left: "20px", top: "166px", margin: "0", width: "340px", fontSize: "14px", lineHeight: "1.5", color: "#c8c4cf" }}>
+        <p style={{ position: "absolute", left: "20px", top: `${166 * v.ky}px`, margin: "0", width: "340px", fontSize: "14px", lineHeight: "1.5", color: "#c8c4cf" }}>
           {"Megmutatom, hogyan add át Claude-nak a piszkozatot – és mi marad nálad."}
         </p>
         {(v.cards || []).map((c: any, cIdx: number) => (
@@ -122,24 +122,24 @@ export function MotionStageAllo({ v, endRef }: { v: any; endRef: Ref<HTMLSpanEle
             </div>
           </Fragment>
         ))}
-        <span style={{ position: "absolute", left: "86px", top: "700px", height: "38px", padding: "0 14px", borderRadius: "999px", borderBottomLeftRadius: "6px", background: "#ffffff", color: "#141216", display: "inline-flex", alignItems: "center", fontWeight: "700", fontSize: "13px", opacity: v.o.s3av }}>
+        <span style={{ position: "absolute", left: "86px", top: `${700 * v.ky}px`, height: "38px", padding: "0 14px", borderRadius: "999px", borderBottomLeftRadius: "6px", background: "#ffffff", color: "#141216", display: "inline-flex", alignItems: "center", fontWeight: "700", fontSize: "13px", opacity: v.o.s3av }}>
           {"Megmutatom, hogyan."}
         </span>
-        <p style={{ position: "absolute", left: "20px", right: "20px", top: "636px", margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "700", fontSize: "17px", lineHeight: "1.25", letterSpacing: "-0.02em", color: "#ffffff", opacity: v.o.s3cap }}>
+        <p style={{ position: "absolute", left: "20px", right: "20px", top: `${636 * v.ky}px`, margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "700", fontSize: "17px", lineHeight: "1.25", letterSpacing: "-0.02em", color: "#ffffff", opacity: v.o.s3cap }}>
           {"Ugyanaz a munka. Csak már nem te gépeled végig."}
         </p>
       </div>
-      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", opacity: v.o.chat }}>
-        <p style={{ position: "absolute", left: "20px", top: "92px", margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
+      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, opacity: v.o.chat }}>
+        <p style={{ position: "absolute", left: "20px", top: `${92 * v.ky}px`, margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
           {"ÍGY NÉZ KI A GYAKORLATBAN"}
         </p>
-        <h2 style={{ position: "absolute", left: "18px", top: "112px", margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "40px", lineHeight: "1", letterSpacing: "-0.045em", color: "#ffffff" }}>
+        <h2 style={{ position: "absolute", left: "18px", top: `${112 * v.ky}px`, margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "40px", lineHeight: "1", letterSpacing: "-0.045em", color: "#ffffff" }}>
           {"Egy kérés. "}
           <span style={{ color: "#f4a582" }}>
             {"Kész ajánlat."}
           </span>
         </h2>
-        <div style={{ position: "absolute", left: "20px", top: "222px", width: "350px", height: "520px", boxSizing: "border-box", borderRadius: "22px", background: "#1d1a20", border: "1px solid #2e2b35" }}>
+        <div style={{ position: "absolute", left: "20px", top: `${222 * v.ky}px`, width: "350px", height: `${v.chatCard.h}px`, boxSizing: "border-box", borderRadius: "22px", background: "#1d1a20", border: "1px solid #2e2b35" }}>
           <div style={{ position: "absolute", left: "18px", right: "18px", top: "16px", display: "flex", alignItems: "center", gap: "8px" }}>
             <span style={{ width: "9px", height: "9px", borderRadius: "50%", background: "#e47a52" }}>
             </span>
@@ -155,7 +155,7 @@ export function MotionStageAllo({ v, endRef }: { v: any; endRef: Ref<HTMLSpanEle
           <div style={{ position: "absolute", right: "16px", top: "68px", width: "270px", boxSizing: "border-box", padding: "12px 14px", borderRadius: "18px", borderBottomRightRadius: "6px", background: "#2e2b35", fontSize: "14px", lineHeight: "1.45", color: "#ffffff" }}>
             {"Írj árajánlatot egy új ügyfélnek: 3 napos irodafestés, anyaggal együtt. Barátságos, de határozott hangnemben."}
           </div>
-          <div style={{ position: "absolute", left: "16px", top: "410px", display: "flex", gap: "6px", opacity: v.o.chips }}>
+          <div style={{ position: "absolute", left: "16px", top: `${v.chatCard.chips}px`, display: "flex", gap: "6px", opacity: v.o.chips }}>
             <span style={{ height: "30px", padding: "0 11px", borderRadius: "999px", border: "1px solid #4a4652", display: "inline-flex", alignItems: "center", fontSize: "12px" }}>
               {"Rövidebben"}
             </span>
@@ -180,19 +180,20 @@ export function MotionStageAllo({ v, endRef }: { v: any; endRef: Ref<HTMLSpanEle
           </div>
         </div>
       </div>
-      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", background: "#f4efe8", clipPath: `circle(${v.flood.r}px at ${v.flood.x}px ${v.flood.y}px)`, opacity: v.flood.op }}>
+      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, background: "#f4efe8", clipPath: `circle(${v.flood.r}px at ${v.flood.x}px ${v.flood.y}px)`, opacity: v.flood.op }}>
       </div>
-      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", opacity: v.o.s4, color: "#141216" }}>
-        <p style={{ position: "absolute", left: "20px", top: "92px", margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#141216" }}>
+      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, opacity: v.o.s4, color: "#141216" }}>
+        <p style={{ position: "absolute", left: "20px", top: `${92 * v.ky}px`, margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#141216" }}>
           {"KI TANÍT?"}
         </p>
-        <h2 style={{ position: "absolute", left: "18px", top: "112px", margin: "0", width: "350px", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "34px", lineHeight: "1.02", letterSpacing: "-0.045em", color: "#141216" }}>
+        <h2 style={{ position: "absolute", left: "18px", top: `${112 * v.ky}px`, margin: "0", width: "350px", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "34px", lineHeight: "1.02", letterSpacing: "-0.045em", color: "#141216" }}>
           {"Nem elméletet tanítok. "}
           <span style={{ color: "#a8471f" }}>
             {"Működő folyamatot."}
           </span>
         </h2>
-        <svg aria-hidden="true" className="ma-spin" width="340" height="340" viewBox="0 0 340 340" style={{ position: "absolute", left: "25px", top: "300px", overflow: "visible" }}>
+        <div aria-hidden="true" style={{ position: "absolute", left: "25px", top: `${300 * v.ky}px`, width: "340px", height: "340px", transform: `scale(${v.ky})`, transformOrigin: "50% 0" }}>
+        <svg className="ma-spin" width="340" height="340" viewBox="0 0 340 340" style={{ overflow: "visible" }}>
           <defs>
             <path id="maRingP" d="M170,170 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0">
             </path>
@@ -203,26 +204,27 @@ export function MotionStageAllo({ v, endRef }: { v: any; endRef: Ref<HTMLSpanEle
             </textPath>
           </text>
         </svg>
-        <p style={{ position: "absolute", left: "20px", top: "668px", margin: "0", width: "350px", fontSize: "15px", lineHeight: "1.55", color: "#39363f" }}>
+        </div>
+        <p style={{ position: "absolute", left: "20px", top: `${668 * v.ky}px`, margin: "0", width: "350px", fontSize: "15px", lineHeight: "1.55", color: "#39363f" }}>
           {"Amit az ügyfeleimnél beállítok és bevált, azt tanítom meg neked – lépésről lépésre."}
         </p>
       </div>
-      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", opacity: v.o.s5, pointerEvents: v.o.s5pe }}>
-        <p style={{ position: "absolute", left: "20px", top: "104px", margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
+      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, opacity: v.o.s5, pointerEvents: v.o.s5pe }}>
+        <p style={{ position: "absolute", left: "20px", top: `${128 * v.ky + -24}px`, margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
           {"KÉSZEN ÁLLSZ?"}
         </p>
-        <div style={{ position: "absolute", left: "16px", top: "128px", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "92px", lineHeight: "1", letterSpacing: "-0.055em", whiteSpace: "nowrap", color: "#ffffff" }}>
+        <div style={{ position: "absolute", left: "16px", top: `${128 * v.ky + 0}px`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "92px", lineHeight: "1", letterSpacing: "-0.055em", whiteSpace: "nowrap", color: "#ffffff" }}>
           {"Kezdjük"}
           <span ref={endRef} style={{ display: "inline-block", width: "24px", height: "24px", marginLeft: "6px", borderRadius: "50%", background: "#e47a52", opacity: v.endAnchorOp }}>
           </span>
         </div>
-        <div style={{ position: "absolute", left: "20px", top: "236px", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "28px", lineHeight: "1", letterSpacing: "-0.04em", color: "#f4a582" }}>
+        <div style={{ position: "absolute", left: "20px", top: `${128 * v.ky + 108}px`, fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "28px", lineHeight: "1", letterSpacing: "-0.04em", color: "#f4a582" }}>
           {"Legyél a csapat tagja."}
         </div>
-        <p style={{ position: "absolute", left: "20px", top: "280px", margin: "0", width: "350px", fontSize: "15px", lineHeight: "1.55", color: "#c8c4cf" }}>
+        <p style={{ position: "absolute", left: "20px", top: `${128 * v.ky + 152}px`, margin: "0", width: "350px", fontSize: "15px", lineHeight: "1.55", color: "#c8c4cf" }}>
           {"Havi 14 990 Ft: 77 lecke (hetente 2 új), letölthető skillek és útmutatók, és AI-segéd, ha elakadsz."}
         </p>
-        <div style={{ position: "absolute", left: "20px", right: "20px", top: "372px", display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div style={{ position: "absolute", left: "20px", right: "20px", top: `${128 * v.ky + 244}px`, display: "flex", flexDirection: "column", gap: "10px" }}>
           <a href="/elofizetes" style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "54px", borderRadius: "999px", background: "#e47a52", color: "#141216", fontWeight: "700", fontSize: "16px", textDecoration: "none" }}>
             {"Csatlakozom – 14 990 Ft/hó"}
           </a>
@@ -252,19 +254,19 @@ export function MotionStageAllo({ v, endRef }: { v: any; endRef: Ref<HTMLSpanEle
         <img src="/marcsi-fej.webp" alt="Andor Marcsi" style={{ position: "absolute", left: "0", top: "0", width: "100%", height: "100%", objectFit: "contain", opacity: v.m.a }} />
         <img src="/marcsi-fej.webp" alt="" style={{ position: "absolute", left: "0", top: "0", width: "100%", height: "100%", objectFit: "contain", filter: "grayscale(1)", opacity: v.m.b }} />
       </div>
-      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: "844px", opacity: v.o.s1 }}>
-        <p style={{ position: "absolute", left: "20px", top: "92px", margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#141216", opacity: v.o.s1sub }}>
+      <div style={{ position: "absolute", left: "0", top: "0", width: "390px", height: `${844 * v.ky}px`, opacity: v.o.s1 }}>
+        <p style={{ position: "absolute", left: "20px", top: `${92 * v.ky}px`, margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "11px", letterSpacing: "0.14em", color: "#141216", opacity: v.o.s1sub }}>
           {"AMIHEZ NEM KELL PROGRAMOZÓ"}
         </p>
-        <div style={{ position: "absolute", left: `${v.s1.a}px`, top: "120px", whiteSpace: "nowrap", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "112px", lineHeight: "1", letterSpacing: "-0.055em", color: "#141216" }}>
+        <div style={{ position: "absolute", left: `${v.s1.a}px`, top: `${120 * v.ky}px`, whiteSpace: "nowrap", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "112px", lineHeight: "1", letterSpacing: "-0.055em", color: "#141216" }}>
           {"kód"}
         </div>
-        <div style={{ position: "absolute", left: `${v.s1.b}px`, top: "228px", whiteSpace: "nowrap", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "96px", lineHeight: "1", letterSpacing: "-0.055em", color: "#141216" }}>
+        <div style={{ position: "absolute", left: `${v.s1.b}px`, top: `${120 * v.ky + 106}px`, whiteSpace: "nowrap", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "96px", lineHeight: "1", letterSpacing: "-0.055em", color: "#141216" }}>
           {"nélkül"}
           <span className="ma-dotb" style={{ display: "inline-block", width: "0.17em", height: "0.17em", marginLeft: "0.03em", borderRadius: "50%", background: "#ffffff" }}>
           </span>
         </div>
-        <p style={{ position: "absolute", left: "20px", top: "668px", margin: "0", width: "350px", fontSize: "16px", lineHeight: "1.5", color: "#141216", opacity: v.o.s1sub }}>
+        <p style={{ position: "absolute", left: "20px", top: `${668 * v.ky}px`, margin: "0", width: "350px", fontSize: "16px", lineHeight: "1.5", color: "#141216", opacity: v.o.s1sub }}>
           {"Nem kell programozónak lenned. Ha tudsz e-mailt írni, Claude-dal is tudsz dolgozni – megmutatom, hogyan."}
         </p>
       </div>
