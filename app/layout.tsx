@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthHashRedirect } from '@/components/AuthHashRedirect';
 import { CookieConsent } from '@/components/CookieConsent';
@@ -13,7 +13,10 @@ export const metadata: Metadata = {
   // Alapértelmezés minden oldalra; a megosztási kép az app/opengraph-image.png (a /polysuli alatt saját).
   openGraph: { siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website' },
   twitter: { card: 'summary_large_image' },
+  appleWebApp: { capable: true, title: 'andormarcsi', statusBarStyle: 'black-translucent' },
 };
+
+export const viewport: Viewport = { themeColor: '#141216', viewportFit: 'cover' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
