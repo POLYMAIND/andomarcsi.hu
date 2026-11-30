@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
+import { AdminCourseTable } from '@/components/AdminCourseTable';
+import { AdminEnrollmentTable } from '@/components/AdminEnrollmentTable';
+import { SalesChart, type SalesDay } from '@/components/SalesChart';
 import { requireAdmin } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
-import { formatDate, formatHuf, toolColor, formatMoney } from '@/lib/format';
+import { formatDate, formatHuf, formatMoney } from '@/lib/format';
 import { courseStatus, soonLabel, withStartAll, type Course, type Lesson } from '@/lib/types';
 
 export const metadata: Metadata = { title: 'Admin' };
@@ -18,15 +21,48 @@ function weekStart(offsetWeeks = 0) {
   return d;
 }
 
+// Budapesti naptári nap (YYYY-MM-DD)
+const bpDay = (d: Date | string) => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' });
+
+// Napi eladások az utolsó `n` napra (a grafikon az utolsó 7/30/90 napot és az előző ugyanannyit mutatja).
+// Kurzuseladás: Stripe-os beiratkozások; előfizetés: a havi tagság sikeres terhelései (minden terhelésről számla-sor készül).
+type Pay = { created_at: string; amount_huf: number };
+function dailySales(paid: Pay[], subPays: Pay[], n = 180): SalesDay[] {
+  const today = bpDay(new Date());
+  const base = new Date(`${today}T12:00:00Z`).getTime();
+  const days: SalesDay[] = Array.from({ length: n }, (_, i) => ({
+    date: new Date(base - (n - 1 - i) * DAY).toISOString().slice(0, 10),
+    revenue: 0,
+    orders: 0,
+    subRevenue: 0,
+    subPayments: 0,
+  }));
+  const idx = new Map(days.map((d, i) => [d.date, i]));
+  for (const e of paid) {
+    const i = idx.get(bpDay(e.created_at));
+    if (i == null || !(e.amount_huf > 0)) continue; // a csomag tartalmának 0 Ft-os sorai nem rendelések
+    days[i].revenue += e.amount_huf;
+    days[i].orders += 1;
+  }
+  for (const e of subPays) {
+    const i = idx.get(bpDay(e.created_at));
+    if (i == null || !(e.amount_huf > 0)) continue;
+    days[i].subRevenue += e.amount_huf;
+    days[i].subPayments += 1;
+  }
+  return days;
+}
+
 export default async function AdminPage() {
   const { supabase } = await requireAdmin();
-  const [{ data: rawCourses }, { data: lessons }, { data: videos }, { data: enrollments }, { data: subs }, { count: userCount }] = await Promise.all([
+  const [{ data: rawCourses }, { data: lessons }, { data: videos }, { data: enrollments }, { data: subs }, { count: userCount }, { data: subInvoices }] = await Promise.all([
     supabase.from('courses').select('*').order('sort_order').returns<Course[]>(),
     supabase.from('lessons').select('id, course_id, title, published_at').order('published_at', { ascending: false }).returns<Lesson[]>(),
     supabase.from('lesson_videos').select('lesson_id'),
     supabase.from('enrollments').select('created_at, amount_huf, source, course_id, profiles(email)').order('created_at', { ascending: false }),
     supabase.from('subscriptions').select('status, current_period_end, cancel_at_period_end'),
     supabase.from('profiles').select('id', { count: 'exact', head: true }),
+    supabase.from('invoices').select('created_at, amount_huf').eq('kind', 'subscription').gte('created_at', new Date(Date.now() - 182 * DAY).toISOString()),
   ]);
 
   const courses = withStartAll(rawCourses);
@@ -65,7 +101,10 @@ export default async function AdminPage() {
           </div>
           <div className="row" style={{ '--gap': '8px' } as React.CSSProperties}>
             <Link href="/admin/kapcsolatok" className="btn light">Kapcsolatok</Link>
+            <Link href="/admin/kozosseg" className="btn light">Közösség – moderálás</Link>
+            <Link href="/admin/velemenyek" className="btn light">Vélemények</Link>
             <Link href="/admin/ertesitesek" className="btn light">Értesítési lista</Link>
+            <Link href="/admin/mentor" className="btn light">Mentor-jelentkezések</Link>
             <Link href="/admin/hirlevel" className="btn light">Hírlevél</Link>
             <Link href="/admin/letoltesek" className="btn light">Ingyenes anyagok</Link>
             <Link href="/admin/kuponok" className="btn light">Kuponok</Link>
@@ -81,31 +120,23 @@ export default async function AdminPage() {
           <div className="stat"><span className="label">Felhasználók</span><span className="value">{userCount ?? 0}</span><Link href="/admin/vasarlok" className="muted" style={{ fontSize: 13, textDecoration: 'underline' }}>tanulók listája →</Link></div>
           <div className="stat"><span className="label">Élő leckék</span><span className="value">{live.length}</span><span className="muted" style={{ fontSize: 13 }}>{scheduled.length} ütemezve · {missingVideo} videó nélkül</span></div>
         </div>
+        <SalesChart days={dailySales(paid, subInvoices ?? [])} />
       </section>
 
       <div className="layout-sidebar">
         <section className="card stack" style={{ '--gap': '16px' } as React.CSSProperties}>
           <h2 className="h3">Kurzusok</h2>
-          <div className="table-wrap">
-            <table className="table">
-              <thead><tr><th>Kurzus</th><th>Leckék</th><th>Ár</th><th>Állapot</th></tr></thead>
-              <tbody>
-                {(courses ?? []).map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      <Link href={`/admin/kurzusok/${c.id}`} className="row" style={{ '--gap': '10px', flexWrap: 'nowrap' } as React.CSSProperties}>
-                        <span style={{ width: 12, height: 12, borderRadius: 4, background: toolColor(c.tool), flex: 'none' }} />
-                        <strong>{c.title}</strong>
-                      </Link>
-                    </td>
-                    <td>{allLessons.filter((l) => l.course_id === c.id).length}</td>
-                    <td className="mono">{formatHuf(c.price_huf)}</td>
-                    <td>{{ live: <span className="pill ok">Elérhető</span>, soon: <span className="pill new">{soonLabel(c)}</span>, draft: <span className="pill warn">Vázlat</span> }[courseStatus(c)]}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AdminCourseTable
+            courses={(courses ?? []).map((c) => ({
+              id: c.id,
+              title: c.title,
+              tool: c.tool,
+              lessons: allLessons.filter((l) => l.course_id === c.id).length,
+              price: c.was_price_huf != null ? `${formatHuf(c.price_huf)} · akció (${formatHuf(c.was_price_huf)})` : formatHuf(c.price_huf),
+              status: courseStatus(c),
+              soonLabel: soonLabel(c),
+            }))}
+          />
         </section>
 
         <aside className="stack" style={{ '--gap': '16px' } as React.CSSProperties}>
@@ -157,24 +188,17 @@ export default async function AdminPage() {
       </div>
 
       <section className="card stack" style={{ '--gap': '16px' } as React.CSSProperties}>
-        <h2 className="h3">Legutóbbi beiratkozások</h2>
-        <div className="table-wrap">
-          <table className="table">
-            <thead><tr><th>Dátum</th><th>Felhasználó</th><th>Kurzus</th><th>Forrás</th><th style={{ textAlign: 'right' }}>Összeg</th></tr></thead>
-            <tbody>
-              {(enrollments ?? []).slice(0, 20).map((e, i) => (
-                <tr key={i}>
-                  <td>{formatDate(e.created_at)}</td>
-                  <td>{(e.profiles as unknown as { email: string } | null)?.email ?? '—'}</td>
-                  <td>{courseById.get(e.course_id)?.title ?? '—'}</td>
-                  <td>{{ stripe: 'Stripe', free: 'Ingyenes', manual: 'Kézi' }[e.source as string] ?? e.source}</td>
-                  <td style={{ textAlign: 'right' }} className="mono">{formatHuf(e.amount_huf)}</td>
-                </tr>
-              ))}
-              {(enrollments ?? []).length === 0 && <tr><td colSpan={5} className="muted">Még nincs beiratkozás.</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <h2 className="h3">Beiratkozások</h2>
+        <AdminEnrollmentTable
+          enrollments={(enrollments ?? []).map((e) => ({
+            createdAt: e.created_at,
+            email: (e.profiles as unknown as { email: string } | null)?.email ?? '—',
+            courseId: e.course_id,
+            courseTitle: courseById.get(e.course_id)?.title ?? '—',
+            source: e.source as string,
+            amount: e.amount_huf,
+          }))}
+        />
       </section>
     </div>
   );

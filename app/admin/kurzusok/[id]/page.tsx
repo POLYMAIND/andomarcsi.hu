@@ -5,9 +5,9 @@ import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate, formatHuf, isoToBudapestLocal, TOOL_COLORS } from '@/lib/format';
 import { SubmitButton } from '@/components/SubmitButton';
-import { courseStatus, type Course, type Lesson } from '@/lib/types';
+import { courseStatus, saleActive, type Course, type Lesson } from '@/lib/types';
 import { youTubeThumb } from '@/lib/youtube';
-import { deleteCourse, deleteLesson, grantAccess, saveCourse, saveLesson } from '../../actions';
+import { deleteCourse, deleteLesson, grantAccess, saveCourse, saveLesson, saveRelated } from '../../actions';
 
 export const metadata: Metadata = { title: 'Kurzus szerkesztése' };
 
@@ -30,11 +30,13 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const { supabase } = await requireAdmin();
   const isNew = id === 'uj';
-  const { data: allCourses } = await supabase.from('courses').select('id, title, price_huf').order('sort_order');
+  const { data: allCourses } = await supabase.from('courses').select('id, title, price_huf, pocket_for, published, coming_soon').order('sort_order');
 
   let course: Course | null = null;
   let lessons: Lesson[] = [];
   let videos = new Map<string, string>();
+  let download: { url: string; label: string } | null = null;
+  let guideMd = '';
   if (!isNew) {
     const { data } = await supabase.from('courses').select('*').eq('id', id).maybeSingle<Course>();
     if (!data) notFound();
@@ -44,11 +46,16 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
       supabase.from('lesson_videos').select('lesson_id, youtube_id, lessons!inner(course_id)').eq('lessons.course_id', id),
     ]);
     lessons = ls ?? [];
+    const { data: dl } = await supabase.from('course_downloads').select('url, label').eq('course_id', id).maybeSingle();
+    download = dl;
+    const { data: g } = await supabase.from('course_guides').select('body_md').eq('course_id', id).maybeSingle<{ body_md: string }>();
+    guideMd = g?.body_md ?? '';
     videos = new Map((vs ?? []).map((v) => [v.lesson_id as string, v.youtube_id as string]));
   }
   const now = Date.now();
   const nextOrder = lessons.reduce((m, l) => Math.max(m, l.sort_order), 0) + 1;
 
+  const saleNow = !!course && saleActive(course);
   return (
     <div className="page">
       <SiteNav />
@@ -86,6 +93,23 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
             </label>
             <label className="field">Sorrend<input className="input" name="sort_order" type="number" defaultValue={course?.sort_order ?? 0} /></label>
             <label className="field">
+              PolySuli-szint (POLYSULI jelvény)
+              <select className="select" name="academy_level" defaultValue={course?.academy_level ?? ''}>
+                <option value="">– nem PolySuli-kurzus –</option>
+                <option value="1">1. szint · Claude a mindennapi munkában</option>
+                <option value="2">2. szint · Saját munkafolyamatok és skillek</option>
+                <option value="3">3. szint · Ügynökök</option>
+              </select>
+            </label>
+            <label className="field">
+              PolySuli-címke (nem kötelező)
+              <input className="input" name="academy_tag" placeholder="pl. Itt kezdj, CRM, Élő workshop" defaultValue={course?.academy_tag ?? ''} />
+            </label>
+            <label className="field">
+              Zsebkurzus kulcsszó (Instagram, nem kötelező)
+              <input className="input" name="academy_keyword" placeholder="pl. CLAUDE" defaultValue={course?.academy_keyword ?? ''} />
+            </label>
+            <label className="field">
               Videóanyag hossza (perc)
               <input className="input" name="workload_min" type="number" min={0} placeholder="pl. 60" defaultValue={course?.workload_min ?? ''} />
             </label>
@@ -99,6 +123,36 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
             <textarea className="textarea" name="outcome" defaultValue={course?.outcome} style={{ minHeight: 70 }} />
           </label>
           <label className="field">Részletes leírás<textarea className="textarea" name="description" defaultValue={course?.description} /></label>
+          <details open={!!course?.pocket_for} style={{ background: 'var(--paper)', borderRadius: 14, padding: '12px 16px' }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 500, fontSize: 14 }}>
+              Zsebkurzus – letölthető csomag videó nélkül {course?.pocket_for ? '(ez egy zsebkurzus)' : ''}
+            </summary>
+            <div className="grid" style={{ '--min': '240px', '--gap': '14px', marginTop: 10 } as React.CSSProperties}>
+              <label className="field">
+                Ennek a tanfolyamnak a zsebkurzusa
+                <select className="select" name="pocket_for" defaultValue={course?.pocket_for ?? ''}>
+                  <option value="">– nem zsebkurzus –</option>
+                  {(allCourses ?? []).filter((c) => c.id !== course?.id && !c.pocket_for).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                </select>
+              </label>
+              <label className="field">
+                Letöltési link (https://, pl. Google Drive / Dropbox mappa)
+                <input className="input" name="download_url" type="url" placeholder="https://…" defaultValue={download?.url ?? ''} />
+              </label>
+              <label className="field">
+                Letöltés gomb felirata
+                <input className="input" name="download_label" placeholder="Letöltöm a csomagot" defaultValue={download?.label ?? ''} />
+              </label>
+            </div>
+            <label className="field" style={{ marginTop: 12 }}>
+              Online tananyag (az oldalon olvasható szöveg – csak belépett, jogosult felhasználó látja)
+              <textarea className="textarea" name="guide_md" defaultValue={guideMd} style={{ minHeight: 260, fontFamily: 'var(--mono)', fontSize: 13 }}
+                placeholder={'## 1. lépés: Cím\nBekezdés **félkövérrel**.\n\n- lista\n1. számozott lista\n\n> **Tipp:** kiemelt doboz\n\n```prompt Cím\nbemásolható prompt\n```\n\n| Oszlop | Oszlop |\n|---|---|\n| cella | cella |'} />
+            </label>
+            <p className="muted" style={{ margin: '10px 0 0', fontSize: 13 }}>
+              Ha van online tananyag, a kurzusoldalon az jelenik meg (a ## címekből tartalomjegyzék lesz); a letöltési link mellette maradhat, pl. nyomtatható lapokhoz. A link csak a vásárlóknak, az előfizetőknek és az adminnak jelenik meg. Ha üresre állítod, a link törlődik. Állítsd „Elérhető”-re, amikor a link fent van – onnantól megvásárolható.
+            </p>
+          </details>
           <details open={(course?.bundle_course_ids?.length ?? 0) > 0} style={{ background: 'var(--paper)', borderRadius: 14, padding: '12px 16px' }}>
             <summary style={{ cursor: 'pointer', fontWeight: 500, fontSize: 14 }}>
               Csomag – ha ezt a kurzust megveszik, ezeket is megnyitja ({course?.bundle_course_ids?.length ?? 0} kiválasztva)
@@ -127,6 +181,40 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
             </label>
             <label className="check"><input type="checkbox" name="included_in_subscription" defaultChecked={course?.included_in_subscription ?? true} /> Benne van az előfizetésben</label>
           </div>
+          <fieldset className="stack" style={{ '--gap': '12px', border: '1.5px dashed var(--rose)', borderRadius: 18, padding: '16px 18px', margin: 0 } as React.CSSProperties}>
+            <legend className="mono" style={{ padding: '0 6px', fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase' }}>Időszakos akció</legend>
+            {course?.sale_price_huf != null && <input type="hidden" name="sale_had" value="1" />}
+            <span className="muted" style={{ fontSize: 13 }}>
+              {course && saleNow
+                ? `Most aktív: ${formatHuf(course.sale_price_huf)} (−${Math.round((1 - (course.sale_price_huf ?? 0) / (course.price_huf ?? 1)) * 100)}%)${course.sale_ends_at ? `, ${formatDate(course.sale_ends_at)}-ig` : ''}.`
+                : course?.sale_price_huf
+                  ? 'Be van állítva, de most nem aktív (még nem kezdődött el, vagy lejárt).'
+                  : 'Nincs akció. Add meg az akciós árat vagy a kedvezményt, és hogy meddig tart – a végén magától visszaáll a rendes ár.'}
+            </span>
+            <div className="grid" style={{ '--min': '200px', '--gap': '12px' } as React.CSSProperties}>
+              <label className="field">
+                Akciós ár (Ft)
+                <input className="input" name="sale_price_huf" type="number" min={1} step={10} placeholder="pl. 34950" defaultValue={course?.sale_price_huf ?? ''} />
+              </label>
+              <label className="field">
+                …vagy kedvezmény (%)
+                <input className="input" name="sale_pct" type="number" min={1} max={99} placeholder="pl. 50 – a rendes árból számol" />
+              </label>
+              <label className="field">
+                Címke
+                <input className="input" name="sale_label" placeholder="pl. Bevezető ár" defaultValue={course?.sale_label ?? ''} />
+              </label>
+              <label className="field">
+                Kezdete (üres = azonnal)
+                <input className="input" name="sale_starts_at" type="datetime-local" defaultValue={course?.sale_starts_at ? isoToBudapestLocal(course.sale_starts_at) : ''} />
+              </label>
+              <label className="field">
+                Vége (budapesti idő)
+                <input className="input" name="sale_ends_at" type="datetime-local" defaultValue={course?.sale_ends_at ? isoToBudapestLocal(course.sale_ends_at) : ''} />
+              </label>
+            </div>
+            <span className="muted" style={{ fontSize: 12 }}>Az akció kikapcsolása: töröld az akciós árat (és a %-ot hagyd üresen), majd mentsd.</span>
+          </fieldset>
           <div className="row between">
             <button className="btn" type="submit">{isNew ? 'Kurzus létrehozása' : 'Mentés'}</button>
           </div>
@@ -171,6 +259,46 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
               <h3 className="h3" style={{ fontSize: 18, marginBottom: 12 }}>+ Új lecke</h3>
               <LessonForm courseId={course.id} defaultOrder={nextOrder} defaultDate={suggestNextSlot(lessons)} />
             </div>
+          </section>
+
+          <section id="kapcsolodo" className="card stack" style={{ '--gap': '14px', scrollMarginTop: 24 } as React.CSSProperties}>
+            <h2 className="h3">Kapcsolódó anyagok</h2>
+            <p className="muted" style={{ margin: 0 }}>
+              A kurzusoldal „Amire még szükséged lehet” részében ezeket ajánljuk (a „Hamarosan” és a vázlat állapotúak nem jelennek meg), a végén a tagsággal.
+              {course.slug === 'claude-alapozo' ? ' Ha semmit nem választasz, a Claude alapozónál minden elérhető zsebcsomag és ingyenes anyag megjelenik.' : ''}
+            </p>
+            {sp.kapcsolodo === 'ok' && <div className="notice ok">Elmentve.</div>}
+            <form action={saveRelated} className="stack" style={{ '--gap': '12px' } as React.CSSProperties}>
+              <input type="hidden" name="id" value={course.id} />
+              {([
+                ['Zsebcsomagok', (c: NonNullable<typeof allCourses>[number]) => !!c.pocket_for && (c.price_huf ?? 0) > 0],
+                ['Ingyenes anyagok', (c: NonNullable<typeof allCourses>[number]) => !!c.pocket_for && c.price_huf === 0],
+                ['Kurzusok', (c: NonNullable<typeof allCourses>[number]) => !c.pocket_for],
+              ] as const).map(([label, pick]) => {
+                const list = (allCourses ?? []).filter((c) => c.id !== course.id && c.published && pick(c));
+                if (!list.length) return null;
+                return (
+                  <fieldset key={label} className="stack" style={{ '--gap': '6px', border: 0, padding: 0, margin: 0 } as React.CSSProperties}>
+                    <legend className="mono" style={{ fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: 6 }}>{label}</legend>
+                    <div className="grid" style={{ '--min': '280px', '--gap': '6px 16px' } as React.CSSProperties}>
+                      {list.map((c) => (
+                        <label key={c.id} className="check">
+                          <input type="checkbox" name="related_course_ids" value={c.id} defaultChecked={course.related_course_ids?.includes(c.id)} />
+                          <span>
+                            {c.title.replace(/^(Zsebkurzus|Ingyenes): /, '')}{' '}
+                            <span className="muted mono" style={{ fontSize: 12 }}>· {formatHuf(c.price_huf)}{c.coming_soon ? ' · hamarosan' : ''}</span>
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                );
+              })}
+              <div className="row">
+                <button className="btn" type="submit">Mentés ({course.related_course_ids?.length ?? 0} kiválasztva)</button>
+                {(course.related_course_ids?.length ?? 0) > 0 && <Link href={`/kurzusok/${course.slug}#ajanlott`} className="muted" style={{ textDecoration: 'underline', fontSize: 14 }}>Megnézem a kurzusoldalon →</Link>}
+              </div>
+            </form>
           </section>
 
           <section className="card stack" style={{ '--gap': '14px' } as React.CSSProperties}>

@@ -8,7 +8,7 @@ import { courseAccessible, getCatalog, getUserAccess } from '@/lib/data';
 import { formatDate, formatHuf } from '@/lib/format';
 import type { Lesson } from '@/lib/types';
 
-export const metadata: Metadata = { title: 'Saját tanulás' };
+export const metadata: Metadata = { title: 'Saját tanulás', robots: { index: false, follow: false } };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -24,7 +24,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   for (const l of lessons ?? []) byCourse.set(l.course_id, [...(byCourse.get(l.course_id) ?? []), l]);
 
   // "Saját" kurzusok: amibe beiratkozott/megvette, vagy amibe már belekezdett (előfizetőként / ingyenesként).
-  const mine = catalog.courses
+  const mine = [...catalog.courses, ...catalog.pockets.filter((p) => access.enrolled.has(p.id))]
     // hozzáférhető kurzusok + az előrendelt („Hamarosan”) kurzusok
     .filter((c) => courseAccessible(c, access, profile?.is_admin) || access.enrolled.has(c.id))
     // a csomag maga nem kurzus: a benne lévő modulok külön jelennek meg (vásárláskor mindegyikbe beiratkozik)
@@ -46,6 +46,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     .filter((l) => new Date(l.published_at).getTime() > weekAgo && !courseById.get(l.course_id)?.coming_soon)
     .sort((a, b) => b.published_at.localeCompare(a.published_at));
   const sub = access.subscription;
+  // Vélemény-emlékeztető: a megkezdett, elérhető kurzusok, amikről még nem írt véleményt.
+  const { data: myReviews } = await supabase.from('testimonials').select('course_id').eq('user_id', user.id);
+  const reviewed = new Set((myReviews ?? []).map((r) => r.course_id as string));
+  const toReview = active.filter((m) => !m.course.coming_soon && m.done > 0 && !reviewed.has(m.course.id)).slice(0, 3);
   const firstName = (profile?.full_name || user.email || '').split(/[\s@]/)[0];
 
   return (
@@ -135,11 +139,48 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         )}
       </section>
 
+      {toReview.length > 0 && (
+        <section className="card stack" style={{ '--gap': '14px', background: 'oklch(0.96 0.04 68)' } as React.CSSProperties}>
+          <div className="eyebrow" style={{ color: 'var(--ink)' }}>Mondd el a véleményed ★</div>
+          <strong style={{ fontSize: 20 }}>Hogy tetszik? Két mondat is sokat segít – nekem és azoknak, akik még gondolkodnak.</strong>
+          <div className="row" style={{ '--gap': '8px' } as React.CSSProperties}>
+            {toReview.map((m) => (
+              <Link key={m.course.id} href={`/kurzusok/${m.course.slug}#velemeny`} className="btn light sm">
+                {m.course.title} ★
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {access.subscribed && (
+        <section className="card dark row between">
+          <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
+            <div className="eyebrow">PolySuli tagság</div>
+            <strong style={{ fontSize: 20 }}>Heti online Q&amp;A és zárt közösség – kérdezz bátran.</strong>
+          </div>
+          <div className="row" style={{ '--gap': '8px' } as React.CSSProperties}>
+            {SUBSCRIPTION.qaUrl && <a href={SUBSCRIPTION.qaUrl} target="_blank" rel="noopener noreferrer" className="btn amber">Heti Q&amp;A</a>}
+            <Link href="/kozosseg" className="btn light">Közösség</Link>
+          </div>
+        </section>
+      )}
+
+      {!access.subscribed && (purchases ?? []).some((p) => p.source === 'stripe' || p.source === 'manual') && (
+        <section className="card dark row between">
+          <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
+            <div className="eyebrow">Közösség</div>
+            <strong style={{ fontSize: 20 }}>Elakadtál, vagy elkészült valami? Kérdezz, és mutasd meg a többieknek!</strong>
+          </div>
+          <Link href="/kozosseg" className="btn amber">Közösség</Link>
+        </section>
+      )}
+
       {!access.subscribed && SUBSCRIPTION.enabled && (
         <section className="card dark row between">
           <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
-            <div className="eyebrow">Tudástár előfizetés</div>
-            <strong style={{ fontSize: 20 }}>Minden videó + heti {SUBSCRIPTION.weeklyNew} új anyag – {formatHuf(SUBSCRIPTION.priceHuf)}/hó</strong>
+            <div className="eyebrow">PolySuli tagság</div>
+            <strong style={{ fontSize: 20 }}>Minden anyag + heti Q&amp;A + zárt közösség – {formatHuf(SUBSCRIPTION.priceHuf)}/hó</strong>
           </div>
           <Link href="/elofizetes" className="btn amber">Részletek</Link>
         </section>

@@ -4,6 +4,7 @@ import { CookieSettingsLink } from '@/components/CookieConsent';
 import { NewsletterForm } from '@/components/NewsletterForm';
 import { COMPANY } from '@/lib/company';
 import { SUBSCRIPTION } from '@/lib/config';
+import { ACADEMY } from '@/lib/polyakademia';
 
 function TipsButton() {
   return (
@@ -17,8 +18,22 @@ function TipsButton() {
   );
 }
 
+// Harang: a közösségi tagoknak az olvasatlan értesítések száma (ha a közösség még nincs élesítve, nem látszik).
+async function communityBell(supabase: Awaited<ReturnType<typeof getCurrentUser>>['supabase']) {
+  try {
+    const [{ data: access }, { count, error }] = await Promise.all([
+      supabase.rpc('has_community_access'),
+      supabase.from('community_notifications').select('id', { count: 'exact', head: true }).is('read_at', null),
+    ]);
+    return access === true && !error ? count ?? 0 : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function SiteNav({ bare = false }: { bare?: boolean }) {
-  const { user, profile } = supabaseConfigured() ? await getCurrentUser() : { user: null, profile: null };
+  const { supabase, user, profile } = supabaseConfigured() ? await getCurrentUser() : { supabase: null, user: null, profile: null };
+  const bell = user && supabase ? await communityBell(supabase) : null;
   return (
     <nav className={bare ? 'nav bare' : 'nav'}>
       <Link href="/" className="logo">
@@ -26,14 +41,22 @@ export async function SiteNav({ bare = false }: { bare?: boolean }) {
       </Link>
       <div className="nav-links">
         <Link href="/#kurzusok">Kurzusok</Link>
+        <Link href={ACADEMY.path}>{ACADEMY.menu}</Link>
         <Link href="/kurzusok">Tudástár</Link>
         <Link href="/ingyenes">Ingyenes anyagok</Link>
         {SUBSCRIPTION.enabled && <Link href="/elofizetes">Előfizetés</Link>}
+        {user && <Link href="/kozosseg">Közösség</Link>}
         {profile?.is_admin && <Link href="/admin">Admin</Link>}
       </div>
       {user ? (
         <div className="row" style={{ '--gap': '8px' } as React.CSSProperties}>
           <TipsButton />
+          {bell !== null && (
+            <Link href="/kozosseg/ertesitesek" className="nav-bell" aria-label={bell ? `${bell} új értesítés` : 'Értesítések'} title="Értesítések">
+              <span aria-hidden="true">🔔</span>
+              {bell > 0 && <span className="kz-count">{bell > 99 ? '99+' : bell}</span>}
+            </Link>
+          )}
           <Link href="/dashboard" className="btn outline sm">
             Saját tanulás
           </Link>
@@ -65,6 +88,7 @@ export function SiteFooter() {
           <span className="muted" style={{ fontSize: 13, maxWidth: 420 }}>andormarcsi.hu – online videókurzusok kezdőknek: Canva, Claude, AI-eszközök és PolyOS. Emberi nyelven, félelem nélkül.</span>
         </div>
         <nav className="footer-links" aria-label="Lábléc">
+          <Link href={ACADEMY.path}>{ACADEMY.menu} – Claude-tanfolyamok</Link>
           <Link href="/kurzusok">Tudástár</Link>
           {SUBSCRIPTION.enabled && <Link href="/elofizetes">Előfizetés</Link>}
           <a href={`mailto:${COMPANY.email}`}>Kapcsolat</a>

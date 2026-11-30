@@ -18,6 +18,15 @@ export async function saveCourse(formData: FormData) {
   const id = str(formData, 'id');
   const title = str(formData, 'title');
   if (!title) redirect(`/admin/kurzusok/${id || 'uj'}?hiba=${encodeURIComponent('A cím kötelező.')}`);
+  const back = (msg: string) => redirect(`/admin/kurzusok/${id || 'uj'}?hiba=${encodeURIComponent(msg)}`);
+  // Időszakos akció: akciós ár Ft-ban VAGY kedvezmény %-ban (a % a rendes árból számol). Üresen = nincs akció.
+  const listPrice = int(formData, 'price_huf');
+  const pct = int(formData, 'sale_pct');
+  const salePrice = pct !== null && pct > 0 && listPrice ? Math.round((listPrice * (100 - Math.min(pct, 99))) / 100) : int(formData, 'sale_price_huf');
+  const saleStarts = budapestLocalToIso(str(formData, 'sale_starts_at'));
+  const saleEnds = budapestLocalToIso(str(formData, 'sale_ends_at'));
+  if (salePrice !== null && (!listPrice || salePrice <= 0 || salePrice >= listPrice)) back('Az akciós ár legyen több mint 0, és kevesebb, mint a rendes ár.');
+  if (saleStarts && saleEnds && saleEnds <= saleStarts) back('Az akció vége legyen a kezdete után.');
   const row = {
     title,
     slug: slugify(str(formData, 'slug') || title),
@@ -27,6 +36,10 @@ export async function saveCourse(formData: FormData) {
     price_note: str(formData, 'price_note'),
     outcome: str(formData, 'outcome'),
     workload_min: int(formData, 'workload_min'),
+    academy_level: [1, 2, 3].includes(int(formData, 'academy_level') ?? 0) ? int(formData, 'academy_level') : null,
+    academy_tag: str(formData, 'academy_tag'),
+    academy_keyword: str(formData, 'academy_keyword').toUpperCase(),
+    pocket_for: (str(formData, 'pocket_for') && str(formData, 'pocket_for') !== id) ? str(formData, 'pocket_for') : null,
     tool: str(formData, 'tool') || 'Canva',
     level: str(formData, 'level') || 'Kezdő',
     price_huf: int(formData, 'price_huf') === null ? null : Math.max(0, int(formData, 'price_huf')!),
@@ -35,6 +48,15 @@ export async function saveCourse(formData: FormData) {
     published: str(formData, 'status') !== 'draft',
     coming_soon: str(formData, 'status') === 'soon',
     starts_at: budapestLocalToIso(str(formData, 'starts_at')),
+    // Az akció mezői csak akkor mennek, ha van (vagy volt) akció – így a migráció előtt is menthető a kurzus.
+    ...(salePrice !== null || str(formData, 'sale_had') === '1'
+      ? {
+          sale_price_huf: salePrice,
+          sale_starts_at: salePrice === null ? null : saleStarts,
+          sale_ends_at: salePrice === null ? null : saleEnds,
+          sale_label: salePrice === null ? '' : str(formData, 'sale_label'),
+        }
+      : {}),
     bundle_course_ids: formData.getAll('bundle_course_ids').map(String).filter((v) => v && v !== id),
     // a csak tagsággal elérhető kurzus mindig az előfizetés része
     included_in_subscription: formData.get('included_in_subscription') === 'on' || int(formData, 'price_huf') === null,
@@ -46,6 +68,21 @@ export async function saveCourse(formData: FormData) {
     const msg = res.error.code === '23505' ? 'Ez az URL-név (slug) már foglalt.' : res.error.message;
     redirect(`/admin/kurzusok/${id || 'uj'}?hiba=${encodeURIComponent(msg)}`);
   }
+  // Zsebkurzus letöltési linkje (külön tábla: csak jogosult olvashatja)
+  const downloadUrl = str(formData, 'download_url');
+  if (downloadUrl && !/^https:\/\//.test(downloadUrl)) {
+    redirect(`/admin/kurzusok/${res.data.id}?hiba=${encodeURIComponent('A letöltési linknek https://-sel kell kezdődnie.')}`);
+  }
+  const dl = downloadUrl
+    ? await supabase.from('course_downloads').upsert({ course_id: res.data.id, url: downloadUrl, label: str(formData, 'download_label') || 'Letöltöm a csomagot', updated_at: new Date().toISOString() })
+    : await supabase.from('course_downloads').delete().eq('course_id', res.data.id);
+  if (dl.error) redirect(`/admin/kurzusok/${res.data.id}?hiba=${encodeURIComponent(dl.error.message)}`);
+  // Online tananyag (külön tábla: csak belépett, jogosult felhasználó olvashatja)
+  const guideMd = String(formData.get('guide_md') ?? '').trim();
+  const gd = guideMd
+    ? await supabase.from('course_guides').upsert({ course_id: res.data.id, body_md: guideMd, updated_at: new Date().toISOString() })
+    : await supabase.from('course_guides').delete().eq('course_id', res.data.id);
+  if (gd.error) redirect(`/admin/kurzusok/${res.data.id}?hiba=${encodeURIComponent(gd.error.message)}`);
   revalidatePath('/', 'layout');
   redirect(`/admin/kurzusok/${res.data.id}?ok=1`);
 }
@@ -108,4 +145,15 @@ export async function grantAccess(formData: FormData) {
   await supabase.from('enrollments').upsert({ user_id: user.id, course_id: courseId, source: 'manual', amount_huf: 0 }, { onConflict: 'user_id,course_id', ignoreDuplicates: true });
   await enrollBundleContents(user.id, courseId, 'manual');
   redirect(`${back}?hozzaferes=${encodeURIComponent(email)}#hozzaferes`);
+}
+
+// Kapcsolódó anyagok: a kurzusoldal „Amire még szükséged lehet” részében ezeket ajánljuk.
+export async function saveRelated(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = str(formData, 'id');
+  const ids = formData.getAll('related_course_ids').map(String).filter((v) => v && v !== id);
+  const { error } = await supabase.from('courses').update({ related_course_ids: ids }).eq('id', id);
+  if (error) redirect(`/admin/kurzusok/${id}?hiba=${encodeURIComponent(error.message.includes('related_course_ids') ? 'Előbb futtasd a 20261116040000_kapcsolodo_anyagok.sql migrációt.' : error.message)}#kapcsolodo`);
+  revalidatePath('/', 'layout');
+  redirect(`/admin/kurzusok/${id}?kapcsolodo=ok#kapcsolodo`);
 }

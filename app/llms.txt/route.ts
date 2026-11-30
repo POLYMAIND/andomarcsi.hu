@@ -1,4 +1,4 @@
-import { SITE_URL } from '@/lib/config';
+import { SITE_URL, SUBSCRIPTION } from '@/lib/config';
 import { formatHuf } from '@/lib/format';
 import { publicCourses } from '@/lib/public-catalog';
 import { HOME_FAQ } from '@/lib/seo';
@@ -15,8 +15,12 @@ export async function GET() {
 
 > Andor Marcsi magyar nyelvű, előre felvett online videókurzusai kezdőknek és kisvállalkozóknak: Canva, Claude, AI képgenerálás, social hirdetés és PolyOS. Szakzsargon nélkül, saját tempóban.
 
-## Kurzusok
-${courses.map(line).join('\n')}
+## PolySuli – kész AI-skillek vállalkozóknak
+Online skill-anyagok vállalkozóknak (elsősorban Claude-ra): ${SITE_URL}/polysuli. Lépcsőfokok: ingyenes kóstoló 0 Ft, zsebcsomag 990 Ft, skill-anyag 9 990 Ft, Skill modul egyben 39 900 Ft, havidíjas tagság ${formatHuf(SUBSCRIPTION.priceHuf)}/hó (heti online Q&A + zárt közösség), mentorprogram 249 000 Ft (10 személyes alkalom).
+${courses.filter((c) => c.academy_level).map(line).join('\n')}
+
+## További kurzusok
+${courses.filter((c) => !c.academy_level).map(line).join('\n')}
 
 ## Rólam
 - Andor Marcsi (Tőke-Andor Mária): 2017 óta vállalkozó, marketingügynökséget vezet, a PolyOS üzleti szoftver alapítója
@@ -26,6 +30,8 @@ ${HOME_FAQ.map((f) => `- ${f.q} ${f.a}`).join('\n')}
 
 ## Oldalak
 - [Kezdőlap](${SITE_URL}/)
+- [PolySuli – kész AI-skillek vállalkozóknak](${SITE_URL}/polysuli)
+- [PolySuli zsebcsomagok – kész Claude-skillek 990 Ft-ért](${SITE_URL}/polysuli/zsebcsomagok)
 - [Videós tudástár](${SITE_URL}/kurzusok)
 - [Impresszum](${SITE_URL}/impresszum)
 `;

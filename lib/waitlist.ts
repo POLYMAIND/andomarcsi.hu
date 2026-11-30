@@ -26,7 +26,8 @@ export type WaitlistEvent =
       source: string;
     }
   // Külső forrásból (pl. Polysuli) beküldött feliratkozó.
-  | { event: 'external.signup'; email: string; name: string | null; source: string; list: string | null; consent_at: string | null };
+  | { event: 'external.signup'; email: string; name: string | null; source: string; list: string | null; consent_at: string | null }
+  | { event: 'mentor.application'; email: string; name: string; phone: string | null; business: string; consent_at: string; source: string };
 
 export async function forwardToPolyos(payload: WaitlistEvent) {
   const url = process.env.POLYOS_WEBHOOK_URL;

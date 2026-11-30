@@ -11,6 +11,7 @@ export type Profile = {
   stripe_customer_id: string | null;
   created_at?: string;
   polyos_synced_at?: string | null; // mikor ment át a regisztráció PolyOS-be (lib/polyos-sync.ts)
+  community_emails?: boolean;
 };
 
 export const supabaseConfigured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
