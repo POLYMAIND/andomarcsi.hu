@@ -1274,3 +1274,9 @@ body:has(.vo) .site-footer { display: none; }
 .vo-footer nav a:hover, .vo-footer-pm:hover { color: #fff; }
 .vo-footer-pm { color: #f4a582; }
 .vo-footer-copy { margin: 22px auto 0; font: 500 11px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.4); }
+
+/* vállalati oktatás: két ajánlat */
+.vo-plans.two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); max-width: 1000px; margin-left: auto; margin-right: auto; }
+.vo-plan-facts { display: flex; flex-wrap: wrap; gap: 8px; }
+.vo-plan-facts span { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); color: #fff; }
+.vo-plan.featured .vo-plan-facts span { border-color: rgba(244,165,130,.6); color: #f4a582; }

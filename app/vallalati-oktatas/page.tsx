@@ -31,10 +31,24 @@ const STEPS = [
   ['Utánkövetés', 'Kérdések a bevezetés után, és közös mérés: mi működik, mit érdemes még átadni Claude-nak.'],
 ] as const;
 
-const PROGRAMS = [
-  { tag: 'Alapozó', name: 'Céges workshop', text: 'Egy alkalom az egész csapatnak: biztonságos használat, alap munkamódszer, első saját feladatok.', items: ['Fél- vagy egésznapos alkalom, online vagy nálatok', 'Adatkezelési alapszabályok', 'Gyakorlás a saját anyagaitokon'], price: 'Ajánlat alapján', featured: false },
-  { tag: 'Bevezetés · ajánlott', name: 'Bevezetési program', text: 'Felméréstől az utánkövetésig: a képzés mellett felépítjük azt is, amitől a csapat tényleg használni fogja.', items: ['Felmérés és mérési alap', 'Több alkalmas workshop', 'AI-szabályzat és promptkönyvtár', 'Utánkövetés'], price: 'Ajánlat alapján', featured: true },
-  { tag: 'Online', name: 'Online képzés a csapatnak', text: 'Előre felvett, rövid videós képzés saját tempóban, AI-segéddel. Új belépőknek is.', items: ['Céges hozzáférés', 'Magyar nyelvű leckék', 'AI-segéd a leckék mellett'], price: 'Főre vetítve, ajánlat alapján', featured: false },
+// Két ajánlat: egynapos céges workshop és a több hetes bevezetési program (10 órás blokkokban foglalható).
+const OFFERS = [
+  {
+    tag: 'Egy nap',
+    name: 'Céges workshop',
+    facts: ['1 nap', 'max. 15 fő', 'online vagy nálatok'],
+    text: 'Az egész csapatnak egyszerre: biztonságos használat, alap munkamódszer – és a nap végére mindenki megold egy saját, valódi feladatot Claude-dal.',
+    items: ['Adatkezelési alapszabályok', 'Gyakorlás a saját anyagaitokon', 'Mindenki a saját feladatával megy haza'],
+    featured: false,
+  },
+  {
+    tag: '4–6 hét · ajánlott',
+    name: 'Bevezetési program',
+    facts: ['10 órás blokkokban', '4–6 hét', 'felméréssel kezdve'],
+    text: 'A képzés mellett felépítjük azt is, amitől a csapat tényleg használni fogja. 10 órás blokkokban foglaljátok – ha kell még, jöhet egy újabb blokk.',
+    items: ['Felmérés és mérési alap', 'Kész belső AI-szabályzat', 'Közös promptkönyvtár', 'Beállított céges Claude-projektek', 'Utánkövetés és mérés'],
+    featured: true,
+  },
 ];
 
 const OUTCOMES = [
@@ -48,7 +62,8 @@ const OUTCOMES = [
 const FAQ: Faq[] = [
   { q: 'Kell hozzá informatikus vagy technikai előtudás?', a: 'Nem. A képzést úgy építjük fel, hogy az is boldoguljon, aki eddig csak e-mailt írt. A beállításoknál, ahol kell, bevonjuk a rendszergazdát is.' },
   { q: 'Milyen Claude-előfizetés kell hozzá?', a: 'A felmérésen a csapat mérete és az adatkezelési igények alapján javaslunk csomagot és beállításokat.' },
-  { q: 'Online vagy személyesen?', a: 'Mindkettő működik. A workshop lehet nálatok vagy online, az online képzés pedig saját tempóban végezhető.' },
+  { q: 'Online vagy személyesen?', a: 'Mindkettő működik: az órák lehetnek online vagy nálatok.' },
+  { q: 'Mi van, ha a bevezetéshez 10 óra nem elég?', a: 'Akkor foglaltok egy újabb 10 órás blokkot. Annyit foglaltok, amennyire a csapatnak szüksége van – nincs hosszú távú elköteleződés.' },
   { q: 'Mennyi idő, amíg látszik az eredmény?', a: 'A workshopon mindenki egy saját, valódi feladattal dolgozik, így az első eredmény már aznap megvan. A mérést a bevezetés után közösen nézzük meg.' },
 ];
 
@@ -158,23 +173,24 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
         </div>
       </section>
 
-      {/* ── PROGRAMOK ── */}
+      {/* ── KÉT AJÁNLAT ── */}
       <section id="programok" className="vo-section vo-dark">
         <div className="vo-wrap">
           <div className="vo-head center">
-            <span className="vo-mono">A csapatotok méretéhez igazítva</span>
+            <span className="vo-mono">Két út, a csapatotokhoz igazítva</span>
             <h2 className="vo-h2">Programok.</h2>
           </div>
-          <div className="vo-plans">
-            {PROGRAMS.map((p) => (
-              <article key={p.name} className={`vo-plan vo-rv${p.featured ? ' featured' : ''}`}>
-                <span className="vo-mono">{p.tag}</span>
-                <h3>{p.name}</h3>
-                <p>{p.text}</p>
-                <ul>{p.items.map((it) => <li key={it}>{it}</li>)}</ul>
+          <div className="vo-plans two">
+            {OFFERS.map((o) => (
+              <article key={o.name} className={`vo-plan vo-rv${o.featured ? ' featured' : ''}`}>
+                <span className="vo-mono">{o.tag}</span>
+                <h3>{o.name}</h3>
+                <div className="vo-plan-facts">{o.facts.map((f) => <span key={f}>{f}</span>)}</div>
+                <p>{o.text}</p>
+                <ul>{o.items.map((it) => <li key={it}>{it}</li>)}</ul>
                 <div className="vo-plan-foot">
-                  <span className="vo-mono">{p.price}</span>
-                  <a href="#ajanlat" className={`vo-btn ${p.featured ? 'acc' : 'outline'} sm`}>Ajánlatot kérek</a>
+                  <span className="vo-mono">Ár: a felmérő beszélgetés után, a csapat méretéhez igazítva</span>
+                  <a href="#ajanlat" className={`vo-btn ${o.featured ? 'acc' : 'outline'} sm`}>Ajánlatot kérek</a>
                 </div>
               </article>
             ))}
