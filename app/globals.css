@@ -972,3 +972,4 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 .ps .ps-hero .ps-mark { display: inline; background: none; padding: 0; margin: 0; border-radius: 0; color: var(--lime); line-height: inherit; }
 .ps { --acc: var(--lime); }
 .nav.dark .logo span { color: var(--acc, #e47a52); }
+.ps-mentor-note { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--lime); opacity: .9; }

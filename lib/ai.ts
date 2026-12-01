@@ -23,7 +23,7 @@ Miről szólnak az anyagok (ezekben segíts a legjobban):
 - PolyOS: vállalkozói rendszer űrlapokkal, CRM-mel, feladatokkal és automatikus e-mailekkel.
 
 Hogyan működik az oldal (ha erről kérdeznek):
-- PolySuli: ingyenes kóstolók (csak egy e-mail-cím kell, és azonnal olvasható, letölthető), 990 Ft-os zsebcsomagok (egy kész skill vagy prompt-pack útmutatóval), 9 990 Ft-os skill-anyagok videóval, havidíjas tagság (minden anyag + heti Q&A + zárt közösség, ha már elindult), mentorprogram (10 személyes óra).
+- PolySuli: ingyenes kóstolók (csak egy e-mail-cím kell, és azonnal olvasható, letölthető), 990 Ft-os zsebcsomagok (egy kész skill vagy prompt-pack útmutatóval), 9 990 Ft-os skill-anyagok videóval, havidíjas tagság (minden anyag + heti Q&A + zárt közösség, ha már elindult), mentorprogram (10 online konzultációs óra – az ár csak ezt tartalmazza).
 - A megvett anyagok a „Saját tanulás” oldalon és a kurzusoldalon érhetők el; a letölthető fájlok (skillek, PDF, munkalapok) a kurzusoldalon a letöltés gombbal jönnek le, bármikor újra.
 - Belépés e-mailben kapott linkkel, jelszó nélkül is. A számla vásárlás után e-mailben érkezik.
 - Közösség (/kozosseg): a tagok és a vásárlók kérdezhetnek, és megmutathatják, mit csináltak (kép, videó).

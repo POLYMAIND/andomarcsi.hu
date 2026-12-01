@@ -50,11 +50,11 @@ const FAQ: Faq[] = [
   { q: 'Kell hozzá programozói tudás?', a: 'Nem. Ha tudsz e-mailt írni és fájlt letölteni, menni fog. Ha nem, az AI-chat a tudástárban segít.' },
   { q: 'Meg kell tanulnom promptot írni?', a: 'Nem. Ezért kapsz kész skillt: a jó skill elvégzi helyetted a promptírás nehezét.' },
   { q: 'Milyen AI-eszköz kell hozzá?', a: 'A skillek elsősorban a Claude-ra készülnek. A pontos beállítást az első anyagban lépésről lépésre megmutatom.' },
-  { q: 'Élő óra lesz?', a: 'Nem, minden anyag online, saját tempóban. Élőben csak a havidíjas tagság heti Q&A-ja és a mentorprogram személyes órái mennek.' },
+  { q: 'Élő óra lesz?', a: 'Nem, minden anyag online, saját tempóban. Élőben csak a havidíjas tagság heti Q&A-ja és a mentorprogram online konzultációs órái mennek.' },
   { q: 'Meddig érem el az anyagokat?', a: 'A megvásárolt anyagokhoz a tudástárban belépés után korlátlan ideig hozzáférsz.' },
   { q: 'Mit csináljak, ha elakadok?', a: 'Kérdezd meg a tudástár AI-chatjét. Ha ez sem elég, a tagságban heti Q&A és zárt közösség vár.' },
   { q: 'Megvehetem csak az egyik anyagot?', a: `Igen, minden skill-anyag külön is megvehető, ${formatHuf(ACADEMY_PRICES.material)}-tól. Ha egynél többet szeretnél, a Skill modul egyben (${formatHuf(ACADEMY_PRICES.module)}) jobban megéri: benne vannak a témák zsebcsomagjai is.` },
-  { q: 'Mi a különbség a mentorprogram és a Polymaind szolgáltatása között?', a: 'A mentorprogramban megtanulod megépíteni a saját automatizációidat. A Polymaindnál megépítjük helyetted.' },
+  { q: 'Mi a különbség a mentorprogram és a Polymaind szolgáltatása között?', a: 'A mentorprogramban megtanulod megépíteni a saját automatizációidat: az ára kizárólag a 10 online konzultációs órát tartalmazza. A Polymaindnál megépítjük helyetted.' },
 ];
 
 const TOC = [
@@ -310,8 +310,9 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
               <span className="mono ps-label">Mentorprogram</span>
               <span className="ps-pill lime">Jelentkezhetsz</span>
             </div>
-            <h3 className="h3 ps-pack-title">10 személyes óra</h3>
+            <h3 className="h3 ps-pack-title">10 online konzultációs óra</h3>
             <div className="ps-price">{formatHuf(ACADEMY_PRICES.mentor)}</div>
+            <p className="ps-mentor-note">Az ár kizárólag a 10 online konzultációs órát tartalmazza.</p>
             <p>A tartalmon túl: a vállalkozásod ismétlődő folyamatainak automatizálása. Nem mi építjük meg helyetted – megtanítjuk, hogy te építsd meg.</p>
             <a href="#mentor" className="btn ps-lime block ps-push">Mi van benne? →</a>
           </div>
@@ -321,8 +322,9 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
       {/* ── Mentorprogram részletek + jelentkezés ── */}
       <section id="mentor" className="ps-mentor ps-anchor">
         <div className="stack" style={gap('22px')}>
-          <div className="ps-eyebrow lime">Mentorprogram · 10 óra · {formatHuf(ACADEMY_PRICES.mentor)}</div>
+          <div className="ps-eyebrow lime">Mentorprogram · 10 online óra · {formatHuf(ACADEMY_PRICES.mentor)}</div>
           <h2 className="h2">Óránként egy téma, a végén egy élesben futó automatizáció.</h2>
+          <p className="ps-mentor-note">Online konzultáció: az ár ({formatHuf(ACADEMY_PRICES.mentor)}) kizárólag a 10 online konzultációs órát tartalmazza.</p>
           <ol className="ps-topics">
             {MENTOR_TOPICS.map(([t, d], i) => (
               <li key={t}>

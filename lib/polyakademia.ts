@@ -14,7 +14,7 @@ export const ACADEMY_PRICES = {
   pocket: 990, // zsebcsomag: 1 kész skill vagy prompt-pack, útmutatóval
   material: 9990, // skill-anyag: 1 téma, 1 online anyag, a végén működő saját skill
   module: 19990, // Skill modul egyben: a skill témák skill-anyagai és zsebcsomagjai + bónuszok (a videós anyagok külön csomagok)
-  mentor: 249000, // mentorprogram: 10 személyes óra (jelentkezéssel)
+  mentor: 249000, // mentorprogram: 10 online konzultációs óra – az ár csak ezt tartalmazza (jelentkezéssel)
   // a havidíjas tagság ára: SUBSCRIPTION.priceHuf (lib/config.ts, alapból 19 900 Ft/hó)
 };
 

@@ -8,7 +8,7 @@ import { forwardToPolyos } from '@/lib/waitlist';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Mentorprogram-jelentkezés (249 000 Ft, 10 személyes óra): nem fizetés, hanem jelentkezés – utána egyeztetés.
+// Mentorprogram-jelentkezés (249 000 Ft, 10 online konzultációs óra – az ár csak ezt tartalmazza): nem fizetés, hanem jelentkezés – utána egyeztetés.
 export async function POST(request: NextRequest) {
   const form = await request.formData();
   const name = String(form.get('name') ?? '').trim().slice(0, 120);
