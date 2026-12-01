@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { formatHuf, priceLabel, toolColor } from '@/lib/format';
+import { formatHuf, priceLabel } from '@/lib/format';
+import { CourseCover } from '@/components/CourseCover';
 import { ACADEMY, packageKind } from '@/lib/polyakademia';
 import { saleInfo, soonLabel, type Course } from '@/lib/types';
 
@@ -20,13 +21,9 @@ export function CourseCard({
 }) {
   return (
     <Link href={`/kurzusok/${course.slug}`} className="course-card">
-      <div className="head" style={{ background: toolColor(course.tool) }}>
-        <div className="stack" style={{ '--gap': '6px' } as React.CSSProperties}>
-          <span className="tool">{course.tool}</span>
-          <span className="tag">{course.level}</span>
-          {course.academy_level && <span className="ps-badge">{ACADEMY.badge}</span>}
-        </div>
-        <span className="stack" style={{ '--gap': '6px', alignItems: 'flex-end' } as React.CSSProperties}>
+      <div className="cc-wrap">
+        <CourseCover course={course} badge={course.academy_level ? ACADEMY.badge : undefined} />
+        <span className="cc-pills">
           {course.coming_soon ? <span className="pill new">{soonLabel(course)}</span> : newCount > 0 && <span className="pill new">+{newCount} új</span>}
           {saleInfo(course) && !course.price_note?.trim() && !hasAccess && (
             <span className="pill" style={{ background: 'var(--sale)', color: '#fff', fontWeight: 700 }}>−{saleInfo(course)!.pct}%</span>
