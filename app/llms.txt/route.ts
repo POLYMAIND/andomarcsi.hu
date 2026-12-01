@@ -16,7 +16,7 @@ export async function GET() {
 > Andor Marcsi magyar nyelvű, előre felvett online videókurzusai kezdőknek és kisvállalkozóknak: Canva, Claude, AI képgenerálás, social hirdetés és PolyOS. Szakzsargon nélkül, saját tempóban.
 
 ## PolySuli – kész AI-skillek vállalkozóknak
-Online skill-anyagok vállalkozóknak (elsősorban Claude-ra): ${SITE_URL}/polysuli. Lépcsőfokok: ingyenes kóstoló 0 Ft, zsebcsomag 990 Ft, skill-anyag 9 990 Ft, Skill modul egyben 39 900 Ft, havidíjas tagság ${formatHuf(SUBSCRIPTION.priceHuf)}/hó (heti online Q&A + zárt közösség), mentorprogram 249 000 Ft (10 online konzultációs óra egy választott témakörben; egyedi fejlesztést nem tartalmaz).
+Online skill-anyagok vállalkozóknak (elsősorban Claude-ra): ${SITE_URL}/polysuli. Lépcsőfokok: ingyenes kóstoló 0 Ft, zsebcsomag 990 Ft, skill-anyag 9 990 Ft, Skill modul egyben 39 900 Ft, havidíjas tagság ${formatHuf(SUBSCRIPTION.priceHuf)}/hó (heti online Q&A + zárt közösség), mentorprogram 249 000 Ft (2×5 online konzultációs óra egy választott témakörben; egyedi fejlesztést nem tartalmaz).
 ${courses.filter((c) => c.academy_level).map(line).join('\n')}
 
 ## További kurzusok

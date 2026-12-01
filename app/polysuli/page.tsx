@@ -54,7 +54,7 @@ const FAQ: Faq[] = [
   { q: 'Meddig érem el az anyagokat?', a: 'A megvásárolt anyagokhoz a tudástárban belépés után korlátlan ideig hozzáférsz.' },
   { q: 'Mit csináljak, ha elakadok?', a: 'Kérdezd meg a tudástár AI-chatjét. Ha ez sem elég, a tagságban heti Q&A és zárt közösség vár.' },
   { q: 'Megvehetem csak az egyik anyagot?', a: `Igen, minden skill-anyag külön is megvehető, ${formatHuf(ACADEMY_PRICES.material)}-tól. Ha egynél többet szeretnél, a Skill modul egyben (${formatHuf(ACADEMY_PRICES.module)}) jobban megéri: benne vannak a témák zsebcsomagjai is.` },
-  { q: 'Mi a különbség a mentorprogram és a Polymaind szolgáltatása között?', a: 'A mentorprogramban egy általad választott témakörben, 10 online konzultációs órán át együtt rakjuk össze a megoldást, és megtanulod, hogyan építsd meg magad. Az ára kizárólag ezeket az órákat tartalmazza, egyedi fejlesztést nem. A Polymaindnál megépítjük helyetted.' },
+  { q: 'Mi a különbség a mentorprogram és a Polymaind szolgáltatása között?', a: 'A mentorprogramban egy általad választott témakörben, 2×5 online konzultációs órán át együtt rakjuk össze a megoldást, és megtanulod, hogyan építsd meg magad. Az ára kizárólag ezeket az órákat tartalmazza, egyedi fejlesztést nem. A Polymaindnál megépítjük helyetted.' },
 ];
 
 const TOC = [
@@ -311,10 +311,10 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
               <span className="mono ps-label">Mentorprogram</span>
               <span className="ps-pill lime">Jelentkezhetsz</span>
             </div>
-            <h3 className="h3 ps-pack-title">10 online óra, egy választott témában</h3>
+            <h3 className="h3 ps-pack-title">2×5 online óra, egy választott témában</h3>
             <div className="ps-price">{formatHuf(ACADEMY_PRICES.mentor)}</div>
-            <p className="ps-mentor-note">Az ár kizárólag a 10 online konzultációs órát tartalmazza – egyedi fejlesztést nem.</p>
-            <p>Kiválasztasz egy témakört, és a 10 óra alatt azt rakjuk össze együtt. Nem mi építjük meg helyetted – megtanítjuk, hogy te építsd meg.</p>
+            <p className="ps-mentor-note">Az ár kizárólag a 2×5 online konzultációs órát tartalmazza – egyedi fejlesztést nem.</p>
+            <p>Kiválasztasz egy témakört, és a két 5 órás online alkalom alatt azt rakjuk össze együtt. Nem mi építjük meg helyetted – megtanítjuk, hogy te építsd meg.</p>
             <a href="#mentor" className="btn ps-lime block ps-push">Mi van benne? →</a>
           </div>
         </div>
@@ -323,10 +323,10 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
       {/* ── Mentorprogram részletek + jelentkezés ── */}
       <section id="mentor" className="ps-mentor ps-anchor">
         <div className="stack" style={gap('22px')}>
-          <div className="ps-eyebrow lime">Mentorprogram · 10 online óra · {formatHuf(ACADEMY_PRICES.mentor)}</div>
-          <h2 className="h2">Egy témakör, 10 online óra.</h2>
-          <p className="ps-mentor-lead">Nem kell mindegyik. Jelentkezéskor kiválasztod, melyik témakörrel foglalkozzunk – például folyamattérképet, ütemezett feladatokat vagy hírlevél-automatizációt rakunk össze –, és a 10 óra arra az egy témára szól.</p>
-          <p className="ps-mentor-note">Az ár ({formatHuf(ACADEMY_PRICES.mentor)}) kizárólag a 10 online konzultációs órát tartalmazza. Egyedi fejlesztést, testreszabott rendszer megépítését nem – arra a Polymaind ad külön ajánlatot.</p>
+          <div className="ps-eyebrow lime">Mentorprogram · 2×5 online óra · {formatHuf(ACADEMY_PRICES.mentor)}</div>
+          <h2 className="h2">Egy témakör, 2×5 online óra.</h2>
+          <p className="ps-mentor-lead">Nem kell mindegyik. Jelentkezéskor kiválasztod, melyik témakörrel foglalkozzunk – például folyamattérképet, ütemezett feladatokat vagy hírlevél-automatizációt rakunk össze –, és a 2×5 óra – két 5 órás online alkalom – arra az egy témára szól.</p>
+          <p className="ps-mentor-note">Az ár ({formatHuf(ACADEMY_PRICES.mentor)}) kizárólag a 2×5 online konzultációs órát tartalmazza. Egyedi fejlesztést, testreszabott rendszer megépítését nem – arra a Polymaind ad külön ajánlatot.</p>
           <span className="mono ps-topics-label">Választható témakörök</span>
           <ol className="ps-topics">
             {MENTOR_TOPICS.map(([t, d], i) => (
