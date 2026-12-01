@@ -105,12 +105,13 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
       {/* ── BEMUTATKOZÁS ── */}
       <section className="vo-intro vo-wrap">
         <p className="vo-statement vo-rv">
-          Andor Marcsi vagyok. Cégeknek építek Claude-dal működő folyamatokat – és azt tanítom meg a csapatodnak, ami nálunk bevált.
+          Andor Marcsi vagyok. A saját ügynökségemmel, a Polymainddal cégeknek építünk Claude-dal működő folyamatokat – és azt tanítom meg a csapatodnak, ami nálunk bevált.
         </p>
         <div className="vo-intro-row">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ceges/marcsi-olvas.webp" alt="Andor Marcsi egy széken ül, újságot olvas" className="vo-intro-img vo-rv" />
+          <img src="/ceges/marcsi-olvas-kivagott.webp" alt="Andor Marcsi ülve újságot olvas" className="vo-intro-img vo-rv" width={643} height={944} />
           <div className="vo-intro-text vo-rv">
+            <p>A Polymaind a saját ügynökségem: nap mint nap ügyfeleknek építünk Claude-dal tartalmat, kampányt és automatizációt. Amit ott élesben bevált, azt hozom el hozzátok.</p>
             <p>Nem elméletet adok le, hanem a ti feladataitokon mutatom meg, mit érdemes átadni a gépnek, és mit nem: ajánlat, ügyfélkommunikáció, riport, belső dokumentáció.</p>
             <p>Marketinges háttérrel, a legfrissebb tudással, valós céges környezetben tesztelve – olyan nyelven, amit a csapat minden tagja ért.</p>
             <a href="#programok" className="vo-btn outline dark">Programok</a>
@@ -193,7 +194,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
         <div className="vo-wrap vo-outcomes">
           <div className="vo-head">
             <span className="vo-mono">Amit a végén kézben tartotok</span>
-            <h2 className="vo-h2">Nem egy jó hangulatú délután. Működő rendszer.</h2>
+            <h2 className="vo-h2">Nem egy jó hangulatú délután. <span className="vo-acc">Működő rendszer.</span></h2>
             <a href="#ajanlat" className="vo-btn outline dark" style={{ alignSelf: 'flex-start', marginTop: 12 }}>Ajánlatot kérek</a>
           </div>
           <ol className="vo-out">
@@ -257,6 +258,20 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
           </form>
         </div>
       </section>
+
+      <footer className="vo-footer">
+        <div className="vo-wrap vo-footer-in">
+          <Link href="/" className="vo-logo">andormarcsi<span>.</span></Link>
+          <nav aria-label="Lábléc">
+            <Link href="/aszf">ÁSZF</Link>
+            <Link href="/adatvedelem">Adatvédelem</Link>
+            <Link href="/impresszum">Impresszum</Link>
+            <a href="mailto:hello@andormarcsi.hu">hello@andormarcsi.hu</a>
+          </nav>
+          <a href="https://polymaind.hu" className="vo-footer-pm" target="_blank" rel="noopener">Polymaind – saját ügynökségem →</a>
+        </div>
+        <p className="vo-wrap vo-footer-copy">© {new Date().getFullYear()} Andor Marcsi · Online vagy nálatok</p>
+      </footer>
 
       <TrailBall selector=".vo h1, .vo h2" fromMotion={false} color="coral" />
       <JsonLd data={graph(ORGANIZATION, faqPage(FAQ))} />
