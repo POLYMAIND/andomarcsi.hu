@@ -16,7 +16,13 @@ import { SiteNav } from '@/components/SiteNav';
 import { TestimonialForm } from '@/components/TestimonialForm';
 import { getCurrentUser } from '@/lib/auth';
 import { courseAccessible, getUserAccess } from '@/lib/data';
-import { formatHuf, priceLabel, toolColor } from '@/lib/format';
+import { formatHuf, priceLabel } from '@/lib/format';
+import { CourseCover } from '@/components/CourseCover';
+import { PsHeroVideo } from '@/components/PsHeroVideo';
+import { TrailBall } from '@/components/kkv/TrailBall';
+import { PROMO_VIDEO } from '@/components/ClaudeAlapozoSection';
+import { existsSync } from 'fs';
+import path from 'path';
 import { guideOutline, parseGuide } from '@/lib/guide';
 import { courseFaq, courseHeading, courseSchema, faqPage, graph, ORGANIZATION } from '@/lib/seo';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
@@ -125,9 +131,12 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const featured = list.length ? (hasAccess ? next : list.find((l) => l.is_preview && !course.coming_soon) ?? list[0]) : null;
   const totalMin = list.reduce((s, l) => s + (l.duration_min ?? 0), 0);
   const faq = courseFaq(course);
+  // Kiemelőszín: a PolySuli-anyagok (szintes tanfolyam, zsebcsomag, ingyenes anyag) zöldek, a többi korall.
+  const lime = !!course.academy_level || isPocket;
+  const promo = course.slug === FOUNDATION_SLUG && existsSync(path.join(process.cwd(), 'public', PROMO_VIDEO.src)) ? PROMO_VIDEO : null;
 
   return (
-    <div className="page">
+    <div className={`page cp${lime ? ' acc-lime' : ''}`}>
       <SiteNav />
       <PixelEvent event="ViewContent" params={{ content_ids: [course.slug], content_name: course.title, content_type: 'product', value: course.price_huf ?? 0, currency: 'HUF' }} />
       {sp.megszakitva && <div className="notice">A fizetés megszakadt – semmit nem terheltünk. Bármikor újrapróbálhatod.</div>}
@@ -135,23 +144,28 @@ export default async function CoursePage({ params, searchParams }: Props) {
       {sp.ertesites === 'email' && <div className="notice err">Kérlek, adj meg egy érvényes e-mail címet.</div>}
       {sp.ertesites === 'hozzajarulas' && <div className="notice err">A feliratkozáshoz pipáld be a hozzájárulást.</div>}
       {sp.ertesites === 'hiba' && <div className="notice err">Nem sikerült a feliratkozás, próbáld újra.</div>}
-      <section className="card" style={{ background: toolColor(course.tool) }}>
-        <div className="stack" style={{ '--gap': '16px', maxWidth: 780 } as React.CSSProperties}>
-          <div className="row">
-            {course.academy_level
-              ? <Link href={`${ACADEMY.path}#szint-${course.academy_level}`} className="tag">← {ACADEMY.name}</Link>
-              : <Link href="/kurzusok" className="tag">← Tudástár</Link>}
-            <span className="tag">· {course.tool} · {course.level}{course.academy_level ? ` · ${course.academy_level}. szint` : ''}</span>
-            {course.academy_level && <span className="ps-badge">{ACADEMY.badge}</span>}
+      <section className="card cp-hero">
+        <span className="cp-hero-glow" aria-hidden="true" />
+        <div className="cp-hero-grid">
+          <div className="stack" style={{ '--gap': '18px' } as React.CSSProperties}>
+            <div className="row cp-meta">
+              {course.academy_level
+                ? <Link href={`${ACADEMY.path}#szint-${course.academy_level}`} className="cp-back">← {ACADEMY.name}</Link>
+                : <Link href="/kurzusok" className="cp-back">← Tudástár</Link>}
+              <span className="cp-tag">{course.tool} · {course.level}{course.academy_level ? ` · ${course.academy_level}. szint` : ''}</span>
+            </div>
+            <h1 className="h1 cp-title">{courseHeading(course)}</h1>
+            {course.subtitle && <p className="lead cp-sub">{course.subtitle}</p>}
+            {course.teaser && <p className="cp-teaser">{course.teaser}</p>}
+            <div className="row cp-pills">
+              <span className="cp-pill">{isPocket ? (isFree ? 'Ingyenes online anyag' : 'Letölthető csomag') : isBundle ? `${modules.length} modul` : `${list.length} lecke`}</span>
+              {totalMin > 0 && <span className="cp-pill">{totalMin} perc videó</span>}
+              {hasAccess && list.length > 0 && <span className="cp-pill on">{done}/{list.length} kész</span>}
+            </div>
           </div>
-          <h1 className="h1">{courseHeading(course)}</h1>
-          {course.subtitle && <p className="lead" style={{ color: 'var(--ink)' }}>{course.subtitle}</p>}
-          {course.teaser && <p style={{ margin: 0, fontSize: 17, lineHeight: 1.6, color: 'var(--ink)' }}>{course.teaser}</p>}
-          <div className="row">
-            <span className="pill">{isPocket ? (isFree ? 'Ingyenes online anyag' : 'Letölthető csomag') : isBundle ? `${modules.length} modul` : `${list.length} lecke`}</span>
-            {totalMin > 0 && <span className="pill">{totalMin} perc videó</span>}
-            {hasAccess && list.length > 0 && <span className="pill">{done}/{list.length} kész</span>}
-          </div>
+          {promo
+            ? <PsHeroVideo src={promo.src} poster={promo.poster} />
+            : <div className="cp-cover"><CourseCover course={course} badge={course.academy_level ? ACADEMY.badge : undefined} /></div>}
         </div>
       </section>
 
@@ -171,7 +185,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
                     <span className="lesson-hero-media">
                       {thumb
                         ? <img src={thumb} alt="" loading="eager" />
-                        : <span className="lesson-hero-ph" style={{ background: toolColor(course.tool) }} />}
+                        : <span className="lesson-hero-ph"><CourseCover course={course} /></span>}
                       <span className="lesson-hero-play" aria-hidden>{open ? '▶' : '🔒'}</span>
                       {open && featured.duration_min ? <span className="lesson-hero-dur mono">{featured.duration_min} perc</span> : null}
                     </span>
@@ -228,8 +242,8 @@ export default async function CoursePage({ params, searchParams }: Props) {
               <ul className="lesson-list">
                 {modules.map((m, i) => (
                   <li key={m.id}>
-                    <Link href={`/kurzusok/${m.slug}`} className="lesson-item">
-                      <span className={`lesson-num${access.enrolled.has(m.id) ? ' done' : ''}`}>{access.enrolled.has(m.id) ? '✓' : i + 1}</span>
+                    <Link href={`/kurzusok/${m.slug}`} className="lesson-item cp-module">
+                      <span className="cp-pack-cover"><CourseCover course={m} /><span className={`lesson-num${access.enrolled.has(m.id) ? ' done' : ''}`}>{access.enrolled.has(m.id) ? '✓' : i + 1}</span></span>
                       <span className="stack" style={{ '--gap': '2px' } as React.CSSProperties}>
                         <strong>{m.title}</strong>
                         {m.subtitle && <span className="muted" style={{ fontSize: 13 }}>{m.subtitle}</span>}
@@ -309,8 +323,9 @@ export default async function CoursePage({ params, searchParams }: Props) {
             <>
               <h2 className="h3">Ingyenes anyag és zsebkurzus</h2>
               {packages.map((p) => (
-                <Link key={p.id} href={`/kurzusok/${p.slug}`} className="ps-pocket ps-pocket-link">
-                  <span className="stack" style={{ '--gap': '2px' } as React.CSSProperties}>
+                <Link key={p.id} href={`/kurzusok/${p.slug}`} className="ps-pocket ps-pocket-link cp-pack">
+                  <span className="cp-pack-cover"><CourseCover course={p} /></span>
+                  <span className="stack" style={{ '--gap': '2px', flex: 1, minWidth: 0 } as React.CSSProperties}>
                     <b>{p.title.replace(/^(Zsebkurzus|Ingyenes): /, '')}</b>
                     <span className="muted" style={{ fontSize: 14 }}>{packageKind(p)} · {p.subtitle}</span>
                   </span>
@@ -373,6 +388,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
         <h2 className="h2" style={{ fontSize: 'clamp(28px,3.4vw,44px)' }}>Gyakori kérdések</h2>
         <FaqList items={faq} />
       </section>
+      <TrailBall selector=".cp h1, .cp h2" fromMotion={false} color={lime ? 'lime' : 'coral'} />
       <JsonLd data={graph(ORGANIZATION, courseSchema(course), faqPage(faq))} />
       <ChatWidget courseSlug={course.slug} loggedIn={!!user} />
     </div>
