@@ -31,8 +31,15 @@ function anchorOf(el: Element): Anchor | null {
   return { x: r.right + d * 1.1 + window.scrollX, y: base - d / 2, d };
 }
 
-// A főoldali motion „Kezdjük.” labdája görgetésre továbbpattog a lenti blokkok címeire.
-export function TrailBall() {
+const BALLS = {
+  coral: 'radial-gradient(circle at 32% 28%, #ffffff 0, #ffd9c7 9%, #f19670 34%, #e47a52 58%, #8a3518 100%)',
+  lime: 'radial-gradient(circle at 32% 28%, #ffffff 0, #f4ffd0 9%, #e6ff86 34%, #dafd55 58%, #6f8f00 100%)',
+};
+
+// Görgetésre a címek végére pattogó labda.
+// Főoldal (fromMotion): a motion „Kezdjük.” labdája innen indul tovább a lenti blokkokba.
+// Más oldal: az első címen ül, onnan ugrál a következőkre.
+export function TrailBall({ selector = '.kkv-after h2, #hirlevel h2', fromMotion = true, color = 'coral' }: { selector?: string; fromMotion?: boolean; color?: keyof typeof BALLS } = {}) {
   const [b, setB] = useState<Ball | null>(null);
 
   useEffect(() => {
@@ -40,28 +47,33 @@ export function TrailBall() {
     const root = document.documentElement;
     const tick = () => {
       raf = 0;
-      const wrap = Array.from(document.querySelectorAll<HTMLElement>('.kkv-desk, .kkv-port')).find((w) => w.offsetParent !== null);
+      const wrap = fromMotion ? Array.from(document.querySelectorAll<HTMLElement>('.kkv-desk, .kkv-port')).find((w) => w.offsetParent !== null) : null;
       const sy = window.scrollY;
       const vh = window.innerHeight;
-      if (!wrap) {
+      if (fromMotion && !wrap) {
         root.classList.remove('kkv-trail-on');
         setB(null);
         return;
       }
-      const release = wrap.getBoundingClientRect().bottom + sy - vh; // innen a motion színpada már nem ragad
-      const endEl = wrap.querySelector('[data-kkv-end]');
-      if (sy < release - 1 || !endEl) {
-        root.classList.remove('kkv-trail-on');
-        setB(null);
-        return;
+      const A: Anchor[] = [];
+      let release = 0; // motion nélkül a labda a lap tetejétől az első címen ül
+      if (wrap) {
+        release = wrap.getBoundingClientRect().bottom + sy - vh; // innen a motion színpada már nem ragad
+        const endEl = wrap.querySelector('[data-kkv-end]');
+        if (sy < release - 1 || !endEl) {
+          root.classList.remove('kkv-trail-on');
+          setB(null);
+          return;
+        }
+        const er = endEl.getBoundingClientRect();
+        A.push({ x: er.left + er.width / 2 + window.scrollX, y: er.top + er.height / 2 + sy, d: er.width });
       }
-      const er = endEl.getBoundingClientRect();
-      const A: Anchor[] = [{ x: er.left + er.width / 2 + window.scrollX, y: er.top + er.height / 2 + sy, d: er.width }];
-      document.querySelectorAll('.kkv-after h2, #hirlevel h2').forEach((h) => {
+      document.querySelectorAll(selector).forEach((h) => {
         const a = anchorOf(h);
         if (a) A.push(a);
       });
-      root.classList.add('kkv-trail-on');
+      if (!A.length) return setB(null);
+      if (wrap) root.classList.add('kkv-trail-on');
 
       // Mikor érkezik a labda az egyes címekhez; a lap alján lévőkhöz is el kell érnie (görgethető tartományon belül).
       const maxS = document.documentElement.scrollHeight - vh - 1;
@@ -102,7 +114,7 @@ export function TrailBall() {
       if (raf) cancelAnimationFrame(raf);
       root.classList.remove('kkv-trail-on');
     };
-  }, []);
+  }, [selector, fromMotion]);
 
   if (!b) return null;
   return (
@@ -116,7 +128,7 @@ export function TrailBall() {
           width: '100%',
           height: '100%',
           borderRadius: '50%',
-          background: 'radial-gradient(circle at 32% 28%, #ffffff 0, #ffd9c7 9%, #f19670 34%, #e47a52 58%, #8a3518 100%)',
+          background: BALLS[color],
           boxShadow: '0 8px 16px rgba(20,18,22,.25)',
         }}
       />

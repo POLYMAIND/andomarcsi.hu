@@ -61,7 +61,10 @@ export function CourseCover({ course, badge }: { course: Course; badge?: string 
       {num && <span className="cc-num">{num}</span>}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/marcsi-fej.webp" alt="" className="cc-head" loading="lazy" style={{ transform: `rotate(${tilt}deg)` }} />
-      <span className="cc-label">{label}</span>
+      <span className="cc-top">
+        <span className="cc-label">{label}</span>
+        {badge && <span className="cc-badge">{badge}</span>}
+      </span>
       <span className="cc-hook" style={{ fontSize: `${fs}cqw` }}>
         {head}
         <span style={{ whiteSpace: 'nowrap' }}>
@@ -69,7 +72,6 @@ export function CourseCover({ course, badge }: { course: Course; badge?: string 
           <i className="cc-dot" />
         </span>
       </span>
-      {badge && <span className="cc-badge">{badge}</span>}
     </div>
   );
 }

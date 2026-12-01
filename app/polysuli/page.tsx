@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AcademyQuiz, type PyramidCourse } from '@/components/AcademyQuiz';
+import { AcademyPyramid, AcademyQuiz, type PyramidCourse } from '@/components/AcademyQuiz';
+import { CourseCover } from '@/components/CourseCover';
+import { PsHeroVideo } from '@/components/PsHeroVideo';
+import { TrailBall } from '@/components/kkv/TrailBall';
 import { FaqList } from '@/components/FaqList';
 import { JsonLd } from '@/components/JsonLd';
 import { PriceTag } from '@/components/PriceTag';
@@ -55,10 +58,10 @@ const FAQ: Faq[] = [
 ];
 
 const TOC = [
+  ['#anyagok', 'Anyagok témánként'],
   ['#kinek', 'Kinek szól'],
   ['#hogyan', 'Így működik'],
   ['#teszt', 'Hol tartasz?'],
-  ['#anyagok', 'Anyagok témánként'],
   ['#csomagok', 'Csomagok'],
   ['#mentor', 'Mentorprogram'],
   ['#gyik', 'GYIK'],
@@ -139,13 +142,14 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
     <div className="page ps">
       <SiteNav />
 
-      {/* ── Hős: ígéret + az első három lépés ── */}
+      {/* ── Hős: ígéret + az álló bemutatóvideó ── */}
       <section className="card dark ps-hero">
+        <span className="ps-hero-glow" aria-hidden="true" />
         <div className="ps-hero-grid">
           <div className="stack" style={gap('24px')}>
             <div className="ps-eyebrow lime">{ACADEMY.name} · online skill-anyagok vállalkozóknak</div>
             <h1 className="h1">
-              Az AI nem fog helyetted dolgozni. De nagyon jó <span className="ps-mark">gyakornok</span> lesz belőle.
+              Az AI nem fog helyetted dolgozni. <span className="ps-h1-2">De nagyon jó <span className="ps-mark">gyakornok</span> lesz belőle.</span>
             </h1>
             <p className="lead">
               Kész Claude-skillek, amik a te márkádban, a te hangodon dolgoznak. Nem kell promptmérnöknek lenned – csak végre gyorsabban kész lenni a heti tartalommal.
@@ -156,49 +160,64 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
             </div>
             <p className="ps-small">Online, saját tempóban. Nincs élő óra, amiről elkéshetsz.</p>
           </div>
-          <div className="ps-start">
-            <span className="ps-hand ps-start-note" aria-hidden="true">innen indulj ↓</span>
-            <div className="ps-start-card">
-              <div className="ps-start-head">
-                <span className="mono">polysuli / első lépések</span>
-                <span className="ps-pill lime">● 3 lépés</span>
-              </div>
-              {[
-                ['01', 'Claude-piramis teszt', '6 kérdés · megmutatja, hol kezdj', '0 Ft', '#teszt'],
-                ['02', 'Ingyenes kóstoló', 'útmutató, prompt, mini skill', '0 Ft', '#anyagok'],
-                ['03', 'Első kész skilled', 'zsebcsomag, útmutatóval', formatHuf(ACADEMY_PRICES.pocket), `${ACADEMY.path}/zsebcsomagok`],
-              ].map(([n, t, d, p, href]) => (
-                <a key={n} href={href} className="ps-start-row">
-                  <span className="ps-pill num">{n}</span>
-                  <span className="stack" style={gap('2px')}>
-                    <b>{t}</b>
-                    <span>{d}</span>
-                  </span>
-                  <span className="ps-start-price">{p}</span>
-                </a>
-              ))}
-            </div>
-          </div>
+          <PsHeroVideo src="/video/polysuli-allo.mp4" poster="/video/polysuli-allo-poster.jpg" />
         </div>
       </section>
 
       <ScrollFadeNav items={TOC} />
 
-      {/* ── Intróvideó ── */}
-      <section id="intro" className="ps-section ps-anchor">
-        <SectionHead eyebrow="Mielőtt bármit mondanék" title="Ez a PolySuli – másfél percben.">
-          Mi ez, kinek szól, és hogyan épül fel. Hanggal – kapcsold be a hangszórót.
-        </SectionHead>
-        <video
-          controls
-          playsInline
-          preload="metadata"
-          poster="/video/polysuli-intro-poster.jpg"
-          aria-label="PolySuli bemutató videó"
-          style={{ width: '100%', maxWidth: 960, aspectRatio: '16 / 9', borderRadius: 'var(--radius)', background: 'var(--ink)', display: 'block' }}
-        >
-          <source src="/video/polysuli-intro.mp4" type="video/mp4" />
-        </video>
+      {/* ── Anyagok témánként: mátrix ── */}
+      <section id="anyagok" className="ps-section ps-anchor">
+        <div className="row between" style={{ alignItems: 'flex-end' }}>
+          <SectionHead eyebrow="Anyagok témánként" title="Egy téma = egy sor." />
+          <span className="ps-hand" aria-hidden="true">balról jobbra egyre mélyebb ↘</span>
+        </div>
+        <div className="ps-mx" role="table" aria-label="Anyagok témánként és mélység szerint">
+          <div className="ps-mx-row ps-mx-head" role="row">
+            <span role="columnheader">Téma</span>
+            <span role="columnheader" className="mint">01 · Ingyenes</span>
+            <span role="columnheader" className="amber">02 · Zsebcsomag · {formatHuf(ACADEMY_PRICES.pocket)}</span>
+            <span role="columnheader" className="lime">03 · Skill-anyag · {formatHuf(ACADEMY_PRICES.material)}-tól</span>
+            <span role="columnheader" className="lilac">04 · Tanfolyam</span>
+          </div>
+          <div className="ps-mx-row first" role="row">
+            <span role="rowheader" className="ps-mx-topic"><b>Hol tartasz?</b></span>
+            <span role="cell" data-col="Ingyenes">
+              <a href="#teszt" className="ps-mx-item">
+                <b>Claude-piramis teszt</b>
+                <span>6 kérdés, 2 perc</span>
+                <span className="ps-more">Kitöltöm →</span>
+              </a>
+            </span>
+            <span role="cell" data-col="Zsebcsomag" className="ps-mx-empty">—</span>
+            <span role="cell" data-col="Skill-anyag" className="ps-mx-empty">—</span>
+            <span role="cell" data-col="Tanfolyam" className="ps-mx-empty">—</span>
+          </div>
+          {segments.map((seg) =>
+            seg.module ? (
+              <div key={seg.module.id} className="ps-mx-group" role="rowgroup">
+                {/* Egymás alatti modulok felváltva világos és sötétebb zöld hátterűek, hogy ne folyjanak egybe */}
+                <span role="cell" data-col="Tanfolyam" className={`ps-mx-span${segments.filter((x) => x.module).indexOf(seg) % 2 ? ' alt' : ''}`} style={{ gridRow: `1 / span ${seg.rows.length}` }}>
+                  <span className="ps-mx-span-label">Mind egyben · skill-anyagok + zsebcsomagok</span>
+                  <MxItem c={seg.module} canUse={canUse} showPrice />
+                  {seg.module.slug === SKILL_MODULE_SLUG && (
+                    <Link href={`${ACADEMY.path}/zsebcsomagok`} className="ps-underline ps-mx-span-link">Minden zsebcsomag egy helyen →</Link>
+                  )}
+                </span>
+                {seg.rows.map((r) => <MxRow key={r.key} r={r} canUse={canUse} inGroup />)}
+              </div>
+            ) : (
+              <MxRow key={seg.rows[0].key} r={seg.rows[0]} canUse={canUse} />
+            ),
+          )}
+        </div>
+        <div className="row between ps-small-dark">
+          <span>A „Hamarosan” anyagoknál a gomb: <b>Szólj, ha kész →</b> (e-mail értesítő).</span>
+          <span className="row" style={gap('16px')}>
+            <Link href={`${ACADEMY.path}/zsebcsomagok`} className="ps-underline">Minden zsebcsomag egy helyen →</Link>
+            <Link href="/kurzusok" className="ps-underline">Minden anyag a tudástárban →</Link>
+          </span>
+        </div>
       </section>
 
       {/* ── Kinek szól ── */}
@@ -210,7 +229,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
             {FOR_YOU.map((t) => <p key={t}>{t}</p>)}
           </div>
           <div className="ps-box">
-            <span className="ps-pill rose">Nem neked szól, ha</span>
+            <span className="ps-pill grey">Nem neked szól, ha</span>
             {NOT_FOR_YOU.map((t) => <p key={t}>{t}</p>)}
           </div>
           <div className="ps-box green">
@@ -240,63 +259,6 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
         </div>
       </section>
 
-      {/* ── Hol tartasz? Teszt + piramis ── */}
-      <AcademyQuiz pyramid={pyramid} />
-
-      {/* ── Anyagok témánként: mátrix ── */}
-      <section id="anyagok" className="ps-section ps-anchor">
-        <div className="row between" style={{ alignItems: 'flex-end' }}>
-          <SectionHead eyebrow="Anyagok témánként" title="Egy téma = egy sor." />
-          <span className="ps-hand purple" aria-hidden="true">balról jobbra egyre mélyebb ↘</span>
-        </div>
-        <div className="ps-mx" role="table" aria-label="Anyagok témánként és mélység szerint">
-          <div className="ps-mx-row ps-mx-head" role="row">
-            <span role="columnheader">Téma</span>
-            <span role="columnheader" className="mint">01 · Ingyenes</span>
-            <span role="columnheader" className="amber">02 · Zsebcsomag · {formatHuf(ACADEMY_PRICES.pocket)}</span>
-            <span role="columnheader" className="lime">03 · Skill-anyag · {formatHuf(ACADEMY_PRICES.material)}-tól</span>
-            <span role="columnheader" className="lilac">04 · Tanfolyam</span>
-          </div>
-          <div className="ps-mx-row first" role="row">
-            <span role="rowheader" className="ps-mx-topic"><b>Hol tartasz?</b></span>
-            <span role="cell" data-col="Ingyenes">
-              <a href="#teszt" className="ps-mx-item">
-                <b>Claude-piramis teszt</b>
-                <span>6 kérdés, 2 perc</span>
-                <span className="ps-more">Kitöltöm →</span>
-              </a>
-            </span>
-            <span role="cell" data-col="Zsebcsomag" className="ps-mx-empty">—</span>
-            <span role="cell" data-col="Skill-anyag" className="ps-mx-empty">—</span>
-            <span role="cell" data-col="Tanfolyam" className="ps-mx-empty">—</span>
-          </div>
-          {segments.map((seg) =>
-            seg.module ? (
-              <div key={seg.module.id} className="ps-mx-group" role="rowgroup">
-                {/* Egymás alatti modulok felváltva zöld és lila hátterűek, hogy ne folyjanak egybe */}
-                <span role="cell" data-col="Tanfolyam" className={`ps-mx-span${segments.filter((x) => x.module).indexOf(seg) % 2 ? ' alt' : ''}`} style={{ gridRow: `1 / span ${seg.rows.length}` }}>
-                  <span className="ps-mx-span-label">Mind egyben · skill-anyagok + zsebcsomagok</span>
-                  <MxItem c={seg.module} canUse={canUse} showPrice />
-                  {seg.module.slug === SKILL_MODULE_SLUG && (
-                    <Link href={`${ACADEMY.path}/zsebcsomagok`} className="ps-underline ps-mx-span-link">Minden zsebcsomag egy helyen →</Link>
-                  )}
-                </span>
-                {seg.rows.map((r) => <MxRow key={r.key} r={r} canUse={canUse} inGroup />)}
-              </div>
-            ) : (
-              <MxRow key={seg.rows[0].key} r={seg.rows[0]} canUse={canUse} />
-            ),
-          )}
-        </div>
-        <div className="row between ps-small-dark">
-          <span>A „Hamarosan” anyagoknál a gomb: <b>Szólj, ha kész →</b> (e-mail értesítő).</span>
-          <span className="row" style={gap('16px')}>
-            <Link href={`${ACADEMY.path}/zsebcsomagok`} className="ps-underline">Minden zsebcsomag egy helyen →</Link>
-            <Link href="/kurzusok" className="ps-underline">Minden anyag a tudástárban →</Link>
-          </span>
-        </div>
-      </section>
-
       {/* ── Csomagok ── */}
       <section id="csomagok" className="ps-section ps-anchor">
         <SectionHead eyebrow="Ha mindet akarod" title="Egyben olcsóbb. Három módon." />
@@ -323,7 +285,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
           )}
 
           <div className="ps-box ps-pack-card member">
-            <span className="ps-hand purple ps-pack-note" aria-hidden="true">ha kérdeznél is ↓</span>
+            <span className="ps-hand ps-pack-note" aria-hidden="true">ha kérdeznél is ↓</span>
             <div className="row between">
               <span className="mono ps-label">Havidíjas tagság</span>
               {!SUBSCRIPTION.enabled && <span className="ps-pill grey">Hamarosan</span>}
@@ -336,7 +298,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
               <li>Zárt közösség</li>
               <li>Bármikor lemondható, nincs hűségidő</li>
             </ul>
-            <Link href="/elofizetes" className="btn purple block ps-push">
+            <Link href="/elofizetes" className="btn ps-green block ps-push">
               {access.subscribed ? 'Tag vagy – a tagságod' : SUBSCRIPTION.enabled ? 'Belépek a tagságba' : 'Szólj, ha indul'} →
             </Link>
           </div>
@@ -411,6 +373,11 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
           <a href="#teszt" className="btn outline">Előbb a teszt →</a>
         </div>
       </section>
+      {/* ── A lap alján: Hol tartasz? teszt + lenyitható oktatási piramis ── */}
+      <AcademyQuiz />
+      <AcademyPyramid pyramid={pyramid} />
+
+      <TrailBall selector=".ps h1, .ps h2" fromMotion={false} color="lime" />
       <JsonLd data={graph(ORGANIZATION, faqPage(FAQ))} />
     </div>
   );
@@ -476,6 +443,7 @@ function MxItem({ c, canUse, showPrice = false }: { c: Course; canUse: (c: Cours
   const cta = owned ? 'Megnyitom →' : free ? 'Olvasom →' : 'Megveszem →';
   return (
     <Link href={`/kurzusok/${c.slug}`} className="ps-mx-item">
+      <CourseCover course={c} />
       <b>{shortTitle(c.title)}</b>
       {c.subtitle && <span>{c.subtitle}</span>}
       {!owned && !free && c.price_huf != null && (showPrice ? <PriceTag course={c} size={20} /> : <PriceTag course={c} size={16} badge={false} />)}

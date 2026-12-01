@@ -851,8 +851,62 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 .cc-num { position: absolute; right: 26cqw; bottom: -18cqw; font: 800 62cqw/1 var(--display); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: max(1.5px, .4cqw) #e47a52; opacity: .55; z-index: 0; }
 .cc-head { position: absolute; right: -2cqw; bottom: -9%; height: 108%; width: auto; z-index: 1; transform-origin: 50% 100%; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
 .cc-light .cc-head { filter: drop-shadow(0 6px 14px rgba(20,18,22,.18)); }
-.cc-label { position: absolute; left: 6cqw; top: 6cqw; z-index: 2; font: 500 max(10px, 2.9cqw)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
+.cc-top { position: absolute; left: 6cqw; top: 6cqw; z-index: 2; max-width: 54cqw; display: flex; flex-direction: column; align-items: flex-start; gap: 2cqw; }
+.cc-label { line-height: 1.35 !important; font: 500 max(10px, 2.9cqw)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .72; }
 .cc-hook { position: absolute; left: 6cqw; bottom: 7cqw; width: 54cqw; z-index: 2; font-family: var(--display); font-weight: 800; line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
 .cc-dot { display: inline-block; width: .28em; height: .28em; margin-left: .06em; border-radius: 50%; vertical-align: baseline; background: radial-gradient(circle at 32% 28%, #fff 0, #ffd9c7 9%, #f19670 34%, #e47a52 58%, #8a3518 100%); }
-.cc-badge { position: absolute; left: 6cqw; top: calc(6cqw + max(10px, 2.9cqw) + 2.4cqw); z-index: 2; font: 500 max(9px, 2.4cqw)/1 var(--mono); letter-spacing: .08em; padding: .45em .8em; border-radius: 99px; border: 1px solid currentColor; opacity: .8; }
+.cc-badge { font: 500 max(9px, 2.4cqw)/1 var(--mono); letter-spacing: .08em; padding: .45em .8em; border-radius: 99px; border: 1px solid currentColor; opacity: .8; }
 .course-card:hover .cc-dot { animation: kkvTrail .9s cubic-bezier(.3,0,.7,1) infinite; --amp: -.35em; }
+
+/* ── PolySuli: a főoldal stílusa, egyetlen kiemelőszín a zöld (lime) ── */
+.ps { --purple: #3d6600; --amber: var(--lime); --mint: var(--lime); --rose: #3d6600; --sale: #3d6600; }
+.ps .ps-hero { position: relative; overflow: hidden; display: grid; align-items: center; min-height: min(880px, calc(100svh - 150px)); background-color: #141216; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px); background-size: 22px 22px; }
+.ps .ps-hero-grid { position: relative; z-index: 1; grid-template-columns: minmax(0, 1.55fr) auto; gap: clamp(32px, 5vw, 80px); }
+.ps .ps-hero .h1 { font-size: clamp(42px, 6vw, 88px); line-height: .98; letter-spacing: -.045em; margin: 0; }
+.ps .ps-hero .ps-h1-2 { display: block; margin-top: .12em; }
+.ps .ps-hero .lead { color: #cfccd4; max-width: 560px; }
+.ps-hero-glow { position: absolute; right: -6%; top: 50%; width: 720px; height: 720px; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(218,253,85,.2) 0, rgba(218,253,85,0) 62%); pointer-events: none; }
+.ps-phone { position: relative; width: clamp(250px, 23vw, 330px); aspect-ratio: 9 / 16; border-radius: 34px; overflow: hidden; background: #000; transform: rotate(2.5deg); box-shadow: 0 0 0 8px #242228, 0 0 0 9px #3a3640, 0 50px 90px -30px rgba(0,0,0,.8), 0 0 90px rgba(218,253,85,.16); animation: psFloat 6s ease-in-out infinite; }
+.ps-phone-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ps-phone-sound { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; background: var(--lime); color: var(--lime-ink); border: 0; border-radius: 999px; padding: 11px 18px; font: 700 14px 'DM Sans', sans-serif; white-space: nowrap; cursor: pointer; box-shadow: 0 10px 24px rgba(0,0,0,.4); }
+.ps-phone-sound:hover { transform: translateX(-50%) scale(1.04); }
+.ps-phone-play { font-size: 11px; }
+@keyframes psFloat { 0%, 100% { transform: rotate(2.5deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-12px); } }
+@media (max-width: 860px) {
+  .ps .ps-hero { min-height: 0; }
+  .ps .ps-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .ps-phone { width: min(76vw, 320px); margin: 8px auto 0; }
+  .ps-hero-glow { right: 50%; top: auto; bottom: -200px; transform: translateX(50%); }
+}
+/* mátrix: minden oszlopfej zöld, minden anyag borítóval */
+.ps .ps-mx-head > span:not(:first-child) { color: var(--lime); }
+.ps .ps-mx-group > .ps-mx-span.alt { background: #eef5da; border-left-color: var(--lime-ink); }
+.ps .ps-mx-span-label { color: var(--lime-ink); }
+.ps-mx-item .cc-cover { border-radius: 12px; margin-bottom: 6px; }
+.ps-mx-item:hover .cc-dot { animation: kkvTrail .9s cubic-bezier(.3,0,.7,1) infinite; --amp: -.35em; }
+.ps .cc-light { color: #fff; background-color: #141216; background-image: radial-gradient(rgba(255,255,255,.09) 1px, transparent 1.2px); }
+.ps .cc-dot { background: radial-gradient(circle at 32% 28%, #fff 0, #f4ffd0 9%, #e6ff86 34%, #dafd55 58%, #6f8f00 100%); }
+.ps .cc-num { -webkit-text-stroke-color: var(--lime); }
+.ps .cc-head { filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+/* mélységek, címkék, kézírás: csak zöld */
+.ps .ps-depth .ps-depth-num { color: var(--lime-ink); }
+.ps .ps-depth:not(.ink) .tone { background: #eefeb8; color: var(--lime-ink); }
+.ps .ps-hand { color: var(--lime-ink); }
+.ps .ps-chip.new { background: #eefeb8; border-color: var(--lime-ink); color: var(--lime-ink); }
+.ps .ps-legend i.new { background: #eefeb8; border-color: var(--lime-ink); }
+/* lap alja: lenyitható oktatási piramis */
+.ps-pyr-box { background: #fff; border-radius: var(--radius); padding: clamp(22px, 3vw, 40px); }
+.ps-pyr-box > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 20px; cursor: pointer; }
+.ps-pyr-box > summary::-webkit-details-marker { display: none; }
+.ps-pyr-title { font: 700 clamp(24px, 3vw, 38px)/1.05 var(--display); letter-spacing: -.03em; }
+.ps-pyr-toggle { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--lime); color: var(--lime-ink); display: grid; place-items: center; font: 500 30px/1 'DM Sans', sans-serif; transition: transform .25s; }
+.ps-pyr-box[open] > summary { margin-bottom: 24px; }
+.ps-pyr-box[open] .ps-pyr-toggle { transform: rotate(45deg); }
+.ps-pyr-box > summary:hover .ps-pyr-toggle { transform: scale(1.08); }
+.ps-pyr-box[open] > summary:hover .ps-pyr-toggle { transform: rotate(45deg) scale(1.08); }
+/* görgetésre beúszó blokkok */
+@supports (animation-timeline: view()) {
+  .ps .ps-section, .ps .ps-mentor, .ps .ps-final, .ps .ps-agency, .ps #teszt, .ps .ps-pyr-box { animation: psRise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
+@keyframes psRise { from { opacity: 0; transform: translateY(70px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .ps-phone { animation: none; } .ps .ps-section, .ps .ps-mentor, .ps .ps-final, .ps .ps-agency, .ps #teszt, .ps .ps-pyr-box { animation: none; } }

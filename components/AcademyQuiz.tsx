@@ -9,26 +9,39 @@ const LEVEL_ORDER: AcademyLevel[] = [3, 2, 1];
 
 export type PyramidCourse = { slug: string; title: string; mark: 'first' | 'new' | null };
 
+const EVT = 'polysuli-level';
 function save(level: AcademyLevel | null) {
   try {
     if (level) localStorage.setItem(STORE_KEY, String(level));
     else localStorage.removeItem(STORE_KEY);
   } catch {}
+  window.dispatchEvent(new CustomEvent(EVT, { detail: level }));
 }
-
-// Az oktatási piramis (szintenként a tanfolyamokkal) + a belépő Claude-piramis teszt.
-// Előbb a teszt, alatta a piramis. A teszt eredménye kijelöli a piramis szintjét („Itt tartasz”), és odagörget (#szint-1..3).
-export function AcademyQuiz({ pyramid }: { pyramid: Record<AcademyLevel, PyramidCourse[]> }) {
-  const [idx, setIdx] = useState(0);
-  const [picks, setPicks] = useState<(number | null)[]>(() => ACADEMY_QUIZ.map(() => null));
+function useSavedLevel(): [AcademyLevel | null, (l: AcademyLevel | null) => void] {
   const [mine, setMine] = useState<AcademyLevel | null>(null);
-
   useEffect(() => {
     try {
       const saved = Number(localStorage.getItem(STORE_KEY));
       if (isAcademyLevel(saved)) setMine(saved);
     } catch {}
+    const on = (e: Event) => setMine((e as CustomEvent<AcademyLevel | null>).detail);
+    window.addEventListener(EVT, on);
+    return () => window.removeEventListener(EVT, on);
   }, []);
+  return [mine, setMine];
+}
+// A piramis a lap alján, lenyitható blokkban van: a teszt eredményénél kinyitjuk és odagörgetünk.
+function goTo(level: AcademyLevel) {
+  const box = document.getElementById('piramis') as HTMLDetailsElement | null;
+  if (box && !box.open) box.open = true;
+  requestAnimationFrame(() => document.getElementById(`szint-${level}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+}
+
+// A belépő Claude-piramis teszt. Az eredmény kijelöli az oktatási piramis szintjét („Itt tartasz”), és odagörget (#szint-1..3).
+export function AcademyQuiz() {
+  const [idx, setIdx] = useState(0);
+  const [picks, setPicks] = useState<(number | null)[]>(() => ACADEMY_QUIZ.map(() => null));
+  const [mine, setMine] = useSavedLevel();
 
   const q = ACADEMY_QUIZ[idx];
   const picked = picks[idx];
@@ -50,7 +63,6 @@ export function AcademyQuiz({ pyramid }: { pyramid: Record<AcademyLevel, Pyramid
     setMine(null);
     save(null);
   }
-  const goTo = (level: AcademyLevel) => document.getElementById(`szint-${level}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
   return (
     <>
@@ -97,15 +109,28 @@ export function AcademyQuiz({ pyramid }: { pyramid: Record<AcademyLevel, Pyramid
           </>
         )}
       </section>
-      <section id="piramis" className="card stack ps-anchor" style={{ '--gap': '22px' } as React.CSSProperties}>
-        <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}>
-          <div className="eyebrow">Az oktatási piramis</div>
-          <h2 className="h2">Három szint. Mindegyik a lentire épül.</h2>
+    </>
+  );
+}
+
+// Az oktatási piramis szintenként a tanfolyamokkal – lenyitható blokk a lap alján.
+export function AcademyPyramid({ pyramid }: { pyramid: Record<AcademyLevel, PyramidCourse[]> }) {
+  const [mine] = useSavedLevel();
+  return (
+    <>
+      <details id="piramis" className="ps-pyr-box ps-anchor">
+        <summary>
+          <span className="stack" style={{ '--gap': '6px' } as React.CSSProperties}>
+            <span className="eyebrow">Az oktatási piramis</span>
+            <span className="ps-pyr-title">Három szint. Mindegyik a lentire épül.</span>
+          </span>
+          <span className="ps-pyr-toggle" aria-hidden="true">+</span>
+        </summary>
+        <div className="stack" style={{ '--gap': '22px' } as React.CSSProperties}>
           <p className="lead">
             Alulról indulsz: előbb Claude megismeri a céged és a hangodat, aztán az ismétlődő munkáidat skillekbe teszed, végül a skilleket ügynökökké és appokká kötöd össze.
             Minden munkaterülethez van tanfolyam – kattints egyre.
           </p>
-        </div>
         <div className="ps-pyramid">
           {LEVEL_ORDER.map((level) => (
             <div key={level} id={`szint-${level}`} className={`ps-level ps-anchor${level === 3 ? ' top' : ''}${mine === level ? ' mine' : ''}`} data-level={level}>
@@ -127,7 +152,8 @@ export function AcademyQuiz({ pyramid }: { pyramid: Record<AcademyLevel, Pyramid
             <span><i className="new" />új tanfolyam</span>
           </div>
         </div>
-      </section>
+        </div>
+      </details>
 
     </>
   );
