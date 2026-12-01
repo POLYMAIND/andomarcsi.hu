@@ -89,6 +89,8 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
           <figure className="vo-hero-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/ceges/marcsi-sokkezu.webp" alt="Andor Marcsi a földön ülve, sok kézzel: telefon, laptop, kávé, tablet, könyv és egy üres lap – egyszerre minden" width={900} height={1041} />
+            {/* A feje fölé tartott lapra írt kérdés (HTML, hogy minden méretben éles maradjon) */}
+            <figcaption className="vo-sign">Mit adjunk át <span>Claude-nak?</span></figcaption>
           </figure>
           <p className="vo-hero-side left">Biztonságosan, mérhetően, a saját folyamataitokon.</p>
           <p className="vo-hero-side right">Gyakorlati Claude-képzés céges csapatoknak.</p>

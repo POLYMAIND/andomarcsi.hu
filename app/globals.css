@@ -1135,7 +1135,11 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 .vo-hero-title { margin: 0; text-align: center; font-weight: 300; font-size: clamp(54px, 10.4vw, 168px); line-height: .9; letter-spacing: -.05em; text-transform: uppercase; display: flex; flex-direction: column; animation: voIn 1s cubic-bezier(.2,.7,.2,1) both; }
 .vo-hero-title span:last-child { position: relative; z-index: 0; }
 .vo-hero-photo { position: relative; z-index: 1; margin: clamp(10px, 2vw, 28px) 0 calc(-1 * clamp(28px, 4vw, 48px)); width: clamp(300px, 36vw, 540px); animation: voPhoto 1.2s cubic-bezier(.2,.7,.2,1) .15s both; filter: drop-shadow(0 40px 60px rgba(0,0,0,.45)); }
+.vo-hero-photo { container-type: inline-size; }
 .vo-hero-photo img { width: 100%; height: auto; display: block; }
+/* a lap: közép 50.9% / 13.6%, ~37% széles, -2.3° dőlés (a kivágott kép alapján mérve) */
+.vo-sign { position: absolute; left: 50.9%; top: 13.2%; width: 30%; transform: translate(-50%, -50%) rotate(-2.3deg); text-align: center; color: #141216; font: 500 4.3cqw/1.08 'Poppins', sans-serif; letter-spacing: -.025em; }
+.vo-sign span { display: block; color: #c4592f; }
 .vo-hero-side { position: absolute; top: 62%; max-width: 230px; margin: 0; font: 400 14px/1.5 'Poppins', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.82); animation: voIn 1s cubic-bezier(.2,.7,.2,1) .35s both; }
 .vo-hero-side.left { left: 0; }
 .vo-hero-side.right { right: 0; text-align: right; }
