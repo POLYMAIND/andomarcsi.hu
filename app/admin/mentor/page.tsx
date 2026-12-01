@@ -23,7 +23,7 @@ export default async function MentorApplicationsPage() {
         <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
           <div className="eyebrow">Admin · PolySuli</div>
           <h1 className="h2">Mentor-jelentkezések</h1>
-          <p className="muted" style={{ margin: 0 }}>A mentorprogramra (249 000 Ft, 10 alkalom) jelentkezők. Hívd vissza őket, és ha egyeztettetek, jelöld „Elintézve”-nek.</p>
+          <p className="muted" style={{ margin: 0 }}>A mentorprogramra (249 000 Ft, 10 online óra, legfeljebb két témakör) jelentkezők; a választott témakör a leírás elején áll. Hívd vissza őket, és ha egyeztettetek, jelöld „Elintézve”-nek.</p>
         </div>
         <div className="grid" style={{ '--min': '170px', '--gap': '12px' } as React.CSSProperties}>
           <div className="stat"><span className="label">Jelentkezés</span><span className="value">{rows.length}</span></div>
