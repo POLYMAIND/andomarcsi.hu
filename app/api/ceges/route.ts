@@ -5,6 +5,7 @@ import { sendEmail } from '@/lib/email';
 import { FORM_TS_FIELD, tooFastSince } from '@/lib/honeypot';
 import { createAdminClient } from '@/lib/supabase/server';
 import { forwardToPolyos } from '@/lib/waitlist';
+import { sendPolyosLead } from '@/lib/polyos-leads';
 import { COMPANY_PROGRAMS, TEAM_SIZES, programLabel } from '@/lib/ceges';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -36,6 +37,13 @@ export async function POST(request: NextRequest) {
 
   // PolyOS pipeline: a jelentkezés leadként a PolyOS-be is átmegy.
   const consentAt = new Date().toISOString();
+  await sendPolyosLead(program === 'workshop' ? 'workshop' : 'bevezetes', {
+    name,
+    email,
+    source: `andormarcsi.hu · vállalati oktatás · ${programLabel(program).split(' – ')[0]}`,
+    company,
+    note: [`Program: ${programLabel(program)}`, size && `Csapat: ${size}`, company && `Cég: ${company}`, message].filter(Boolean).join('\n'),
+  });
   await forwardToPolyos({ event: 'company.application', email, name, company, program, program_label: programLabel(program), team_size: TEAM_SIZES.includes(size) ? size : '', message, consent_at: consentAt, source: 'vallalati-oktatas' });
 
   await sendEmail({

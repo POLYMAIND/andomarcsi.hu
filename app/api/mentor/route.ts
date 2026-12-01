@@ -5,6 +5,7 @@ import { FORM_TS_FIELD, tooFastSince } from '@/lib/honeypot';
 import { MENTOR_TOPICS } from '@/lib/polyakademia';
 import { createAdminClient } from '@/lib/supabase/server';
 import { forwardToPolyos } from '@/lib/waitlist';
+import { sendPolyosLead } from '@/lib/polyos-leads';
 import { ACADEMY_PRICES } from '@/lib/polyakademia';
 import { hufToStripe, stripe } from '@/lib/stripe';
 
@@ -50,6 +51,14 @@ export async function POST(request: NextRequest) {
   if (error || !row) return back('hiba');
 
   await forwardToPolyos({ event: 'mentor.application', email, name, phone, business: buy ? `[Megveszem – fizetésre indult] ${business}` : business, consent_at: consentAt, source: 'web' });
+  // PolyOS pipeline (mentorprogram): a jelentkezés leadként bekerül.
+  await sendPolyosLead('mentor', {
+    name,
+    email,
+    phone,
+    source: buy ? 'andormarcsi.hu · mentorprogram · Megveszem (fizetésre indult)' : 'andormarcsi.hu · mentorprogram · jelentkezés',
+    note: business,
+  });
   if (!buy) return back('ok');
 
   try {
