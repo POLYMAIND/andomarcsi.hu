@@ -1283,3 +1283,5 @@ body:has(.vo) .site-footer { display: none; }
 
 /* a bemutatkozás után ne adódjon össze két nagy térköz */
 .vo-intro + .vo-section { padding-top: clamp(40px, 5vw, 72px); }
+.vo-plan-price { display: flex; flex-direction: column; gap: 6px; }
+.vo-plan-price strong { font: 300 clamp(36px, 3.6vw, 48px)/1 'Poppins', sans-serif; letter-spacing: -.035em; color: #fff; }

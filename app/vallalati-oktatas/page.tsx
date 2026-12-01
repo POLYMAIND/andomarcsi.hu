@@ -36,8 +36,10 @@ const OFFERS = [
   {
     tag: 'Egy nap',
     name: 'Céges workshop',
-    facts: ['1 nap', 'max. 15 fő', 'online vagy nálatok'],
-    text: 'Az egész csapatnak egyszerre: biztonságos használat, alap munkamódszer – és a nap végére mindenki megold egy saját, valódi feladatot Claude-dal.',
+    facts: ['1 nap · 8 óra intenzív', '1–15 fő', 'online vagy nálatok'],
+    price: '245 000 Ft',
+    priceNote: 'egy nap, létszámtól függetlenül (1–15 fő)',
+    text: '8 órás intenzív nap az egész csapatnak egyszerre: biztonságos használat, alap munkamódszer – és a nap végére mindenki megold egy saját, valódi feladatot Claude-dal.',
     items: ['Adatkezelési alapszabályok', 'Gyakorlás a saját anyagaitokon', 'Mindenki a saját feladatával megy haza'],
     featured: false,
   },
@@ -45,6 +47,8 @@ const OFFERS = [
     tag: '4–6 hét · ajánlott',
     name: 'Bevezetési program',
     facts: ['10 órás blokkokban', '4–6 hét', 'felméréssel kezdve'],
+    price: '',
+    priceNote: 'Ár: a felmérő beszélgetés után, a csapat méretéhez igazítva',
     text: 'A képzés mellett felépítjük azt is, amitől a csapat tényleg használni fogja. 10 órás blokkokban foglaljátok – ha kell még, jöhet egy újabb blokk.',
     items: ['Felmérés és mérési alap', 'Kész belső AI-szabályzat', 'Közös promptkönyvtár', 'Beállított céges Claude-projektek', 'Utánkövetés és mérés'],
     featured: true,
@@ -62,6 +66,7 @@ const OUTCOMES = [
 const FAQ: Faq[] = [
   { q: 'Kell hozzá informatikus vagy technikai előtudás?', a: 'Nem. A képzést úgy építjük fel, hogy az is boldoguljon, aki eddig csak e-mailt írt. A beállításoknál, ahol kell, bevonjuk a rendszergazdát is.' },
   { q: 'Milyen Claude-előfizetés kell hozzá?', a: 'A felmérésen a csapat mérete és az adatkezelési igények alapján javaslunk csomagot és beállításokat.' },
+  { q: 'Mennyibe kerül a céges workshop?', a: 'Egy nap, 8 óra intenzív képzés 245 000 Ft – létszámtól függetlenül, 1–15 fős csapatnak. Online vagy nálatok.' },
   { q: 'Online vagy személyesen?', a: 'Mindkettő működik: az órák lehetnek online vagy nálatok.' },
   { q: 'Mi van, ha a bevezetéshez 10 óra nem elég?', a: 'Akkor foglaltok egy újabb 10 órás blokkot. Annyit foglaltok, amennyire a csapatnak szüksége van – nincs hosszú távú elköteleződés.' },
   { q: 'Mennyi idő, amíg látszik az eredmény?', a: 'A workshopon mindenki egy saját, valódi feladattal dolgozik, így az első eredmény már aznap megvan. A mérést a bevezetés után közösen nézzük meg.' },
@@ -189,7 +194,11 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
                 <p>{o.text}</p>
                 <ul>{o.items.map((it) => <li key={it}>{it}</li>)}</ul>
                 <div className="vo-plan-foot">
-                  <span className="vo-mono">Ár: a felmérő beszélgetés után, a csapat méretéhez igazítva</span>
+                  {o.price ? (
+                    <div className="vo-plan-price"><strong>{o.price}</strong><span className="vo-mono">{o.priceNote}</span></div>
+                  ) : (
+                    <span className="vo-mono">{o.priceNote}</span>
+                  )}
                   <a href="#ajanlat" className={`vo-btn ${o.featured ? 'acc' : 'outline'} sm`}>Ajánlatot kérek</a>
                 </div>
               </article>
