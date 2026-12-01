@@ -3,14 +3,14 @@ import { formatHuf, priceLabel } from '@/lib/format';
 import { saleInfo, soonLabel, type Course } from '@/lib/types';
 import type { ModuleLesson } from '@/components/CanvaKalauzSection';
 
-// Kezdőlap, kiemelt hely: Claude alapozó vállalkozásoknak – a kurzus négy része, leckékkel.
+// Kezdőlap, kiemelt hely (videó + ár + mit kapsz); a részek kártyái a /claude-alapozo landingen: Claude alapozó vállalkozásoknak – a kurzus négy része, leckékkel.
 // A cím, ár, állapot és a leckék az adatbázisból jönnek; a részek a leckék sorszáma (sort_order) szerint.
 export const PARTS = [
   {
     name: 'Beállítás',
     from: 0,
     to: 5,
-    color: 'oklch(0.80 0.10 295)',
+    color: '#f6d3c4',
     outcome: 'A Claude ismeri a cégedet: cégkártya, memória és adatbiztonság, connectorok (Meta, Gmail, Naptár, Drive, Canva), telepített skillek.',
   },
   {
@@ -55,6 +55,7 @@ export function ClaudeAlapozoSection({ course, lessons, promo = false }: { cours
   const sorted = [...lessons].sort((a, b) => a.sort_order - b.sort_order);
   const totalMin = minutes(sorted);
   const cta = course.coming_soon ? 'Szólj, ha indul' : 'Megnézem a kurzust';
+  const sale = saleInfo(course);
 
   return (
     <section id="claude-alapozo" className="card stack" style={{ '--gap': '36px' } as React.CSSProperties}>
@@ -80,35 +81,26 @@ export function ClaudeAlapozoSection({ course, lessons, promo = false }: { cours
         </p>
         {sorted.length > 0 && (
           <span className="muted" style={{ fontSize: 15 }}>
-            {sorted.length} videólecke{totalMin ? ` · kb. ${Math.round(totalMin / 10) * 10} perc` : ''} · 4 részben, saját tempóban
+            {sorted.length} videólecke{totalMin ? ` · kb. ${Math.round(totalMin / 10) * 10} perc` : ''} · saját tempóban
           </span>
         )}
-        {promo && (
-          <Link href={`/kurzusok/${course.slug}`} className="btn" style={{ alignSelf: 'flex-start', marginTop: 8 }}>{cta}</Link>
-        )}
-      </div>
-      </div>
-
-      <ClaudeAlapozoParts lessons={sorted} />
-
-      <div className="km-bundle">
-        <div className="stack" style={{ '--gap': '6px' } as React.CSSProperties}>
+        <div className="ca-price">
           <span className="row" style={{ '--gap': '10px' } as React.CSSProperties}>
-            <span className="mono" style={{ fontSize: 13, letterSpacing: '.06em', textTransform: 'uppercase' }}>Claude alapozó vállalkozásoknak</span>
             {course.coming_soon && <span className="pill new">{soonLabel(course)}</span>}
-            {saleInfo(course) && (
-              <span className="pill" style={{ background: 'var(--sale)', color: '#fff', fontWeight: 700 }}>
-                {saleInfo(course)!.label} · −{saleInfo(course)!.pct}%{saleInfo(course)!.until ? ` · ${saleInfo(course)!.until}` : ''}
+            {sale && (
+              <span className="pill ca-sale">
+                {sale.label} · −{sale.pct}%{sale.until ? ` · ${sale.until}` : ''}
               </span>
             )}
           </span>
-          <strong style={{ fontFamily: 'var(--display)', fontSize: 'clamp(22px,2.6vw,30px)', lineHeight: 1.15 }}>
-            A teljes kurzus: <span style={{ color: saleInfo(course) ? 'var(--sale)' : undefined }}>{priceLabel(course)}</span>
-            {saleInfo(course) && <s style={{ fontSize: '.6em', color: '#a9a3af', marginLeft: 10, fontWeight: 500 }}>{formatHuf(saleInfo(course)!.listPrice)}</s>}
+          <strong className="ca-price-line">
+            A teljes kurzus: <span className="ca-price-now">{priceLabel(course)}</span>
+            {sale && <s className="ca-price-was">{formatHuf(sale.listPrice)}</s>}
           </strong>
-          {course.subtitle && <span style={{ fontSize: 15 }}>{course.subtitle}</span>}
+          {course.subtitle && <span className="ca-price-sub">{course.subtitle}</span>}
         </div>
-        <Link href={`/kurzusok/${course.slug}`} className="btn">{cta}</Link>
+        <Link href={`/kurzusok/${course.slug}`} className="btn" style={{ alignSelf: 'flex-start', marginTop: 8 }}>{cta}</Link>
+      </div>
       </div>
 
       <ClaudeAlapozoGets />

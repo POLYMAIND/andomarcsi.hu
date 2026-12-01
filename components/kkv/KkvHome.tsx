@@ -6,6 +6,7 @@ import { MotionStageAllo } from './MotionStageAllo';
 import { computeMotion, MOTION_MAX } from './motionLogic';
 import { computeMotionAllo, MOTION_MAX_ALLO } from './motionLogicAllo';
 import { KkvMobile } from './KkvMobile';
+import { TrailBall } from './TrailBall';
 
 type Pt = { x: number; y: number };
 type StageProps = { v: any; endRef: Ref<HTMLSpanElement> }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -110,6 +111,7 @@ export function KkvHome() {
       <div className="kkv-mob">
         <KkvMobile />
       </div>
+      <TrailBall />
     </>
   );
 }

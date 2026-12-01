@@ -220,7 +220,7 @@ export function MotionStage({ v, endRef }: { v: any; endRef: Ref<HTMLSpanElement
         </p>
         <div style={{ position: "absolute", left: "106px", top: "198px", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "240px", lineHeight: "1", letterSpacing: "-0.055em", whiteSpace: "nowrap", color: "#ffffff" }}>
           {"Kezdjük"}
-          <span ref={endRef} style={{ display: "inline-block", width: "60px", height: "60px", marginLeft: "14px", borderRadius: "50%", background: "#e47a52", opacity: v.endAnchorOp }}>
+          <span ref={endRef} data-kkv-end="" style={{ display: "inline-block", width: "60px", height: "60px", marginLeft: "14px", borderRadius: "50%", background: "#e47a52", opacity: v.endAnchorOp }}>
           </span>
         </div>
         <div style={{ position: "absolute", left: "124px", top: "448px", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "56px", lineHeight: "1", letterSpacing: "-0.04em", color: "#f4a582" }}>
@@ -239,7 +239,7 @@ export function MotionStage({ v, endRef }: { v: any; endRef: Ref<HTMLSpanElement
         </div>
         <span />
       </div>
-      <div aria-hidden="true" className={v.p.cls} style={{ position: "absolute", overflow: "hidden", left: `${v.p.l}px`, top: `${v.p.t}px`, width: `${v.p.w}px`, height: `${v.p.h}px`, borderRadius: `${v.p.r}px`, boxSizing: "border-box", border: `${v.p.bw}px solid #e47a52`, background: `rgba(228,122,82,${v.p.fill})`, boxShadow: `0 0 ${v.p.glow}px ${v.p.gs}px rgba(241,150,112,.55)` }}>
+      <div aria-hidden="true" className={`kkv-pont ${v.p.cls}`} style={{ position: "absolute", overflow: "hidden", left: `${v.p.l}px`, top: `${v.p.t}px`, width: `${v.p.w}px`, height: `${v.p.h}px`, borderRadius: `${v.p.r}px`, boxSizing: "border-box", border: `${v.p.bw}px solid #e47a52`, background: `rgba(228,122,82,${v.p.fill})`, boxShadow: `0 0 ${v.p.glow}px ${v.p.gs}px rgba(241,150,112,.55)` }}>
         <div style={{ position: "absolute", inset: "0", borderRadius: "inherit", background: "radial-gradient(circle at 32% 28%, #ffffff 0, #ffd9c7 9%, #f19670 34%, #e47a52 58%, #8a3518 100%)", opacity: v.p.gloss }}>
         </div>
         <div style={{ position: "absolute", left: "22px", top: "24px", display: "flex", gap: "7px", opacity: v.p.typing }}>
