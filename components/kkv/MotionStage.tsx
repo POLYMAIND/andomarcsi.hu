@@ -295,7 +295,7 @@ export function MotionStage({ v, endRef }: { v: any; endRef: Ref<HTMLSpanElement
         <a href="/polysuli" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
           {"PolySuli"}
         </a>
-        <a href="/polysuli#mentor" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
+        <a href="/mentorprogram" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
           {"Mentorprogram"}
         </a>
         <a href="/elofizetes" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>

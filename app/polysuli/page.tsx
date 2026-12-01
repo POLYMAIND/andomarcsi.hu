@@ -14,8 +14,7 @@ import { COMPANY } from '@/lib/company';
 import { SUBSCRIPTION } from '@/lib/config';
 import { courseAccessible, getCatalog, getUserAccess } from '@/lib/data';
 import { formatHuf, priceLabel } from '@/lib/format';
-import { FORM_TS_FIELD } from '@/lib/honeypot';
-import { ACADEMY, ACADEMY_PRICES, ACADEMY_TOPICS, FOUNDATION_SLUG, MENTOR_TOPICS, SKILL_MODULE_SLUG, byPackageOrder, isAcademyLevel, type AcademyLevel } from '@/lib/polyakademia';
+import { ACADEMY, ACADEMY_PRICES, ACADEMY_TOPICS, FOUNDATION_SLUG, SKILL_MODULE_SLUG, byPackageOrder, isAcademyLevel, type AcademyLevel } from '@/lib/polyakademia';
 import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
 import { soonLabel, type Course } from '@/lib/types';
 
@@ -54,7 +53,6 @@ const FAQ: Faq[] = [
   { q: 'Meddig érem el az anyagokat?', a: 'A megvásárolt anyagokhoz a tudástárban belépés után korlátlan ideig hozzáférsz.' },
   { q: 'Mit csináljak, ha elakadok?', a: 'Kérdezd meg a tudástár AI-chatjét. Ha ez sem elég, a tagságban heti Q&A és zárt közösség vár.' },
   { q: 'Megvehetem csak az egyik anyagot?', a: `Igen, minden skill-anyag külön is megvehető, ${formatHuf(ACADEMY_PRICES.material)}-tól. Ha egynél többet szeretnél, a Skill modul egyben (${formatHuf(ACADEMY_PRICES.module)}) jobban megéri: benne vannak a témák zsebcsomagjai is.` },
-  { q: 'Mi a különbség a mentorprogram és a Polymaind szolgáltatása között?', a: 'A mentorprogramban 10 online konzultációs órán át – egy vagy legfeljebb két általad választott témakörben – együtt rakjuk össze a megoldást, és megtanulod, hogyan építsd meg magad. Az ára kizárólag ezeket az órákat tartalmazza, egyedi fejlesztést nem. A Polymaindnál megépítjük helyetted.' },
 ];
 
 const TOC = [
@@ -62,7 +60,6 @@ const TOC = [
   ['#kinek', 'Kinek szól'],
   ['#hogyan', 'Így működik'],
   ['#csomagok', 'Csomagok'],
-  ['#mentor', 'Mentorprogram'],
   ['#gyik', 'GYIK'],
 ] as const;
 
@@ -73,16 +70,6 @@ const DEPTHS = [
   { n: '04', price: 'Tanfolyam', name: 'Rendszert építesz', tone: 'ink', text: 'Teljes videótanfolyam egy témára: lépésről lépésre végigviszlek, a végén a vállalkozásodra beállított, kész rendszered van.' },
 ] as const;
 
-const MENTOR_MSG: Record<string, [string, string]> = {
-  ok: ['ok', 'Köszönöm a jelentkezést! Hamarosan keresni foglak, és egyeztetünk.'],
-  nev: ['err', 'Kérlek, add meg a neved.'],
-  email: ['err', 'Kérlek, adj meg egy érvényes e-mail címet.'],
-  hozzajarulas: ['err', 'A jelentkezéshez pipáld be a hozzájárulást.'],
-  tema: ['err', 'Kérlek, válaszd ki, melyik témakörre jelentkezel (a második témakör legyen másik, mint az első).'],
-  aszf: ['err', 'A vásárláshoz fogadd el az ÁSZF-et, és pipáld be, hogy a mentorprogram az elállási határidőn belül elkezdődhet.'],
-  megszakitva: ['err', 'A fizetés megszakadt – semmit nem terheltünk. A jelentkezésedet megkaptam; bármikor újrapróbálhatod.'],
-  hiba: ['err', 'Nem sikerült elküldeni, próbáld újra.'],
-};
 
 const shortTitle = (t: string) => t.replace(/ Claude-dal$/, '').replace(/^(Zsebkurzus|Ingyenes): /, '');
 const markOf = (c: Course): PyramidCourse['mark'] =>
@@ -138,7 +125,6 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
   const pyramid = Object.fromEntries(
     LEVELS.map((l) => [l, academy.filter((c) => c.academy_level === l).map((c) => ({ slug: c.slug, title: shortTitle(c.title), mark: markOf(c) }))]),
   ) as Record<AcademyLevel, PyramidCourse[]>;
-  const mentorMsg = sp.mentor ? MENTOR_MSG[sp.mentor] : null;
 
   return (
     <>
@@ -252,8 +238,26 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
 
       {/* ── Csomagok ── */}
       <section id="csomagok" className="ps-section ps-anchor">
-        <SectionHead eyebrow="Ha mindet akarod" title="Egyben olcsóbb. Három módon." />
-        <div className="ps-three">
+        <SectionHead eyebrow="Ha mindet akarod" title="Egyben olcsóbb. Két módon." />
+        <div className="ps-three ps-two">
+          <div className="ps-box ps-pack-card dark ps-featured">
+            <div className="row between">
+              <span className="mono ps-label">Havidíjas tagság</span>
+              <span className="ps-pill lime">{SUBSCRIPTION.enabled ? 'Ajánlott' : 'Hamarosan'}</span>
+            </div>
+            <h3 className="h3 ps-pack-title">Minden anyag + heti Q&amp;A</h3>
+            <div className="ps-price">{formatHuf(SUBSCRIPTION.priceHuf)} <small>/ hó</small></div>
+            <ul className="ps-arrows">
+              <li>Minden zsebcsomag és skill-anyag, amíg tag vagy</li>
+              <li>Hetente 2 új anyag</li>
+              <li>Heti 1 online Q&amp;A, bármit kérdezhetsz</li>
+              <li>Zárt közösség</li>
+              <li>Bármikor lemondható, nincs hűségidő</li>
+            </ul>
+            <Link href="/elofizetes" className="btn ps-lime block ps-push">
+              {access.subscribed ? 'Tag vagy – a tagságod' : SUBSCRIPTION.enabled ? `Előfizetek – ${formatHuf(SUBSCRIPTION.priceHuf)}/hó` : 'Szólj, ha indul'} →
+            </Link>
+          </div>
           {foundation && (
             <div className="ps-box ps-pack-card">
               <div className="row between">
@@ -275,99 +279,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
             </div>
           )}
 
-          <div className="ps-box ps-pack-card member">
-            <span className="ps-hand ps-pack-note" aria-hidden="true">ha kérdeznél is ↓</span>
-            <div className="row between">
-              <span className="mono ps-label">Havidíjas tagság</span>
-              {!SUBSCRIPTION.enabled && <span className="ps-pill grey">Hamarosan</span>}
-            </div>
-            <h3 className="h3 ps-pack-title">Minden anyag + heti Q&amp;A</h3>
-            <div className="ps-price">{formatHuf(SUBSCRIPTION.priceHuf)} <small>/ hó</small></div>
-            <ul className="ps-arrows">
-              <li>Minden zsebcsomag és skill-anyag, amíg tag vagy</li>
-              <li>Heti 1 online Q&amp;A, bármit kérdezhetsz</li>
-              <li>Zárt közösség</li>
-              <li>Bármikor lemondható, nincs hűségidő</li>
-            </ul>
-            <Link href="/elofizetes" className="btn ps-green block ps-push">
-              {access.subscribed ? 'Tag vagy – a tagságod' : SUBSCRIPTION.enabled ? 'Belépek a tagságba' : 'Szólj, ha indul'} →
-            </Link>
-          </div>
-
-          <div className="ps-box ps-pack-card dark">
-            <div className="row between">
-              <span className="mono ps-label">Mentorprogram</span>
-              <span className="ps-pill lime">Jelentkezhetsz</span>
-            </div>
-            <h3 className="h3 ps-pack-title">10 online óra, egy vagy két választott témában</h3>
-            <div className="ps-price">{formatHuf(ACADEMY_PRICES.mentor)}</div>
-            <p className="ps-mentor-note">Az ár kizárólag a 10 online konzultációs órát tartalmazza – egyedi fejlesztést nem.</p>
-            <p>Kiválasztasz egy vagy két témakört (legfeljebb 2×5 óra), és azt rakjuk össze együtt. Nem mi építjük meg helyetted – megtanítjuk, hogy te építsd meg.</p>
-            <div className="stack ps-push" style={gap('8px')}>
-              <a href="#mentor-vasarlas" className="btn ps-lime block">Megveszem – {formatHuf(ACADEMY_PRICES.mentor)} →</a>
-              <a href="#mentor" className="btn ps-ghost block">Mi van benne? →</a>
-            </div>
-          </div>
         </div>
-      </section>
-
-      {/* ── Mentorprogram részletek + jelentkezés ── */}
-      <section id="mentor" className="ps-mentor ps-anchor">
-        <div className="stack" style={gap('22px')}>
-          <div className="ps-eyebrow lime">Mentorprogram · 10 online óra · {formatHuf(ACADEMY_PRICES.mentor)}</div>
-          <h2 className="h2">10 online óra, legfeljebb két témakör.</h2>
-          <p className="ps-mentor-lead">Nem kell mindegyik. Jelentkezéskor kiválasztod, melyik témakörrel foglalkozzunk – például folyamattérképet, ütemezett feladatokat vagy hírlevél-automatizációt rakunk össze. A 10 óra legfeljebb két témakörre bontható: 10 óra egy témára, vagy 2×5 óra két témára.</p>
-          <p className="ps-mentor-note">Az ár ({formatHuf(ACADEMY_PRICES.mentor)}) kizárólag a 10 online konzultációs órát tartalmazza. Egyedi fejlesztést, testreszabott rendszer megépítését nem – arra a Polymaind ad külön ajánlatot.</p>
-          <span className="mono ps-topics-label">Választható témakörök</span>
-          <ol className="ps-topics">
-            {MENTOR_TOPICS.map(([t, d], i) => (
-              <li key={t}>
-                <span className="mono">{String(i + 1).padStart(2, '0')}</span>
-                <span><b>{t}</b>{d && <small> – {d}</small>}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <form action="/api/mentor" method="post" className="ps-mentor-form">
-          <strong>Jelentkezem</strong>
-          <span className="muted" style={{ fontSize: 14 }}>Válaszd ki a témakört, és írd meg pár mondatban, mivel foglalkozol – visszahívlak, és megbeszéljük, neked való-e. Nem kötelez semmire.</span>
-          <input type="hidden" name={FORM_TS_FIELD} value={String(Date.now())} />
-          <label className="ps-field">Neved<input className="input" name="name" required autoComplete="name" defaultValue={profile?.full_name ?? ''} /></label>
-          <label className="ps-field">E-mail címed<input className="input" name="email" type="email" required autoComplete="email" defaultValue={user?.email ?? ''} /></label>
-          <label className="ps-field"><span>Telefonszám <span className="muted">(nem kötelező)</span></span><input className="input" name="phone" type="tel" autoComplete="tel" /></label>
-          <label className="ps-field">Melyik témakörre jelentkezel?
-            <select className="input" name="topic" required defaultValue="">
-              <option value="" disabled>Válassz egy témakört…</option>
-              {MENTOR_TOPICS.map(([t]) => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </label>
-          <label className="ps-field"><span>Második témakör <span className="muted">(nem kötelező – ekkor 2×5 óra)</span></span>
-            <select className="input" name="topic2" defaultValue="">
-              <option value="">Nincs, maradjon 10 óra egy témára</option>
-              {MENTOR_TOPICS.map(([t]) => <option key={t} value={t}>{t}</option>)}
-            </select>
-          </label>
-          <label className="ps-field">Mivel foglalkozol, és mit szeretnél ebben a témában összerakni?<textarea className="textarea" name="business" style={{ minHeight: 90 }} /></label>
-          <label className="check" style={{ alignItems: 'flex-start', fontSize: 13 }}>
-            <input type="checkbox" name="consent" required style={{ marginTop: 3 }} />
-            <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot a mentorprogrammal kapcsolatban. <Link href="/adatvedelem" target="_blank" className="ps-underline">Adatkezelési tájékoztató</Link></span>
-          </label>
-          {mentorMsg && <div className={`notice ${mentorMsg[0]}`}>{mentorMsg[1]}</div>}
-          <button className="btn outline block" type="submit" name="intent" value="apply">Jelentkezem – előbb beszéljünk →</button>
-          <div className="ps-buy" id="mentor-vasarlas">
-            <span className="mono ps-label">Vagy vedd meg most · {formatHuf(ACADEMY_PRICES.mentor)}</span>
-            <label className="check" style={{ alignItems: 'flex-start', fontSize: 13 }}>
-              <input type="checkbox" name="aszf" style={{ marginTop: 3 }} />
-              <span>Elfogadom az <Link href="/aszf" target="_blank" className="ps-underline">ÁSZF</Link>-et.</span>
-            </label>
-            <label className="check" style={{ alignItems: 'flex-start', fontSize: 13 }}>
-              <input type="checkbox" name="service" style={{ marginTop: 3 }} />
-              <span>Kifejezetten kérem, hogy a mentorprogram az elállási határidő (14 nap) lejárta előtt elkezdődhessen. Tudomásul veszem, hogy elállás esetén a már megtartott órák arányos díját meg kell fizetnem, a teljes teljesítés után pedig elállási jogomat elveszítem.</span>
-            </label>
-            <button className="btn ps-lime block" type="submit" name="intent" value="buy">Megveszem – {formatHuf(ACADEMY_PRICES.mentor)} →</button>
-            <span className="muted" style={{ fontSize: 12 }}>Biztonságos bankkártyás fizetés a Stripe-on keresztül. Az ár kizárólag a 10 online konzultációs órát tartalmazza.</span>
-          </div>
-        </form>
       </section>
 
       {/* ── Ha inkább megcsináltatnád ── */}

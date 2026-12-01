@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { SITE_URL } from '@/lib/config';
 import { FORM_TS_FIELD, tooFastSince } from '@/lib/honeypot';
-import { ACADEMY, MENTOR_TOPICS } from '@/lib/polyakademia';
+import { MENTOR_TOPICS } from '@/lib/polyakademia';
 import { createAdminClient } from '@/lib/supabase/server';
 import { forwardToPolyos } from '@/lib/waitlist';
 import { ACADEMY_PRICES } from '@/lib/polyakademia';
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   const note = String(form.get('business') ?? '').trim().slice(0, 2000);
   const consent = form.get('consent') === 'on';
   const buy = form.get('intent') === 'buy';
-  const back = (q: string) => NextResponse.redirect(new URL(`${ACADEMY.path}?mentor=${q}#mentor`, SITE_URL), 303);
+  const back = (q: string) => NextResponse.redirect(new URL(`/mentorprogram?mentor=${q}#mentor`, SITE_URL), 303);
 
   if (tooFastSince(form.get(FORM_TS_FIELD))) {
     console.warn('[botvedelem] mentor');
@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
       metadata: { plan: 'mentor', mentor_application_id: row.id, ...(user ? { user_id: user.id } : {}), consent_aszf_at: consentAt, consent_service_at: consentAt },
       custom_text: { submit: { message: 'A fizetés után e-mailben keresni foglak, és egyeztetjük az online órák időpontjait.' } },
       success_url: `${SITE_URL}/fizetes/sikeres?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${SITE_URL}${ACADEMY.path}?mentor=megszakitva#mentor`,
+      cancel_url: `${SITE_URL}/mentorprogram?mentor=megszakitva#mentor`,
     });
     return NextResponse.redirect(session.url!, 303);
   } catch {
