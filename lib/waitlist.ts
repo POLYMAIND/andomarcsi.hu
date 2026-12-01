@@ -64,17 +64,17 @@ async function subscriberLead(p: WaitlistEvent | { event: 'ping'; source: string
   switch (p.event) {
     case 'newsletter.signup':
       if (/^(lead|letoltes):/.test(p.source)) return;
-      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `andormarcsi.hu · hírlevél · ${p.source}` });
+      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `andormarcsi.hu · hírlevél · ${p.source}`, note: `Hírlevél-feliratkozás (${p.source === 'footer' ? 'lábléc' : p.source})` });
     case 'resource.download':
       return sendPolyosLead('feliratkozok', {
         name: p.name ?? '',
         email: p.email,
         source: `andormarcsi.hu · ingyenes anyag · ${p.resource.title}`,
-        note: p.newsletter ? 'Hírlevélre is feliratkozott.' : '',
+        note: `Ingyenes anyag: ${p.resource.title}${p.newsletter ? '\nHírlevélre is feliratkozott.' : ''}`,
       });
     case 'course.free_enroll':
-      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `andormarcsi.hu · ingyenes kurzus · ${p.course.title}` });
+      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `andormarcsi.hu · ingyenes kurzus · ${p.course.title}`, note: `Ingyenes kurzus: ${p.course.title}` });
     case 'external.signup':
-      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `${p.source}${p.list ? ` · ${p.list}` : ''}` });
+      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `${p.source}${p.list ? ` · ${p.list}` : ''}`, note: `Feliratkozó: ${p.source}${p.list ? ` · ${p.list}` : ''}` });
   }
 }

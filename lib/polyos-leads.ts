@@ -1,4 +1,5 @@
 // PolyOS pipeline: leadek beküldése a PolyOS lead-végpontjára (POST { lead: { name, email, phone, source } }).
+// Megj.: a PolyOS a forrást „Website”-ra állítja; a részletek (anyag, program, témakör) a note mezőben maradnak meg.
 // A végpont címe (connector_id + tenant_id) környezeti változóban van, pipeline-onként:
 //   POLYOS_LEAD_URL_MENTOR    – mentorprogram (/mentorprogram)
 //   POLYOS_LEAD_URL_WORKSHOP  – vállalati oktatás: Céges workshop

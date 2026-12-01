@@ -57,7 +57,8 @@ export async function POST(request: NextRequest) {
     email,
     phone,
     source: buy ? 'andormarcsi.hu · mentorprogram · Megveszem (fizetésre indult)' : 'andormarcsi.hu · mentorprogram · jelentkezés',
-    note: business,
+    // A PolyOS a forrást „Website”-ra írja át, ezért a vásárlási szándék a megjegyzésbe is bekerül.
+    note: `${buy ? 'MEGVESZEM – fizetésre indult\n' : ''}${business}`,
   });
   if (!buy) return back('ok');
 
