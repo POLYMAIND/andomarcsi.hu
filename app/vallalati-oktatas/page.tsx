@@ -88,7 +88,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
           </h1>
           <figure className="vo-hero-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ceges/marcsi-olvas.webp" alt="Andor Marcsi egy széken ül, újságot olvas" />
+            <img src="/ceges/marcsi-sokkezu.webp" alt="Andor Marcsi a földön ülve, sok kézzel: telefon, laptop, kávé, tablet, könyv és egy üres lap – egyszerre minden" width={900} height={1041} />
           </figure>
           <p className="vo-hero-side left">Biztonságosan, mérhetően, a saját folyamataitokon.</p>
           <p className="vo-hero-side right">Gyakorlati Claude-képzés céges csapatoknak.</p>
@@ -107,7 +107,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
         </p>
         <div className="vo-intro-row">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ceges/marcsi-portre.webp" alt="Andor Marcsi portréja" className="vo-intro-img vo-rv" />
+          <img src="/ceges/marcsi-olvas.webp" alt="Andor Marcsi egy széken ül, újságot olvas" className="vo-intro-img vo-rv" />
           <div className="vo-intro-text vo-rv">
             <p>Nem elméletet adok le, hanem a ti feladataitokon mutatom meg, mit érdemes átadni a gépnek, és mit nem: ajánlat, ügyfélkommunikáció, riport, belső dokumentáció.</p>
             <p>Marketinges háttérrel, a legfrissebb tudással, valós céges környezetben tesztelve – olyan nyelven, amit a csapat minden tagja ért.</p>
@@ -115,12 +115,6 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
           </div>
         </div>
       </section>
-
-      {/* ── SZALAG ── */}
-      <div className="vo-marquee" aria-hidden="true">
-        <div className="vo-mq">AJÁNLAT · E-MAIL · RIPORT · MEETING-JEGYZET · SZERZŐDÉS · PÁLYÁZAT · ÁLLÁSHIRDETÉS · AJÁNLAT · E-MAIL · RIPORT ·</div>
-        <div className="vo-mq vo-mq2 outline">ADATBIZTONSÁG · HATÉKONYSÁG · MEGBÍZHATÓSÁG · BEVEZETÉS · ADATBIZTONSÁG · HATÉKONYSÁG · MEGBÍZHATÓSÁG ·</div>
-      </div>
 
       {/* ── JOGOS KÉRDÉSEK ── */}
       <section id="kerdesek" className="vo-section vo-wrap">
@@ -231,8 +225,6 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
       <section id="ajanlat" className="vo-section vo-dark vo-cta">
         <div className="vo-wrap vo-cta-grid">
           <div className="vo-cta-left">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ceges/marcsi-portre.webp" alt="" className="vo-cta-img" />
             <div className="vo-head">
               <span className="vo-mono">Ajánlatkérés</span>
               <h2 className="vo-h2">Kezdjük egy beszélgetéssel.</h2>
