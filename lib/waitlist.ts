@@ -29,11 +29,11 @@ export type WaitlistEvent =
   | { event: 'external.signup'; email: string; name: string | null; source: string; list: string | null; consent_at: string | null }
   | { event: 'mentor.application'; email: string; name: string; phone: string | null; business: string; consent_at: string; source: string };
 
-export async function forwardToPolyos(payload: WaitlistEvent) {
+export async function forwardToPolyos(payload: WaitlistEvent | { event: 'ping'; source: string }): Promise<{ ok: boolean; status: number; body: string } | null> {
   const url = process.env.POLYOS_WEBHOOK_URL;
-  if (!url) return;
+  if (!url) return null;
   try {
-    await fetch(url, {
+    const res = await fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -42,8 +42,13 @@ export async function forwardToPolyos(payload: WaitlistEvent) {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(4000),
     });
+    const body = (await res.text().catch(() => '')).slice(0, 300);
+    // Eddig a PolyOS válaszát nem néztük: egy elutasítás (pl. elavult kód → 401) csendben elveszett. Most naplózzuk.
+    if (!res.ok) console.error('PolyOS webhook elutasította', payload.event, res.status, body);
+    return { ok: res.ok, status: res.status, body };
   } catch (err) {
     // A feliratkozás az adatbázisban így is megvan – az adminból CSV-ben exportálható.
     console.error('PolyOS webhook hiba', err);
+    return { ok: false, status: 0, body: String(err).slice(0, 300) };
   }
 }

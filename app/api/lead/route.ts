@@ -11,12 +11,13 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => ({}));
   // Kétféle anyag: lead magnet PDF (magnet), vagy egy ingyenes (0 Ft-os) csomag a kurzusoldalon (course = slug).
   const courseSlug = String(body.course ?? '');
+  let resource: { id: string; slug: string; title: string } | null = null;
   const magnet = courseSlug ? '' : String(body.magnet ?? '');
   if (courseSlug) {
     if (!/^[a-z0-9-]{1,120}$/.test(courseSlug)) return NextResponse.json({ error: 'Ismeretlen anyag.' }, { status: 400 });
     const { data: course } = await createAdminClient()
       .from('courses')
-      .select('id')
+      .select('id, slug, title')
       .eq('slug', courseSlug)
       .eq('published', true)
       .eq('price_huf', 0)
@@ -24,6 +25,7 @@ export async function POST(request: NextRequest) {
       .not('pocket_for', 'is', null)
       .maybeSingle();
     if (!course) return NextResponse.json({ error: 'Ez az anyag nem érhető el így.' }, { status: 400 });
+    resource = { id: course.id as string, slug: course.slug as string, title: course.title as string };
   } else if (!LEAD_MAGNETS[magnet]) {
     return NextResponse.json({ error: 'Ismeretlen anyag.' }, { status: 400 });
   }
@@ -49,6 +51,17 @@ export async function POST(request: NextRequest) {
   if (error) return NextResponse.json({ error: 'Nem sikerült, próbáld újra.' }, { status: 500 });
 
   if (inserted?.length) await forwardToPolyos({ event: 'newsletter.signup', email, name, consent_at: consentAt, source });
+  // Minden anyagkérés menjen át a PolyOS-be az anyag nevével – akkor is, ha a cím már fel volt iratkozva
+  // (így a PolyOS anyagonként látja a feliratkozókat).
+  await forwardToPolyos({
+    event: 'resource.download',
+    email,
+    name,
+    resource: resource ?? { id: magnet, slug: magnet, title: magnet },
+    newsletter: !!inserted?.length,
+    consent_at: consentAt,
+    source,
+  });
   const res = NextResponse.json(courseSlug ? { ok: true } : { ok: true, download: downloadPath(magnet) });
   res.cookies.set(courseSlug ? courseLeadCookie(courseSlug) : leadCookieName(magnet), signLead(key), {
     httpOnly: true,
