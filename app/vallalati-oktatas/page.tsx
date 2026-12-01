@@ -47,8 +47,8 @@ const OFFERS = [
     tag: 'Több alkalom · ajánlott',
     name: 'Bevezetési program',
     facts: ['4 órás blokkokban', 'heti 1–2 alkalom', 'felméréssel kezdve'],
-    price: '',
-    priceNote: 'Ár: a felmérő beszélgetés után, a csapat méretéhez igazítva',
+    price: '30 000 Ft / óra',
+    priceNote: 'egy 4 órás blokk 120 000 Ft',
     text: 'A képzés mellett felépítjük azt is, amitől a csapat tényleg használni fogja. 4 órás blokkokban, heti 1–2 alkalommal haladunk – annyi blokkot foglaltok, amennyire a csapatnak szüksége van.',
     items: ['Felmérés és mérési alap', 'Kész belső AI-szabályzat', 'Közös promptkönyvtár', 'Beállított céges Claude-projektek', 'Utánkövetés és mérés'],
     featured: true,
@@ -68,7 +68,7 @@ const FAQ: Faq[] = [
   { q: 'Milyen Claude-előfizetés kell hozzá?', a: 'A felmérésen a csapat mérete és az adatkezelési igények alapján javaslunk csomagot és beállításokat.' },
   { q: 'Mennyibe kerül a céges workshop?', a: 'Egy nap, 8 óra intenzív képzés 245 000 Ft – létszámtól függetlenül, 1–15 fős csapatnak. Online vagy nálatok.' },
   { q: 'Online vagy személyesen?', a: 'Mindkettő működik: az órák lehetnek online vagy nálatok.' },
-  { q: 'Hány alkalom kell a bevezetéshez?', a: 'A bevezetés 4 órás blokkokban, heti 1–2 alkalommal megy. A felmérésen javaslunk egy számot, de annyi blokkot foglaltok, amennyire a csapatnak szüksége van – nincs hosszú távú elköteleződés.' },
+  { q: 'Hány alkalom kell a bevezetéshez?', a: 'A bevezetés 4 órás blokkokban, heti 1–2 alkalommal megy. Az ára 30 000 Ft óránként, vagyis egy 4 órás blokk 120 000 Ft. A felmérésen javaslunk egy számot, de annyi blokkot foglaltok, amennyire a csapatnak szüksége van – nincs hosszú távú elköteleződés.' },
   { q: 'Mennyi idő, amíg látszik az eredmény?', a: 'A workshopon mindenki egy saját, valódi feladattal dolgozik, így az első eredmény már aznap megvan. A mérést a bevezetés után közösen nézzük meg.' },
 ];
 
