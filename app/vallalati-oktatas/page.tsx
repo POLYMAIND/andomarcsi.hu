@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLd } from '@/components/JsonLd';
 import { TrailBall } from '@/components/kkv/TrailBall';
-import { TEAM_SIZES } from '@/lib/ceges';
+import { COMPANY_PROGRAMS, TEAM_SIZES } from '@/lib/ceges';
 import { FORM_TS_FIELD } from '@/lib/honeypot';
 import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
 
@@ -34,6 +34,7 @@ const STEPS = [
 // Két ajánlat: egynapos céges workshop és a bevezetési program (4 órás blokkokban, heti 1–2 alkalommal).
 const OFFERS = [
   {
+    id: 'workshop',
     tag: 'Egy nap',
     name: 'Céges workshop',
     facts: ['1 nap · 8 óra intenzív', '1–15 fő', 'online vagy nálatok'],
@@ -44,6 +45,7 @@ const OFFERS = [
     featured: false,
   },
   {
+    id: 'bevezetes',
     tag: 'Több alkalom · ajánlott',
     name: 'Bevezetési program',
     facts: ['4 órás blokkokban', 'heti 1–2 alkalom', 'felméréssel kezdve'],
@@ -73,7 +75,8 @@ const FAQ: Faq[] = [
 ];
 
 const MSG: Record<string, [string, string]> = {
-  ok: ['ok', 'Köszönöm! Megkaptam az ajánlatkérést, hamarosan keresni foglak egy rövid felmérő beszélgetéssel.'],
+  ok: ['ok', 'Köszönöm a jelentkezést! Hamarosan keresni foglak, és egyeztetjük az időpontot.'],
+  program: ['err', 'Kérlek, válaszd ki, melyik programra jelentkezel.'],
   nev: ['err', 'Kérlek, add meg a neved.'],
   email: ['err', 'Kérlek, adj meg egy érvényes e-mail címet.'],
   hozzajarulas: ['err', 'Az elküldéshez pipáld be a hozzájárulást.'],
@@ -84,7 +87,8 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
 
 export default async function CompanyTrainingPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const msg = sp.ajanlat ? MSG[sp.ajanlat] : null;
+  const msg = sp.jelentkezes ? MSG[sp.jelentkezes] : null;
+  const preProgram = COMPANY_PROGRAMS.some((p) => p.id === sp.program) ? sp.program! : '';
 
   return (
     <div className="vo">
@@ -98,7 +102,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
             <a href="#programok">Programok</a>
             <a href="#gyik">GYIK</a>
           </nav>
-          <a href="#ajanlat" className="vo-btn light sm">Ajánlatot kérek</a>
+          <a href="#jelentkezes" className="vo-btn light sm">Jelentkezem</a>
         </header>
 
         <div className="vo-hero-stage">
@@ -118,7 +122,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
 
         <div className="vo-hero-foot">
           <span className="vo-mono">Andor Marcsi · online vagy nálatok</span>
-          <a href="#ajanlat" className="vo-btn outline">Felmérő beszélgetést kérek</a>
+          <a href="#programok" className="vo-btn outline">Jelentkezem</a>
         </div>
       </section>
 
@@ -199,7 +203,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
                   ) : (
                     <span className="vo-mono">{o.priceNote}</span>
                   )}
-                  <a href="#ajanlat" className={`vo-btn ${o.featured ? 'acc' : 'outline'} sm`}>Ajánlatot kérek</a>
+                  <a href={`?program=${o.id}#jelentkezes`} className={`vo-btn ${o.featured ? 'acc' : 'outline'} sm`}>Jelentkezem</a>
                 </div>
               </article>
             ))}
@@ -220,7 +224,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
           <div className="vo-head">
             <span className="vo-mono">Amit a végén kézben tartotok</span>
             <h2 className="vo-h2">Nem egy jó hangulatú délután. <span className="vo-acc">Működő rendszer.</span></h2>
-            <a href="#ajanlat" className="vo-btn outline dark" style={{ alignSelf: 'flex-start', marginTop: 12 }}>Ajánlatot kérek</a>
+            <a href="#jelentkezes" className="vo-btn outline dark" style={{ alignSelf: 'flex-start', marginTop: 12 }}>Jelentkezem</a>
           </div>
           <ol className="vo-out">
             {OUTCOMES.map(([t, d], i) => (
@@ -250,17 +254,23 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
       </section>
 
       {/* ── AJÁNLATKÉRÉS ── */}
-      <section id="ajanlat" className="vo-section vo-dark vo-cta">
+      <section id="jelentkezes" className="vo-section vo-dark vo-cta">
         <div className="vo-wrap vo-cta-grid">
           <div className="vo-cta-left">
             <div className="vo-head">
-              <span className="vo-mono">Ajánlatkérés</span>
-              <h2 className="vo-h2">Kezdjük egy beszélgetéssel.</h2>
-              <p className="vo-lead">Írd meg, mekkora a csapat és mivel dolgoztok. Egy rövid felmérő beszélgetés után konkrét javaslatot küldök.</p>
+              <span className="vo-mono">Jelentkezés</span>
+              <h2 className="vo-h2">Kezdjük.</h2>
+              <p className="vo-lead">Válaszd ki a programot, és írd meg, mekkora a csapat és mivel dolgoztok. Visszaírok, és egyeztetjük az időpontot.</p>
             </div>
           </div>
           <form action="/api/ceges" method="post" className="vo-form">
             <input type="hidden" name={FORM_TS_FIELD} value={String(Date.now())} />
+            <label className="full">Melyik programra jelentkeztek?
+              <select name="program" required defaultValue={preProgram}>
+                <option value="" disabled>Válassz programot…</option>
+                {COMPANY_PROGRAMS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+              </select>
+            </label>
             <label>Név<input name="name" required autoComplete="name" /></label>
             <label>Cég<input name="company" autoComplete="organization" /></label>
             <label>E-mail<input name="email" type="email" required autoComplete="email" /></label>
@@ -270,14 +280,14 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
                 {TEAM_SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </label>
-            <label className="full">Mire használnátok a Claude-ot?<textarea name="message" rows={4} /></label>
+            <label className="full">Mire használnátok a Claude-ot, és mikor lenne jó?<textarea name="message" rows={4} /></label>
             <label className="vo-check full">
               <input type="checkbox" name="consent" required />
-              <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot az ajánlatkéréssel kapcsolatban. <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztató</Link></span>
+              <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot a jelentkezéssel kapcsolatban. <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztató</Link></span>
             </label>
             {msg && <div className={`notice ${msg[0]} full`}>{msg[1]}</div>}
             <div className="full vo-form-foot">
-              <button type="submit" className="vo-btn acc">Felmérő beszélgetést kérek</button>
+              <button type="submit" className="vo-btn acc">Jelentkezem</button>
               <span>Az adataidat csak a kapcsolatfelvételhez használom.</span>
             </div>
           </form>

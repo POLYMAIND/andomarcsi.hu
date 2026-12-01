@@ -4,14 +4,15 @@ import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { toggleHandled } from './actions';
+import { programLabel } from '@/lib/ceges';
 
-export const metadata: Metadata = { title: 'Vállalati ajánlatkérések' };
+export const metadata: Metadata = { title: 'Vállalati jelentkezések' };
 
-type Row = { id: string; name: string; company: string; email: string; team_size: string; message: string; created_at: string; handled_at: string | null };
+type Row = { id: string; program: string; name: string; company: string; email: string; team_size: string; message: string; created_at: string; handled_at: string | null };
 
 export default async function CompanyInquiriesPage() {
   const { supabase } = await requireAdmin();
-  const { data } = await supabase.from('company_inquiries').select('id, name, company, email, team_size, message, created_at, handled_at').order('created_at', { ascending: false }).returns<Row[]>();
+  const { data } = await supabase.from('company_inquiries').select('id, program, name, company, email, team_size, message, created_at, handled_at').order('created_at', { ascending: false }).returns<Row[]>();
   const rows = data ?? [];
   return (
     <div className="page">
@@ -22,7 +23,7 @@ export default async function CompanyInquiriesPage() {
       <section className="card stack" style={{ '--gap': '18px' } as React.CSSProperties}>
         <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
           <div className="eyebrow">Admin · vállalati oktatás</div>
-          <h1 className="h2">Vállalati ajánlatkérések</h1>
+          <h1 className="h2">Vállalati jelentkezések</h1>
           <p className="muted" style={{ margin: 0 }}>A /vallalati-oktatas oldalról érkezett ajánlatkérések. Ha felvetted a kapcsolatot, jelöld „Elintézve”-nek.</p>
         </div>
         <div className="grid" style={{ '--min': '170px', '--gap': '12px' } as React.CSSProperties}>
@@ -44,7 +45,7 @@ export default async function CompanyInquiriesPage() {
                       <a href={`mailto:${r.email}?subject=${encodeURIComponent('Vállalati Claude-oktatás')}`}>{r.email}</a>
                       
                     </td>
-                    <td style={{ maxWidth: 420, whiteSpace: 'pre-line' }}><strong>{r.company || '—'}</strong>{r.team_size ? ` · ${r.team_size}` : ''}{r.message ? `\n${r.message}` : ''}</td>
+                    <td style={{ maxWidth: 420, whiteSpace: 'pre-line' }}><span className="pill">{programLabel(r.program).split(' – ')[0] || '—'}</span>{' '}<strong>{r.company || '—'}</strong>{r.team_size ? ` · ${r.team_size}` : ''}{r.message ? `\n${r.message}` : ''}</td>
                     <td style={{ textAlign: 'right' }}>
                       <form action={toggleHandled}>
                         <input type="hidden" name="id" value={r.id} />

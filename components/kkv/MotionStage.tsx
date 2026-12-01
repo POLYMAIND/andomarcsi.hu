@@ -298,6 +298,9 @@ export function MotionStage({ v, endRef }: { v: any; endRef: Ref<HTMLSpanElement
         <a href="/mentorprogram" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
           {"Mentorprogram"}
         </a>
+        <a href="/vallalati-oktatas" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
+          {"Vállalati oktatás"}
+        </a>
         <a href="/elofizetes" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
           {"Előfizetés"}
         </a>

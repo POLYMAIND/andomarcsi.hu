@@ -105,7 +105,7 @@ export default async function AdminPage() {
             <Link href="/admin/velemenyek" className="btn light">Vélemények</Link>
             <Link href="/admin/ertesitesek" className="btn light">Értesítési lista</Link>
             <Link href="/admin/mentor" className="btn light">Mentor-jelentkezések</Link>
-            <Link href="/admin/ceges" className="btn light">Vállalati ajánlatkérések</Link>
+            <Link href="/admin/ceges" className="btn light">Vállalati jelentkezések</Link>
             <Link href="/admin/polyos" className="btn light">PolyOS-kapcsolat</Link>
             <Link href="/admin/hirlevel" className="btn light">Hírlevél</Link>
             <Link href="/admin/letoltesek" className="btn light">Ingyenes anyagok</Link>

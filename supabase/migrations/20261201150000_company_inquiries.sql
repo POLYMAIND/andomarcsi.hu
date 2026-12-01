@@ -13,3 +13,6 @@ create table if not exists public.company_inquiries (
 alter table public.company_inquiries enable row level security;
 drop policy if exists "ceges: admin kezeli" on public.company_inquiries;
 create policy "ceges: admin kezeli" on public.company_inquiries for all using (public.is_admin()) with check (public.is_admin());
+
+-- jelentkezés: melyik programra (Céges workshop / Bevezetési program)
+alter table public.company_inquiries add column if not exists program text not null default '';
