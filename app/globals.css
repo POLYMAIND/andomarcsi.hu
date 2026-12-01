@@ -976,3 +976,5 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 .ps-mentor-lead { margin: 0; font-size: 17px; line-height: 1.55; color: #e3ece7; max-width: 60ch; }
 .ps-topics-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b9cbc2; margin-bottom: -10px; }
 .ps-mentor-form select.input { appearance: auto; }
+.ps-buy { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding: 16px; border-radius: 16px; background: #f4f6ec; border: 1.5px solid #dfe8c4; }
+.ps-pack-card.dark .btn.ps-ghost { color: #fff; }

@@ -7,6 +7,20 @@ import { stripe } from '@/lib/stripe';
 // Idempotens: a webhook és a sikeres-fizetés oldal is meghívhatja ugyanarra a sessionre.
 export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
   const admin = createAdminClient();
+  // Mentorprogram (szolgáltatás, nem kurzus): a jelentkezésnél rögzítjük a fizetést, és számlát állítunk ki.
+  if (session.metadata?.plan === 'mentor') {
+    if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') return;
+    const id = session.metadata.mentor_application_id;
+    if (id) {
+      const { data: app } = await admin.from('mentor_applications').select('business').eq('id', id).maybeSingle();
+      if (app && !app.business.startsWith('[FIZETVE')) {
+        const paidLine = `[FIZETVE ${Math.round((session.amount_total ?? 0) / 100).toLocaleString('hu-HU')} Ft · ${new Date().toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest' })} · ${session.id}]`;
+        await admin.from('mentor_applications').update({ business: `${paidLine} ${app.business.replace(/^\[Fizetésre indult\] /, '')}` }).eq('id', id);
+      }
+    }
+    await invoiceForCheckout(session, session.metadata.user_id ? { userId: session.metadata.user_id } : undefined);
+    return;
+  }
   const guest = isGuestSession(session);
   // Vendégvásárlásnál csak sikeres fizetés után hozunk létre fiókot.
   const paid = session.payment_status === 'paid' || session.payment_status === 'no_payment_required';

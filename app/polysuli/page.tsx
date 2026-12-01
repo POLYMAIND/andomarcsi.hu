@@ -80,6 +80,8 @@ const MENTOR_MSG: Record<string, [string, string]> = {
   email: ['err', 'Kérlek, adj meg egy érvényes e-mail címet.'],
   hozzajarulas: ['err', 'A jelentkezéshez pipáld be a hozzájárulást.'],
   tema: ['err', 'Kérlek, válaszd ki, melyik témakörre jelentkezel (a második témakör legyen másik, mint az első).'],
+  aszf: ['err', 'A vásárláshoz fogadd el az ÁSZF-et, és pipáld be, hogy a mentorprogram az elállási határidőn belül elkezdődhet.'],
+  megszakitva: ['err', 'A fizetés megszakadt – semmit nem terheltünk. A jelentkezésedet megkaptam; bármikor újrapróbálhatod.'],
   hiba: ['err', 'Nem sikerült elküldeni, próbáld újra.'],
 };
 
@@ -315,7 +317,10 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
             <div className="ps-price">{formatHuf(ACADEMY_PRICES.mentor)}</div>
             <p className="ps-mentor-note">Az ár kizárólag a 10 online konzultációs órát tartalmazza – egyedi fejlesztést nem.</p>
             <p>Kiválasztasz egy vagy két témakört (legfeljebb 2×5 óra), és azt rakjuk össze együtt. Nem mi építjük meg helyetted – megtanítjuk, hogy te építsd meg.</p>
-            <a href="#mentor" className="btn ps-lime block ps-push">Mi van benne? →</a>
+            <div className="stack ps-push" style={gap('8px')}>
+              <a href="#mentor-vasarlas" className="btn ps-lime block">Megveszem – {formatHuf(ACADEMY_PRICES.mentor)} →</a>
+              <a href="#mentor" className="btn ps-ghost block">Mi van benne? →</a>
+            </div>
           </div>
         </div>
       </section>
@@ -362,7 +367,20 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
             <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot a mentorprogrammal kapcsolatban. <Link href="/adatvedelem" target="_blank" className="ps-underline">Adatkezelési tájékoztató</Link></span>
           </label>
           {mentorMsg && <div className={`notice ${mentorMsg[0]}`}>{mentorMsg[1]}</div>}
-          <button className="btn ps-green block" type="submit">Jelentkezem →</button>
+          <button className="btn outline block" type="submit" name="intent" value="apply">Jelentkezem – előbb beszéljünk →</button>
+          <div className="ps-buy" id="mentor-vasarlas">
+            <span className="mono ps-label">Vagy vedd meg most · {formatHuf(ACADEMY_PRICES.mentor)}</span>
+            <label className="check" style={{ alignItems: 'flex-start', fontSize: 13 }}>
+              <input type="checkbox" name="aszf" style={{ marginTop: 3 }} />
+              <span>Elfogadom az <Link href="/aszf" target="_blank" className="ps-underline">ÁSZF</Link>-et.</span>
+            </label>
+            <label className="check" style={{ alignItems: 'flex-start', fontSize: 13 }}>
+              <input type="checkbox" name="service" style={{ marginTop: 3 }} />
+              <span>Kifejezetten kérem, hogy a mentorprogram az elállási határidő (14 nap) lejárta előtt elkezdődhessen. Tudomásul veszem, hogy elállás esetén a már megtartott órák arányos díját meg kell fizetnem, a teljes teljesítés után pedig elállási jogomat elveszítem.</span>
+            </label>
+            <button className="btn ps-lime block" type="submit" name="intent" value="buy">Megveszem – {formatHuf(ACADEMY_PRICES.mentor)} →</button>
+            <span className="muted" style={{ fontSize: 12 }}>Biztonságos bankkártyás fizetés a Stripe-on keresztül. Az ár kizárólag a 10 online konzultációs órát tartalmazza.</span>
+          </div>
         </form>
       </section>
 

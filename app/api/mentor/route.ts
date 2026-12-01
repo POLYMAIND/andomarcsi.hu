@@ -5,11 +5,14 @@ import { FORM_TS_FIELD, tooFastSince } from '@/lib/honeypot';
 import { ACADEMY, MENTOR_TOPICS } from '@/lib/polyakademia';
 import { createAdminClient } from '@/lib/supabase/server';
 import { forwardToPolyos } from '@/lib/waitlist';
+import { ACADEMY_PRICES } from '@/lib/polyakademia';
+import { hufToStripe, stripe } from '@/lib/stripe';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Mentorprogram-jelentkezés (249 000 Ft, 10 online konzultációs óra, legfeljebb két választott témakörre bontva – egyedi fejlesztést nem tartalmaz):
-// nem fizetés, hanem jelentkezés – utána egyeztetés.
+// Két út: „Jelentkezem” = jelentkezés, utána egyeztetés; „Megveszem” (intent=buy) = ugyanez + azonnali Stripe-fizetés.
+// A fizetést a webhook (lib/fulfillment.ts) rögzíti a jelentkezésnél, és számlát állít ki.
 export async function POST(request: NextRequest) {
   const form = await request.formData();
   const name = String(form.get('name') ?? '').trim().slice(0, 120);
@@ -19,6 +22,7 @@ export async function POST(request: NextRequest) {
   const topic2 = String(form.get('topic2') ?? '').trim();
   const note = String(form.get('business') ?? '').trim().slice(0, 2000);
   const consent = form.get('consent') === 'on';
+  const buy = form.get('intent') === 'buy';
   const back = (q: string) => NextResponse.redirect(new URL(`${ACADEMY.path}?mentor=${q}#mentor`, SITE_URL), 303);
 
   if (tooFastSince(form.get(FORM_TS_FIELD))) {
@@ -31,16 +35,53 @@ export async function POST(request: NextRequest) {
   // A 10 óra legfeljebb két témakörre bontható (2×5 óra); a második nem kötelező.
   if (topic2 && (topic2 === topic || !MENTOR_TOPICS.some(([t]) => t === topic2))) return back('tema');
   if (!consent) return back('hozzajarulas');
+  // Vásárlásnál: ÁSZF + kifejezett kérés, hogy a szolgáltatás az elállási határidőn belül elkezdődhessen.
+  if (buy && (form.get('aszf') !== 'on' || form.get('service') !== 'on')) return back('aszf');
   // A választott témakör a leírás elejére kerül (külön oszlop nélkül is látszik az adminban és a PolyOS-ben).
   const business = `${topic2 ? `Témakörök: ${topic} + ${topic2} (2×5 óra)` : `Témakör: ${topic} (10 óra)`}${note ? `\n\n${note}` : ''}`;
 
   const { user } = await getCurrentUser();
   const consentAt = new Date().toISOString();
-  const { error } = await createAdminClient()
+  const { data: row, error } = await createAdminClient()
     .from('mentor_applications')
-    .insert({ name, email, phone, business, user_id: user?.id ?? null, consent_at: consentAt });
-  if (error) return back('hiba');
+    .insert({ name, email, phone, business: buy ? `[Fizetésre indult] ${business}` : business, user_id: user?.id ?? null, consent_at: consentAt })
+    .select('id')
+    .single();
+  if (error || !row) return back('hiba');
 
-  await forwardToPolyos({ event: 'mentor.application', email, name, phone, business, consent_at: consentAt, source: 'web' });
-  return back('ok');
+  await forwardToPolyos({ event: 'mentor.application', email, name, phone, business: buy ? `[Megveszem – fizetésre indult] ${business}` : business, consent_at: consentAt, source: 'web' });
+  if (!buy) return back('ok');
+
+  try {
+    const session = await stripe().checkout.sessions.create({
+      mode: 'payment',
+      locale: 'hu',
+      customer_email: email,
+      customer_creation: 'always',
+      invoice_creation: { enabled: true },
+      billing_address_collection: 'required',
+      tax_id_collection: { enabled: true },
+      allow_promotion_codes: true,
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: 'huf',
+            unit_amount: hufToStripe(ACADEMY_PRICES.mentor),
+            product_data: {
+              name: 'PolySuli mentorprogram – 10 online konzultációs óra',
+              description: (topic2 ? `${topic} + ${topic2} (2×5 óra)` : `${topic} (10 óra)`) + ' · egyedi fejlesztést nem tartalmaz',
+            },
+          },
+        },
+      ],
+      metadata: { plan: 'mentor', mentor_application_id: row.id, ...(user ? { user_id: user.id } : {}), consent_aszf_at: consentAt, consent_service_at: consentAt },
+      custom_text: { submit: { message: 'A fizetés után e-mailben keresni foglak, és egyeztetjük az online órák időpontjait.' } },
+      success_url: `${SITE_URL}/fizetes/sikeres?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${SITE_URL}${ACADEMY.path}?mentor=megszakitva#mentor`,
+    });
+    return NextResponse.redirect(session.url!, 303);
+  } catch {
+    return back('hiba');
+  }
 }

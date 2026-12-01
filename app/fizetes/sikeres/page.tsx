@@ -18,6 +18,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
   let ok = false;
   let courseSlug: string | null = null;
   let isSub = false;
+  let mentor = false;
   let preorder = false;
   let pocket = false;
   let purchaseValue = 0;
@@ -30,7 +31,8 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
       const owner = session.metadata?.user_id ?? session.client_reference_id;
       const guest = isGuestSession(session);
       if (guest) guestMail = guestEmail(session);
-      if (((user && owner === user.id) || guest) && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required' || session.status === 'complete')) {
+      mentor = session.metadata?.plan === 'mentor';
+      if (((user && owner === user.id) || guest || mentor) && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required' || session.status === 'complete')) {
         await fulfillCheckoutSession(session);
         ok = true;
         isSub = session.mode === 'subscription';
@@ -62,6 +64,13 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
               once={session_id}
             />
             <div className="eyebrow">Sikeres fizetés</div>
+            {mentor ? (
+              <>
+                <h1 className="h2">Köszönöm! Indulhat a mentorprogram. 🎉</h1>
+                <p className="lead">Hamarosan e-mailben keresni foglak, és egyeztetjük a 10 online óra időpontjait. A számlát e-mailben küldjük.</p>
+                <div className="row"><Link href="/polysuli" className="btn">Vissza a PolySulira</Link></div>
+              </>
+            ) : (<>
             <h1 className="h2">Köszönöm! Indulhat a tanulás. 🎉</h1>
             <p className="lead">
               {isSub ? 'Az előfizetésed aktív – minden videóhoz hozzáférsz.' : preorder ? 'Az előrendelésed rögzítve! A kurzus indulásakor azonnal hozzáférsz, erről e-mailt is küldök.' : pocket ? 'A zsebkurzus a tiéd – a kurzusoldalon letöltheted a csomagot, és bármikor újra letöltheted.' : 'A kurzus mostantól a tiéd, bármikor visszanézheted.'} A számlát e-mailben
@@ -82,6 +91,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
                 </>
               )}
             </div>
+            </>)}
           </>
         ) : (
           <>
