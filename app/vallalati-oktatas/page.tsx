@@ -1,0 +1,271 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { JsonLd } from '@/components/JsonLd';
+import { TrailBall } from '@/components/kkv/TrailBall';
+import { TEAM_SIZES } from '@/lib/ceges';
+import { FORM_TS_FIELD } from '@/lib/honeypot';
+import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
+
+const TITLE = 'Vállalati Claude-oktatás – biztonságosan, mérhetően';
+const DESCRIPTION =
+  'Gyakorlati Claude-képzés céges csapatoknak a saját folyamataitokon: adatbiztonsági szabályok, közös promptkönyvtár, beállított céges projektek és előtte–utána mérés. Online vagy nálatok.';
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: '/vallalati-oktatas' },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: '/vallalati-oktatas', siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website' },
+};
+
+const QUESTIONS = [
+  ['Adatbiztonság', 'Hová kerülnek az adataink?', 'Átnézzük, milyen céges fiókot és beállításokat használjatok, mit szabad és mit nem szabad bemásolni, és hogyan kezeljétek az ügyfél- és személyes adatokat. A végén belső AI-használati szabályzatot kaptok.'],
+  ['Hatékonyság', 'Megéri ez nekünk?', 'Előtte felmérjük, mely feladatok viszik el a legtöbb időt. Ezekre építjük a képzést, és utána közösen megnézzük, mennyit nyertetek rajta.'],
+  ['Megbízhatóság', 'Mi van, ha hibázik?', 'Megtanítjuk ellenőrizni: hol kell forrást kérni, mikor kell emberi jóváhagyás, és hogyan épül be mindez a meglévő folyamataitokba.'],
+  ['Bevezetés', 'Tényleg használni fogják?', 'Nem egy lelkes kolléga, hanem az egész csapat. Szerepkörönkénti példák, közös promptkönyvtár, és egy belső felelős, aki a képzés után is viszi tovább.'],
+] as const;
+
+const STEPS = [
+  ['Felmérés', 'Beszélgetés a vezetővel és rövid kérdőív a csapatnak: hol megy el az idő, milyen adatokkal dolgoztok.'],
+  ['Workshop', 'A saját anyagaitokon dolgozunk, nem kitalált példákon. Mindenki a saját feladatával megy haza.'],
+  ['Bevezetés', 'Beállított céges projektek, közös promptkönyvtár és belső szabályzat – hogy ne a lelkesedésen múljon.'],
+  ['Utánkövetés', 'Kérdések a bevezetés után, és közös mérés: mi működik, mit érdemes még átadni Claude-nak.'],
+] as const;
+
+const PROGRAMS = [
+  { tag: 'Alapozó', name: 'Céges workshop', text: 'Egy alkalom az egész csapatnak: biztonságos használat, alap munkamódszer, első saját feladatok.', items: ['Fél- vagy egésznapos alkalom, online vagy nálatok', 'Adatkezelési alapszabályok', 'Gyakorlás a saját anyagaitokon'], price: 'Ajánlat alapján', featured: false },
+  { tag: 'Bevezetés · ajánlott', name: 'Bevezetési program', text: 'Felméréstől az utánkövetésig: a képzés mellett felépítjük azt is, amitől a csapat tényleg használni fogja.', items: ['Felmérés és mérési alap', 'Több alkalmas workshop', 'AI-szabályzat és promptkönyvtár', 'Utánkövetés'], price: 'Ajánlat alapján', featured: true },
+  { tag: 'Online', name: 'Online képzés a csapatnak', text: 'Előre felvett, rövid videós képzés saját tempóban, AI-segéddel. Új belépőknek is.', items: ['Céges hozzáférés', 'Magyar nyelvű leckék', 'AI-segéd a leckék mellett'], price: 'Főre vetítve, ajánlat alapján', featured: false },
+];
+
+const OUTCOMES = [
+  ['Belső AI-használati szabályzat', 'mit szabad, mit nem, és ki felel érte.'],
+  ['Közös promptkönyvtár', 'a leggyakoribb feladataitokra, szerepkörönként.'],
+  ['Beállított céges projektek', 'a saját dokumentumaitokkal és hangnemetekkel.'],
+  ['Előtte–utána mérés', 'hogy lássátok, mennyi időt hozott vissza.'],
+  ['Útmutató az új belépőknek', 'hogy a tudás a cégben maradjon.'],
+] as const;
+
+const FAQ: Faq[] = [
+  { q: 'Kell hozzá informatikus vagy technikai előtudás?', a: 'Nem. A képzést úgy építjük fel, hogy az is boldoguljon, aki eddig csak e-mailt írt. A beállításoknál, ahol kell, bevonjuk a rendszergazdát is.' },
+  { q: 'Milyen Claude-előfizetés kell hozzá?', a: 'A felmérésen a csapat mérete és az adatkezelési igények alapján javaslunk csomagot és beállításokat.' },
+  { q: 'Online vagy személyesen?', a: 'Mindkettő működik. A workshop lehet nálatok vagy online, az online képzés pedig saját tempóban végezhető.' },
+  { q: 'Mennyi idő, amíg látszik az eredmény?', a: 'A workshopon mindenki egy saját, valódi feladattal dolgozik, így az első eredmény már aznap megvan. A mérést a bevezetés után közösen nézzük meg.' },
+];
+
+const MSG: Record<string, [string, string]> = {
+  ok: ['ok', 'Köszönöm! Megkaptam az ajánlatkérést, hamarosan keresni foglak egy rövid felmérő beszélgetéssel.'],
+  nev: ['err', 'Kérlek, add meg a neved.'],
+  email: ['err', 'Kérlek, adj meg egy érvényes e-mail címet.'],
+  hozzajarulas: ['err', 'Az elküldéshez pipáld be a hozzájárulást.'],
+  hiba: ['err', 'Nem sikerült elküldeni, próbáld újra – vagy írj a hello@andormarcsi.hu címre.'],
+};
+
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+
+export default async function CompanyTrainingPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
+  const msg = sp.ajanlat ? MSG[sp.ajanlat] : null;
+
+  return (
+    <div className="vo">
+      {/* ── HERO ── */}
+      <section className="vo-hero">
+        <header className="vo-nav">
+          <Link href="/" className="vo-logo">andormarcsi<span>.</span></Link>
+          <nav aria-label="Az oldal részei">
+            <a href="#kerdesek">Adatbiztonság</a>
+            <a href="#folyamat">Hogyan dolgozunk</a>
+            <a href="#programok">Programok</a>
+            <a href="#gyik">GYIK</a>
+          </nav>
+          <a href="#ajanlat" className="vo-btn light sm">Ajánlatot kérek</a>
+        </header>
+
+        <div className="vo-hero-stage">
+          <h1 className="vo-hero-title">
+            <span>Claude a</span>
+            <span>csapatodban.</span>
+          </h1>
+          <figure className="vo-hero-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ceges/marcsi-olvas.webp" alt="Andor Marcsi egy széken ül, újságot olvas" />
+          </figure>
+          <p className="vo-hero-side left">Biztonságosan, mérhetően, a saját folyamataitokon.</p>
+          <p className="vo-hero-side right">Gyakorlati Claude-képzés céges csapatoknak.</p>
+        </div>
+
+        <div className="vo-hero-foot">
+          <span className="vo-mono">Andor Marcsi · online vagy nálatok</span>
+          <a href="#ajanlat" className="vo-btn outline">Felmérő beszélgetést kérek</a>
+        </div>
+      </section>
+
+      {/* ── BEMUTATKOZÁS ── */}
+      <section className="vo-intro vo-wrap">
+        <p className="vo-statement vo-rv">
+          Andor Marcsi vagyok. Cégeknek építek Claude-dal működő folyamatokat – és azt tanítom meg a csapatodnak, ami nálunk bevált.
+        </p>
+        <div className="vo-intro-row">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ceges/marcsi-portre.webp" alt="Andor Marcsi portréja" className="vo-intro-img vo-rv" />
+          <div className="vo-intro-text vo-rv">
+            <p>Nem elméletet adok le, hanem a ti feladataitokon mutatom meg, mit érdemes átadni a gépnek, és mit nem: ajánlat, ügyfélkommunikáció, riport, belső dokumentáció.</p>
+            <p>Marketinges háttérrel, a legfrissebb tudással, valós céges környezetben tesztelve – olyan nyelven, amit a csapat minden tagja ért.</p>
+            <a href="#programok" className="vo-btn outline dark">Programok</a>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SZALAG ── */}
+      <div className="vo-marquee" aria-hidden="true">
+        <div className="vo-mq">AJÁNLAT · E-MAIL · RIPORT · MEETING-JEGYZET · SZERZŐDÉS · PÁLYÁZAT · ÁLLÁSHIRDETÉS · AJÁNLAT · E-MAIL · RIPORT ·</div>
+        <div className="vo-mq vo-mq2 outline">ADATBIZTONSÁG · HATÉKONYSÁG · MEGBÍZHATÓSÁG · BEVEZETÉS · ADATBIZTONSÁG · HATÉKONYSÁG · MEGBÍZHATÓSÁG ·</div>
+      </div>
+
+      {/* ── JOGOS KÉRDÉSEK ── */}
+      <section id="kerdesek" className="vo-section vo-wrap">
+        <div className="vo-head">
+          <span className="vo-mono">Amit a vezetők először kérdeznek</span>
+          <h2 className="vo-h2">Jogos kérdések. Konkrét válaszok.</h2>
+        </div>
+        <ol className="vo-rows">
+          {QUESTIONS.map(([tag, q, a], i) => (
+            <li key={tag} className="vo-row vo-rv">
+              <span className="vo-num">{nn(i)}</span>
+              <div className="vo-row-title">
+                <span className="vo-mono acc">{tag}</span>
+                <h3>{q}</h3>
+              </div>
+              <p>{a}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ── HOGYAN DOLGOZUNK ── */}
+      <section id="folyamat" className="vo-section vo-white">
+        <div className="vo-wrap">
+          <div className="vo-head">
+            <span className="vo-mono">Hogyan dolgozunk</span>
+            <h2 className="vo-h2">Felméréstől a mindennapi használatig.</h2>
+          </div>
+          <ol className="vo-steps">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} className="vo-step vo-rv">
+                <span className="vo-mono"><i className="vo-dot" />{nn(i)}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── PROGRAMOK ── */}
+      <section id="programok" className="vo-section vo-dark">
+        <div className="vo-wrap">
+          <div className="vo-head center">
+            <span className="vo-mono">A csapatotok méretéhez igazítva</span>
+            <h2 className="vo-h2">Programok.</h2>
+          </div>
+          <div className="vo-plans">
+            {PROGRAMS.map((p) => (
+              <article key={p.name} className={`vo-plan vo-rv${p.featured ? ' featured' : ''}`}>
+                <span className="vo-mono">{p.tag}</span>
+                <h3>{p.name}</h3>
+                <p>{p.text}</p>
+                <ul>{p.items.map((it) => <li key={it}>{it}</li>)}</ul>
+                <div className="vo-plan-foot">
+                  <span className="vo-mono">{p.price}</span>
+                  <a href="#ajanlat" className={`vo-btn ${p.featured ? 'acc' : 'outline'} sm`}>Ajánlatot kérek</a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── IDÉZET ── */}
+      <section className="vo-quote vo-wrap">
+        <div className="vo-dots" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+        <blockquote className="vo-rv">„Nem elméletet tanítok. Működő folyamatot.”</blockquote>
+        <span className="vo-mono">Andor Marcsi · Polymaind</span>
+      </section>
+
+      {/* ── AMIT A VÉGÉN KÉZBEN TARTOTOK ── */}
+      <section className="vo-section vo-white">
+        <div className="vo-wrap vo-outcomes">
+          <div className="vo-head">
+            <span className="vo-mono">Amit a végén kézben tartotok</span>
+            <h2 className="vo-h2">Nem egy jó hangulatú délután. Működő rendszer.</h2>
+            <a href="#ajanlat" className="vo-btn outline dark" style={{ alignSelf: 'flex-start', marginTop: 12 }}>Ajánlatot kérek</a>
+          </div>
+          <ol className="vo-out">
+            {OUTCOMES.map(([t, d], i) => (
+              <li key={t} className="vo-rv">
+                <span className="vo-big-num">{nn(i)}</span>
+                <p><b>{t}</b> – {d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── GYIK ── */}
+      <section id="gyik" className="vo-section vo-wrap vo-narrow">
+        <div className="vo-head">
+          <span className="vo-mono">GYIK</span>
+          <h2 className="vo-h2">Gyakori kérdések.</h2>
+        </div>
+        <div className="vo-faq">
+          {FAQ.map((f) => (
+            <details key={f.q}>
+              <summary>{f.q}<span aria-hidden="true">+</span></summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* ── AJÁNLATKÉRÉS ── */}
+      <section id="ajanlat" className="vo-section vo-dark vo-cta">
+        <div className="vo-wrap vo-cta-grid">
+          <div className="vo-cta-left">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/ceges/marcsi-portre.webp" alt="" className="vo-cta-img" />
+            <div className="vo-head">
+              <span className="vo-mono">Ajánlatkérés</span>
+              <h2 className="vo-h2">Kezdjük egy beszélgetéssel.</h2>
+              <p className="vo-lead">Írd meg, mekkora a csapat és mivel dolgoztok. Egy rövid felmérő beszélgetés után konkrét javaslatot küldök.</p>
+            </div>
+          </div>
+          <form action="/api/ceges" method="post" className="vo-form">
+            <input type="hidden" name={FORM_TS_FIELD} value={String(Date.now())} />
+            <label>Név<input name="name" required autoComplete="name" /></label>
+            <label>Cég<input name="company" autoComplete="organization" /></label>
+            <label>E-mail<input name="email" type="email" required autoComplete="email" /></label>
+            <label>A csapat mérete
+              <select name="size" defaultValue="">
+                <option value="" disabled>Válassz…</option>
+                {TEAM_SIZES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </label>
+            <label className="full">Mire használnátok a Claude-ot?<textarea name="message" rows={4} /></label>
+            <label className="vo-check full">
+              <input type="checkbox" name="consent" required />
+              <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot az ajánlatkéréssel kapcsolatban. <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztató</Link></span>
+            </label>
+            {msg && <div className={`notice ${msg[0]} full`}>{msg[1]}</div>}
+            <div className="full vo-form-foot">
+              <button type="submit" className="vo-btn acc">Felmérő beszélgetést kérek</button>
+              <span>Az adataidat csak a kapcsolatfelvételhez használom.</span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <TrailBall selector=".vo h1, .vo h2" fromMotion={false} color="coral" />
+      <JsonLd data={graph(ORGANIZATION, faqPage(FAQ))} />
+    </div>
+  );
+}
