@@ -54,7 +54,7 @@ const FAQ: Faq[] = [
   { q: 'Meddig érem el az anyagokat?', a: 'A megvásárolt anyagokhoz a tudástárban belépés után korlátlan ideig hozzáférsz.' },
   { q: 'Mit csináljak, ha elakadok?', a: 'Kérdezd meg a tudástár AI-chatjét. Ha ez sem elég, a tagságban heti Q&A és zárt közösség vár.' },
   { q: 'Megvehetem csak az egyik anyagot?', a: `Igen, minden skill-anyag külön is megvehető, ${formatHuf(ACADEMY_PRICES.material)}-tól. Ha egynél többet szeretnél, a Skill modul egyben (${formatHuf(ACADEMY_PRICES.module)}) jobban megéri: benne vannak a témák zsebcsomagjai is.` },
-  { q: 'Mi a különbség a mentorprogram és a Polymaind szolgáltatása között?', a: 'A mentorprogramban megtanulod megépíteni a saját automatizációidat: az ára kizárólag a 10 online konzultációs órát tartalmazza. A Polymaindnál megépítjük helyetted.' },
+  { q: 'Mi a különbség a mentorprogram és a Polymaind szolgáltatása között?', a: 'A mentorprogramban egy általad választott témakörben, 10 online konzultációs órán át együtt rakjuk össze a megoldást, és megtanulod, hogyan építsd meg magad. Az ára kizárólag ezeket az órákat tartalmazza, egyedi fejlesztést nem. A Polymaindnál megépítjük helyetted.' },
 ];
 
 const TOC = [
@@ -79,6 +79,7 @@ const MENTOR_MSG: Record<string, [string, string]> = {
   nev: ['err', 'Kérlek, add meg a neved.'],
   email: ['err', 'Kérlek, adj meg egy érvényes e-mail címet.'],
   hozzajarulas: ['err', 'A jelentkezéshez pipáld be a hozzájárulást.'],
+  tema: ['err', 'Kérlek, válaszd ki, melyik témakörre jelentkezel.'],
   hiba: ['err', 'Nem sikerült elküldeni, próbáld újra.'],
 };
 
@@ -310,10 +311,10 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
               <span className="mono ps-label">Mentorprogram</span>
               <span className="ps-pill lime">Jelentkezhetsz</span>
             </div>
-            <h3 className="h3 ps-pack-title">10 online konzultációs óra</h3>
+            <h3 className="h3 ps-pack-title">10 online óra, egy választott témában</h3>
             <div className="ps-price">{formatHuf(ACADEMY_PRICES.mentor)}</div>
-            <p className="ps-mentor-note">Az ár kizárólag a 10 online konzultációs órát tartalmazza.</p>
-            <p>A tartalmon túl: a vállalkozásod ismétlődő folyamatainak automatizálása. Nem mi építjük meg helyetted – megtanítjuk, hogy te építsd meg.</p>
+            <p className="ps-mentor-note">Az ár kizárólag a 10 online konzultációs órát tartalmazza – egyedi fejlesztést nem.</p>
+            <p>Kiválasztasz egy témakört, és a 10 óra alatt azt rakjuk össze együtt. Nem mi építjük meg helyetted – megtanítjuk, hogy te építsd meg.</p>
             <a href="#mentor" className="btn ps-lime block ps-push">Mi van benne? →</a>
           </div>
         </div>
@@ -323,8 +324,10 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
       <section id="mentor" className="ps-mentor ps-anchor">
         <div className="stack" style={gap('22px')}>
           <div className="ps-eyebrow lime">Mentorprogram · 10 online óra · {formatHuf(ACADEMY_PRICES.mentor)}</div>
-          <h2 className="h2">Óránként egy téma, a végén egy élesben futó automatizáció.</h2>
-          <p className="ps-mentor-note">Online konzultáció: az ár ({formatHuf(ACADEMY_PRICES.mentor)}) kizárólag a 10 online konzultációs órát tartalmazza.</p>
+          <h2 className="h2">Egy témakör, 10 online óra.</h2>
+          <p className="ps-mentor-lead">Nem kell mindegyik. Jelentkezéskor kiválasztod, melyik témakörrel foglalkozzunk – például folyamattérképet, ütemezett feladatokat vagy hírlevél-automatizációt rakunk össze –, és a 10 óra arra az egy témára szól.</p>
+          <p className="ps-mentor-note">Az ár ({formatHuf(ACADEMY_PRICES.mentor)}) kizárólag a 10 online konzultációs órát tartalmazza. Egyedi fejlesztést, testreszabott rendszer megépítését nem – arra a Polymaind ad külön ajánlatot.</p>
+          <span className="mono ps-topics-label">Választható témakörök</span>
           <ol className="ps-topics">
             {MENTOR_TOPICS.map(([t, d], i) => (
               <li key={t}>
@@ -336,12 +339,18 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
         </div>
         <form action="/api/mentor" method="post" className="ps-mentor-form">
           <strong>Jelentkezem</strong>
-          <span className="muted" style={{ fontSize: 14 }}>Írd meg pár mondatban, mivel foglalkozol – visszahívlak, és megbeszéljük, neked való-e. Nem kötelez semmire.</span>
+          <span className="muted" style={{ fontSize: 14 }}>Válaszd ki a témakört, és írd meg pár mondatban, mivel foglalkozol – visszahívlak, és megbeszéljük, neked való-e. Nem kötelez semmire.</span>
           <input type="hidden" name={FORM_TS_FIELD} value={String(Date.now())} />
           <label className="ps-field">Neved<input className="input" name="name" required autoComplete="name" defaultValue={profile?.full_name ?? ''} /></label>
           <label className="ps-field">E-mail címed<input className="input" name="email" type="email" required autoComplete="email" defaultValue={user?.email ?? ''} /></label>
           <label className="ps-field"><span>Telefonszám <span className="muted">(nem kötelező)</span></span><input className="input" name="phone" type="tel" autoComplete="tel" /></label>
-          <label className="ps-field">Mivel foglalkozol, és mit automatizálnál először?<textarea className="textarea" name="business" style={{ minHeight: 90 }} /></label>
+          <label className="ps-field">Melyik témakörre jelentkezel?
+            <select className="input" name="topic" required defaultValue="">
+              <option value="" disabled>Válassz egy témakört…</option>
+              {MENTOR_TOPICS.map(([t]) => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </label>
+          <label className="ps-field">Mivel foglalkozol, és mit szeretnél ebben a témában összerakni?<textarea className="textarea" name="business" style={{ minHeight: 90 }} /></label>
           <label className="check" style={{ alignItems: 'flex-start', fontSize: 13 }}>
             <input type="checkbox" name="consent" required style={{ marginTop: 3 }} />
             <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot a mentorprogrammal kapcsolatban. <Link href="/adatvedelem" target="_blank" className="ps-underline">Adatkezelési tájékoztató</Link></span>

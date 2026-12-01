@@ -973,3 +973,6 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 .ps { --acc: var(--lime); }
 .nav.dark .logo span { color: var(--acc, #e47a52); }
 .ps-mentor-note { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--lime); opacity: .9; }
+.ps-mentor-lead { margin: 0; font-size: 17px; line-height: 1.55; color: #e3ece7; max-width: 60ch; }
+.ps-topics-label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #b9cbc2; margin-bottom: -10px; }
+.ps-mentor-form select.input { appearance: auto; }
