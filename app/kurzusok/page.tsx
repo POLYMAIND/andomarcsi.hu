@@ -25,14 +25,15 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
   const [catalog, access] = await Promise.all([getCatalog(supabase), getUserAccess(supabase, user?.id)]);
   const titleOf = new Map(catalog.courses.map((c) => [c.id, c]));
   const canUse = (c: Course) => !!user && courseAccessible(c, access, profile?.is_admin);
-  // Elöl, ami most is elérhető: a kurzusok, az ingyenes anyagok és a zsebcsomagok; utána, ami még készül.
+  // Csak ami kész és éles: a kurzusok, az ingyenes anyagok és a zsebcsomagok. A „Hamarosan” anyagok nem jelennek meg.
   // (A zsebcsomagok a szülő tanfolyamuk után, csomagsorrendben.)
   const parentOrder = new Map(catalog.courses.map((c, i) => [c.id, i]));
   const livePockets = catalog.pockets
     .filter((p) => !p.coming_soon && p.pocket_for && parentOrder.has(p.pocket_for))
     .sort((a, b) => parentOrder.get(a.pocket_for!)! - parentOrder.get(b.pocket_for!)! || byPackageOrder(a, b));
+  const liveCourses = catalog.courses.filter((c) => !c.coming_soon);
+  const liveLessons = liveCourses.reduce((n, c) => n + catalog.stats(c.id).count, 0);
   const available = [...catalog.courses.filter((c) => !c.coming_soon), ...livePockets];
-  const upcoming = catalog.courses.filter((c) => c.coming_soon);
   // „Legújabb anyagok”: csak elérhető kurzus leckéi (a zárolt, még nem induló kurzusoké nem).
   const latest = catalog.latest.filter((l) => titleOf.get(l.course_id) && !titleOf.get(l.course_id)!.coming_soon);
 
@@ -45,7 +46,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
           <div className="eyebrow">Videós tudástár</div>
           <h1 className="h1" style={{ fontSize: 'clamp(40px, 5vw, 68px)' }}>Tanulj a saját tempódban.</h1>
           <p className="lead">
-            {catalog.totalLessons} videólecke {catalog.courses.length} témában – Canva, Claude, AI-eszközök, hirdetés és PolyOS, kezdőknek.
+            {liveLessons} videólecke {liveCourses.length} témában – Canva, Claude, AI-eszközök, hirdetés és PolyOS, kezdőknek.
             {SUBSCRIPTION.enabled && ` Hetente ${SUBSCRIPTION.weeklyNew} új anyag.`}
           </p>
           <div className="row" style={{ '--gap': '8px' } as React.CSSProperties}>
@@ -139,21 +140,6 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
         </section>
       )}
 
-      {upcoming.length > 0 && (
-        <section id="hamarosan" className="stack" style={{ '--gap': '16px', scrollMarginTop: 24 } as React.CSSProperties}>
-          <div className="stack" style={{ '--gap': '6px', padding: '0 8px' } as React.CSSProperties}>
-            <div className="eyebrow">Hamarosan · {upcoming.length}</div>
-            <h2 className="h2" style={{ fontSize: 'clamp(28px, 3.4vw, 40px)' }}>Készülnek.</h2>
-            <p className="muted" style={{ margin: 0 }}>Nyisd meg bármelyiket, és kérj értesítést – szólok, amint indul.</p>
-          </div>
-          <div className="grid" style={{ '--min': '300px' } as React.CSSProperties}>
-            {upcoming.map((c) => {
-              const s = catalog.stats(c.id);
-              return <CourseCard key={c.id} course={c} lessonCount={s.count} newCount={s.fresh} hasAccess={canUse(c)} />;
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }
