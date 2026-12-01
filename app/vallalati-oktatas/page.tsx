@@ -109,7 +109,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
         </p>
         <div className="vo-intro-row">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ceges/marcsi-olvas-kivagott.webp" alt="Andor Marcsi ülve újságot olvas" className="vo-intro-img vo-rv" width={643} height={944} />
+          <img src="/ceges/marcsi-szek.webp" alt="Andor Marcsi egy széken ül, újságot olvas" className="vo-intro-img vo-rv" width={759} height={1050} />
           <div className="vo-intro-text vo-rv">
             <p>A Polymaind a saját ügynökségem: nap mint nap ügyfeleknek építünk Claude-dal tartalmat, kampányt és automatizációt. Amit ott élesben bevált, azt hozom el hozzátok.</p>
             <p>Nem elméletet adok le, hanem a ti feladataitokon mutatom meg, mit érdemes átadni a gépnek, és mit nem: ajánlat, ügyfélkommunikáció, riport, belső dokumentáció.</p>
