@@ -3,12 +3,14 @@
 //   POLYOS_LEAD_URL_MENTOR    – mentorprogram (/mentorprogram)
 //   POLYOS_LEAD_URL_WORKSHOP  – vállalati oktatás: Céges workshop
 //   POLYOS_LEAD_URL_BEVEZETES – vállalati oktatás: Bevezetési program
+//   POLYOS_LEAD_URL_FELIRATKOZOK – feliratkozók: minden ingyenes anyag és minden hírlevél-feliratkozás
 // Ha egy pipeline címe nincs beállítva, az a lead csendben kimarad (az adatbázisban és az e-mailben így is megvan).
-export type Pipeline = 'mentor' | 'workshop' | 'bevezetes';
+export type Pipeline = 'mentor' | 'workshop' | 'bevezetes' | 'feliratkozok';
 const URLS: Record<Pipeline, string | undefined> = {
   mentor: process.env.POLYOS_LEAD_URL_MENTOR,
   workshop: process.env.POLYOS_LEAD_URL_WORKSHOP,
   bevezetes: process.env.POLYOS_LEAD_URL_BEVEZETES,
+  feliratkozok: process.env.POLYOS_LEAD_URL_FELIRATKOZOK,
 };
 
 export type Lead = { name: string; email: string; phone?: string | null; source: string; note?: string; company?: string };

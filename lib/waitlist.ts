@@ -1,3 +1,5 @@
+import { sendPolyosLead } from '@/lib/polyos-leads';
+
 // Feliratkozások, regisztrációk, ingyenes letöltések továbbítása külső rendszerbe (PolyOS).
 // POLYOS_WEBHOOK_URL: ide küldünk minden új eseményt JSON-ben (POST). Az „event” mező mondja meg, honnan jött.
 // POLYOS_WEBHOOK_SECRET: opcionális, X-Webhook-Secret fejlécben megy át.
@@ -32,6 +34,7 @@ export type WaitlistEvent =
   | { event: 'company.application'; email: string; name: string; company: string; program: string; program_label: string; team_size: string; message: string; consent_at: string; source: string };
 
 export async function forwardToPolyos(payload: WaitlistEvent | { event: 'ping'; source: string }): Promise<{ ok: boolean; status: number; body: string } | null> {
+  await subscriberLead(payload);
   const url = process.env.POLYOS_WEBHOOK_URL;
   if (!url) return null;
   try {
@@ -52,5 +55,26 @@ export async function forwardToPolyos(payload: WaitlistEvent | { event: 'ping'; 
     // A feliratkozás az adatbázisban így is megvan – az adminból CSV-ben exportálható.
     console.error('PolyOS webhook hiba', err);
     return { ok: false, status: 0, body: String(err).slice(0, 300) };
+  }
+}
+
+// PolyOS „Feliratkozók” pipeline: minden ingyenes anyag (letöltés, anyagkérés, ingyenes kurzus) és minden hírlevél-feliratkozás.
+// Egy anyagkérésnél a hírlevél-esemény is jön (forrás: lead:… / letoltes:…) – azt kihagyjuk, hogy egy beküldésből egy lead legyen.
+async function subscriberLead(p: WaitlistEvent | { event: 'ping'; source: string }) {
+  switch (p.event) {
+    case 'newsletter.signup':
+      if (/^(lead|letoltes):/.test(p.source)) return;
+      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `andormarcsi.hu · hírlevél · ${p.source}` });
+    case 'resource.download':
+      return sendPolyosLead('feliratkozok', {
+        name: p.name ?? '',
+        email: p.email,
+        source: `andormarcsi.hu · ingyenes anyag · ${p.resource.title}`,
+        note: p.newsletter ? 'Hírlevélre is feliratkozott.' : '',
+      });
+    case 'course.free_enroll':
+      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `andormarcsi.hu · ingyenes kurzus · ${p.course.title}` });
+    case 'external.signup':
+      return sendPolyosLead('feliratkozok', { name: p.name ?? '', email: p.email, source: `${p.source}${p.list ? ` · ${p.list}` : ''}` });
   }
 }
