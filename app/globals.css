@@ -978,3 +978,66 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 .ps-mentor-form select.input { appearance: auto; }
 .ps-buy { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding: 16px; border-radius: 16px; background: #f4f6ec; border: 1.5px solid #dfe8c4; }
 .ps-pack-card.dark .btn.ps-ghost { color: #fff; }
+
+/* ── Tudástár: kereső + szűrőgombok (minden szélességen) ── */
+.tt-filter { display: flex; flex-direction: column; gap: 12px; padding: 0 8px; }
+.tt-search { display: flex; align-items: center; gap: 10px; background: #fff; border: 1.5px solid #e4e0e8; border-radius: 999px; padding: 0 18px; max-width: 560px; }
+.tt-search:focus-within { border-color: var(--ink); }
+.tt-search svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.tt-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 500 15px 'DM Sans', sans-serif; padding: 13px 0; color: var(--ink); }
+.tt-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.tt-chips::-webkit-scrollbar { display: none; }
+.tt-chips button { flex: none; display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid #e4e0e8; background: #fff; color: var(--ink); border-radius: 999px; padding: 9px 15px; font: 600 14px 'DM Sans', sans-serif; cursor: pointer; }
+.tt-chips button span { font: 500 11px var(--mono); color: var(--muted); }
+.tt-chips button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tt-chips button.on span { color: #cfcad4; }
+[data-tt-item][hidden] { display: none !important; }
+.tt-empty { padding: 0 8px; }
+
+/* ── Mobil: appszerű nézet (alsó menüsáv, kompakt fejléc, listasorok, tapadó fülek, ár-sáv) ── */
+.m-tabbar, .m-tabs, .m-buybar { display: none; }
+@media (max-width: 760px) {
+  body:has(.m-tabbar) { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  body:has(.m-buybar) { padding-bottom: calc(146px + env(safe-area-inset-bottom)); }
+  .m-tabbar { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: rgba(20, 18, 22, .97); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid rgba(255, 255, 255, .08); padding: 7px 6px calc(7px + env(safe-area-inset-bottom)); }
+  .m-tabbar a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px 0; color: #8f8a97; font: 600 11px/1 'DM Sans', sans-serif; }
+  .m-tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .m-tabbar a.on { color: var(--acc, #e47a52); }
+  .chat-fab { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  body:has(.m-buybar) .chat-fab { bottom: calc(150px + env(safe-area-inset-bottom)); padding: 10px 16px; font-size: 13px; }
+  body:has(.m-tabbar) .cookie-bar { bottom: calc(78px + env(safe-area-inset-bottom)); }
+
+  /* kompakt fejléc: csak logó (+ értesítés); a menü az alsó sávban van */
+  .nav { flex-wrap: nowrap; padding: 12px 18px; border-radius: 20px; }
+  .nav .nav-links, .nav .tips-btn, .nav .btn.outline, .nav form { display: none; }
+  .nav .logo { font-size: 21px; }
+  .nav.dark { padding: 16px 0 6px; }
+
+  /* Tudástár: kompakt listasorok kis borítóval */
+  .tt-list { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
+  .tt-list .course-card { flex-direction: row; align-items: center; border-radius: 18px; }
+  .tt-list .course-card:hover { transform: none; }
+  .tt-list .cc-wrap { flex: none; width: 40%; padding: 8px 0 8px 8px; }
+  .tt-list .cc-cover { border-radius: 11px; }
+  .tt-list .cc-pills { top: 12px; right: 4px; }
+  .tt-list .cc-pills .pill { font-size: 10px; padding: 2px 7px; }
+  .tt-list .body { padding: 10px 14px 10px 12px; gap: 4px; min-width: 0; }
+  .tt-list .body .h3 { font-size: 15px; line-height: 1.22; }
+  .tt-list .body > p { display: none; }
+  .tt-list .foot { padding-top: 2px; gap: 6px; }
+  .tt-list .foot .muted { font-size: 12px !important; }
+  .tt-list .price { font-size: 12px; }
+
+  /* Kurzusoldal: médiát előre, tapadó fülek, alul ár-sáv */
+  .cp-hero-grid > :last-child { order: -1; }
+  .m-tabs { display: flex; gap: 6px; position: sticky; top: 0; z-index: 30; margin: -10px -4px 0; padding: 10px 4px; background: var(--paper); overflow-x: auto; scrollbar-width: none; }
+  .m-tabs::-webkit-scrollbar { display: none; }
+  .m-tabs a { flex: 1 0 auto; text-align: center; padding: 9px 14px; border-radius: 999px; background: #fff; border: 1.5px solid #e4e0e8; color: var(--ink); font: 600 14px 'DM Sans', sans-serif; }
+  .cp-anchor { scroll-margin-top: 72px; }
+  .m-buybar { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: fixed; left: 10px; right: 10px; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 65; background: #141216; color: #fff; border-radius: 18px; padding: 9px 9px 9px 16px; box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .55); }
+  .m-buybar .btn { flex: none; min-height: 44px; padding: 0 20px; background: var(--acc, #e47a52); color: var(--acc-ink, #fff); }
+  .m-buybar-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 12px; color: #cfcad4; }
+  .m-buybar-txt b { font-size: 14px; color: #fff; }
+  .m-buybar-txt, .m-buybar-txt b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .m-buybar-price { min-width: 0; color: #fff; }
+}

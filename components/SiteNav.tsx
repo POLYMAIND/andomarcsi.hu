@@ -5,6 +5,7 @@ import { NewsletterForm } from '@/components/NewsletterForm';
 import { COMPANY } from '@/lib/company';
 import { SUBSCRIPTION } from '@/lib/config';
 import { ACADEMY } from '@/lib/polyakademia';
+import { MobileTabBar } from '@/components/MobileTabBar';
 
 function TipsButton() {
   return (
@@ -36,6 +37,8 @@ export async function SiteNav({ bare = false, dark = false }: { bare?: boolean; 
   const { supabase, user, profile } = supabaseConfigured() ? await getCurrentUser() : { supabase: null, user: null, profile: null };
   const bell = user && supabase ? await communityBell(supabase) : null;
   return (
+    <>
+    <MobileTabBar loggedIn={!!user} />
     <nav className={dark ? 'nav dark' : bare ? 'nav bare' : 'nav'}>
       <Link href="/" className="logo">
         andormarcsi<span>.</span>
@@ -73,6 +76,7 @@ export async function SiteNav({ bare = false, dark = false }: { bare?: boolean; 
         </div>
       )}
     </nav>
+    </>
   );
 }
 

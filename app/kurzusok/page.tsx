@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CourseCard } from '@/components/CourseCard';
+import { TudastarFilter } from '@/components/TudastarFilter';
 import { SiteNav } from '@/components/SiteNav';
 import { getCurrentUser } from '@/lib/auth';
 import { courseAccessible, getCatalog, getUserAccess } from '@/lib/data';
@@ -43,12 +44,19 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
             </div>
             {livePockets.length > 0 && <Link href={`${ACADEMY.path}/zsebcsomagok`} className="btn light sm">Minden zsebcsomag →</Link>}
           </div>
-          <div className="grid" style={{ '--min': '300px' } as React.CSSProperties}>
+          <TudastarFilter />
+          <div className="grid tt-list" style={{ '--min': '300px' } as React.CSSProperties}>
             {available.map((c) => {
               const s = catalog.stats(c.id);
-              return <CourseCard key={c.id} course={c} lessonCount={s.count} newCount={s.fresh} hasAccess={canUse(c)} />;
+              const kind = c.pocket_for ? (c.price_huf === 0 ? 'ingyenes' : 'zseb') : 'kurzus';
+              return (
+                <div key={c.id} data-tt-item="" data-kind={kind} data-q={`${c.title} ${c.subtitle ?? ''} ${c.tool}`.toLowerCase()}>
+                  <CourseCard course={c} lessonCount={s.count} newCount={s.fresh} hasAccess={canUse(c)} />
+                </div>
+              );
             })}
           </div>
+          <p className="muted tt-empty" hidden>Nincs találat erre a keresésre.</p>
         </section>
       )}
 

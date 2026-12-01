@@ -18,6 +18,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { courseAccessible, getUserAccess } from '@/lib/data';
 import { formatHuf, priceLabel } from '@/lib/format';
 import { CourseCover } from '@/components/CourseCover';
+import { PriceTag } from '@/components/PriceTag';
 import { PsHeroVideo } from '@/components/PsHeroVideo';
 import { TrailBall } from '@/components/kkv/TrailBall';
 import { PROMO_VIDEO } from '@/components/ClaudeAlapozoSection';
@@ -171,11 +172,19 @@ export default async function CoursePage({ params, searchParams }: Props) {
       {sp.ertesites === 'email' && <div className="notice err">Kérlek, adj meg egy érvényes e-mail címet.</div>}
       {sp.ertesites === 'hozzajarulas' && <div className="notice err">A feliratkozáshoz pipáld be a hozzájárulást.</div>}
       {sp.ertesites === 'hiba' && <div className="notice err">Nem sikerült a feliratkozás, próbáld újra.</div>}
+      {/* Mobil: tapadó fülek a kurzusoldal részeihez */}
+      <nav className="m-tabs" aria-label="A kurzusoldal részei">
+        {!isBundle && (list.length > 0 || !isPocket) && <a href="#tananyag">Leckék</a>}
+        {course.outcome && <a href="#reszletek">Részletek</a>}
+        <a href="#vasarlas">{hasAccess ? 'Anyagok' : 'Ár'}</a>
+        <a href="#gyik">GYIK</a>
+      </nav>
+
       <div className="layout-sidebar">
         <section className="card stack" style={{ '--gap': '20px' } as React.CSSProperties}>
           {!isBundle && (list.length > 0 || !isPocket) && (
             <div className="stack" style={{ '--gap': '14px' } as React.CSSProperties}>
-              <h2 className="h3">Tananyag</h2>
+              <h2 className="h3 cp-anchor" id="tananyag">Tananyag</h2>
               {list.length === 0 && <p className="muted" style={{ margin: 0 }}>A leckék hamarosan érkeznek.</p>}
               {featured && (() => {
                 const open = hasAccess || (featured.is_preview && !course.coming_soon);
@@ -232,7 +241,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
           )}
           {course.outcome && (
             <>
-              <h2 className="h3">Mit tudsz majd a végére?</h2>
+              <h2 className="h3 cp-anchor" id="reszletek">Mit tudsz majd a végére?</h2>
               <p style={{ margin: 0, fontSize: 17, lineHeight: 1.65, color: 'var(--ink-2)' }}>{course.outcome}</p>
             </>
           )}
@@ -346,7 +355,7 @@ export default async function CoursePage({ params, searchParams }: Props) {
             intro={course.slug === FOUNDATION_SLUG ? FOUNDATION_EXTRAS_INTRO : undefined}
           />
         </section>
-        <aside className="side-stack">
+        <aside className="side-stack cp-anchor" id="vasarlas">
           <div className="card">
           <BuyBox
             course={course}
@@ -387,9 +396,33 @@ export default async function CoursePage({ params, searchParams }: Props) {
         />
       )}
       <section className="card stack" style={{ '--gap': '24px' } as React.CSSProperties}>
-        <h2 className="h2" style={{ fontSize: 'clamp(28px,3.4vw,44px)' }}>Gyakori kérdések</h2>
+        <h2 className="h2 cp-anchor" id="gyik" style={{ fontSize: 'clamp(28px,3.4vw,44px)' }}>Gyakori kérdések</h2>
         <FaqList items={faq} />
       </section>
+      {/* Mobil: alul ragadó ár-sáv (a menüsáv fölött) */}
+      <div className="m-buybar">
+        {hasAccess ? (
+          <>
+            <span className="m-buybar-txt"><b>{done > 0 ? `${done}/${list.length} kész` : 'A tiéd'}</b>{next ? next.title : course.title}</span>
+            <Link href={isPocket ? (dl ? '#letoltes' : '#anyag') : next ? `/kurzusok/${course.slug}/${next.id}` : '#tananyag'} className="btn">{isPocket ? 'Megnyitom' : done > 0 ? 'Folytatom →' : 'Kezdem →'}</Link>
+          </>
+        ) : course.coming_soon ? (
+          <>
+            <span className="m-buybar-txt"><b>Hamarosan</b>{course.title}</span>
+            <a href="#vasarlas" className="btn">Szólj, ha indul</a>
+          </>
+        ) : isFree ? (
+          <>
+            <span className="m-buybar-txt"><b>Ingyenes</b>csak egy e-mail-cím kell</span>
+            <a href={isPocket ? '#letoltes' : '#vasarlas'} className="btn">Kérem ingyen</a>
+          </>
+        ) : (
+          <>
+            <span className="m-buybar-price"><PriceTag course={course} size={20} dark badge={false} /></span>
+            <a href="#vasarlas" className="btn">Megveszem</a>
+          </>
+        )}
+      </div>
       <TrailBall selector=".cp h1, .cp h2" fromMotion={false} color={lime ? 'lime' : 'coral'} />
       <JsonLd data={graph(ORGANIZATION, courseSchema(course), faqPage(faq))} />
       <ChatWidget courseSlug={course.slug} loggedIn={!!user} />
