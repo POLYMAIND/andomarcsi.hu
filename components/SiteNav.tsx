@@ -31,11 +31,12 @@ async function communityBell(supabase: Awaited<ReturnType<typeof getCurrentUser>
   }
 }
 
-export async function SiteNav({ bare = false }: { bare?: boolean }) {
+// dark: a sötét, teljes szélességű hero tetején (PolySuli, kurzusoldal) – mint a főoldali motion menüje.
+export async function SiteNav({ bare = false, dark = false }: { bare?: boolean; dark?: boolean }) {
   const { supabase, user, profile } = supabaseConfigured() ? await getCurrentUser() : { supabase: null, user: null, profile: null };
   const bell = user && supabase ? await communityBell(supabase) : null;
   return (
-    <nav className={bare ? 'nav bare' : 'nav'}>
+    <nav className={dark ? 'nav dark' : bare ? 'nav bare' : 'nav'}>
       <Link href="/" className="logo">
         andormarcsi<span>.</span>
       </Link>

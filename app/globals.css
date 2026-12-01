@@ -953,3 +953,22 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 @media (prefers-reduced-motion: reduce) { .cp-cover { animation: none; } .cp > .card, .cp .layout-sidebar > .card, .cp .side-stack > .card { animation: none !important; } }
 /* kis bélyegképen (lista) csak a cím és a fej látszik */
 @container (max-width: 220px) { .cc-top { display: none; } .cc-hook { bottom: 9cqw; } }
+
+/* ── Teljes szélességű sötét hero, benne a menüvel (mint a főoldali motion) ── */
+.hero-full { border-radius: 0 !important; margin: 0; padding: 0 clamp(16px, 4vw, 48px) clamp(44px, 6vw, 96px) !important; display: flex !important; flex-direction: column; }
+.hero-full > .nav, .hero-full > .ps-hero-grid, .hero-full > .cp-hero-grid { width: 100%; max-width: 1280px; margin-inline: auto; }
+.hero-full > .ps-hero-grid, .hero-full > .cp-hero-grid { flex: 1; align-content: center; padding-top: clamp(12px, 3vw, 40px); }
+.ps .ps-hero.hero-full { min-height: min(980px, 100svh); }
+.nav.dark { background: transparent; border-radius: 0; padding: 22px 0; position: relative; z-index: 2; color: #fff; }
+.nav.dark .logo { color: #fff; }
+.nav.dark .nav-links a { color: rgba(255,255,255,.82); }
+.nav.dark .nav-links a:hover { color: #fff; }
+.nav.dark .btn.outline { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+.nav.dark .btn.outline:hover { border-color: #fff; }
+.nav.dark .btn.light { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.16); }
+.nav.dark .nav-bell { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.16); }
+.ps-top + .page, .cp-top + .page { padding-top: 28px; }
+/* „gyakornok”: nem kiemelő doboz, csak neonzöld betű */
+.ps .ps-hero .ps-mark { display: inline; background: none; padding: 0; margin: 0; border-radius: 0; color: var(--lime); line-height: inherit; }
+.ps { --acc: var(--lime); }
+.nav.dark .logo span { color: var(--acc, #e47a52); }

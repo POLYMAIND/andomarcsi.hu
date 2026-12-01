@@ -139,30 +139,32 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
   const mentorMsg = sp.mentor ? MENTOR_MSG[sp.mentor] : null;
 
   return (
-    <div className="page ps">
-      <SiteNav />
-
-      {/* ── Hős: ígéret + az álló bemutatóvideó ── */}
-      <section className="card dark ps-hero">
-        <span className="ps-hero-glow" aria-hidden="true" />
-        <div className="ps-hero-grid">
-          <div className="stack" style={gap('24px')}>
-            <div className="ps-eyebrow lime">{ACADEMY.name} · online skill-anyagok vállalkozóknak</div>
-            <h1 className="h1">
-              Az AI nem fog helyetted dolgozni. <span className="ps-h1-2">De nagyon jó <span className="ps-mark">gyakornok</span> lesz belőle.</span>
-            </h1>
-            <p className="lead">
-              Kész Claude-skillek, amik a te márkádban, a te hangodon dolgoznak. Nem kell promptmérnöknek lenned – csak végre gyorsabban kész lenni a heti tartalommal.
-            </p>
-            <div className="row" style={gap('12px')}>
-              <a href="#teszt" className="btn ps-lime">Kitöltöm a 2 perces tesztet</a>
-              <a href="#anyagok" className="btn ps-ghost">Mutasd az anyagokat →</a>
+    <>
+    <div className="ps ps-top">
+        {/* ── Hős: ígéret + az álló bemutatóvideó ── */}
+        <section className="card dark ps-hero hero-full">
+          <span className="ps-hero-glow" aria-hidden="true" />
+          <SiteNav dark />
+          <div className="ps-hero-grid">
+            <div className="stack" style={gap('24px')}>
+              <div className="ps-eyebrow lime">{ACADEMY.name} · online skill-anyagok vállalkozóknak</div>
+              <h1 className="h1">
+                Az AI nem fog helyetted dolgozni. <span className="ps-h1-2">De nagyon jó <span className="ps-mark">gyakornok</span> lesz belőle.</span>
+              </h1>
+              <p className="lead">
+                Kész Claude-skillek, amik a te márkádban, a te hangodon dolgoznak. Nem kell promptmérnöknek lenned – csak végre gyorsabban kész lenni a heti tartalommal.
+              </p>
+              <div className="row" style={gap('12px')}>
+                <a href="#teszt" className="btn ps-lime">Kitöltöm a 2 perces tesztet</a>
+                <a href="#anyagok" className="btn ps-ghost">Mutasd az anyagokat →</a>
+              </div>
+              <p className="ps-small">Online, saját tempóban. Nincs élő óra, amiről elkéshetsz.</p>
             </div>
-            <p className="ps-small">Online, saját tempóban. Nincs élő óra, amiről elkéshetsz.</p>
+            <PsHeroVideo src="/video/polysuli-allo.mp4" poster="/video/polysuli-allo-poster.jpg" />
           </div>
-          <PsHeroVideo src="/video/polysuli-allo.mp4" poster="/video/polysuli-allo-poster.jpg" />
-        </div>
-      </section>
+        </section>
+    </div>
+    <div className="page ps">
 
       <ScrollFadeNav items={TOC} />
 
@@ -380,6 +382,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
       <TrailBall selector=".ps h1, .ps h2" fromMotion={false} color="lime" />
       <JsonLd data={graph(ORGANIZATION, faqPage(FAQ))} />
     </div>
+    </>
   );
 }
 

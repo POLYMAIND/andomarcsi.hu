@@ -136,16 +136,11 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const promo = course.slug === FOUNDATION_SLUG && existsSync(path.join(process.cwd(), 'public', PROMO_VIDEO.src)) ? PROMO_VIDEO : null;
 
   return (
-    <div className={`page cp${lime ? ' acc-lime' : ''}`}>
-      <SiteNav />
-      <PixelEvent event="ViewContent" params={{ content_ids: [course.slug], content_name: course.title, content_type: 'product', value: course.price_huf ?? 0, currency: 'HUF' }} />
-      {sp.megszakitva && <div className="notice">A fizetés megszakadt – semmit nem terheltünk. Bármikor újrapróbálhatod.</div>}
-      {sp.ertesites === 'ok' && <div className="notice ok">Köszönöm! Feliratkoztál – e-mailben szólok, amint elérhető a kurzus.</div>}
-      {sp.ertesites === 'email' && <div className="notice err">Kérlek, adj meg egy érvényes e-mail címet.</div>}
-      {sp.ertesites === 'hozzajarulas' && <div className="notice err">A feliratkozáshoz pipáld be a hozzájárulást.</div>}
-      {sp.ertesites === 'hiba' && <div className="notice err">Nem sikerült a feliratkozás, próbáld újra.</div>}
-      <section className="card cp-hero">
+    <>
+    <div className={`cp cp-top${lime ? ' acc-lime' : ''}`}>
+      <section className="card cp-hero hero-full">
         <span className="cp-hero-glow" aria-hidden="true" />
+        <SiteNav dark />
         <div className="cp-hero-grid">
           <div className="stack" style={{ '--gap': '18px' } as React.CSSProperties}>
             <div className="row cp-meta">
@@ -168,7 +163,14 @@ export default async function CoursePage({ params, searchParams }: Props) {
             : <div className="cp-cover"><CourseCover course={course} badge={course.academy_level ? ACADEMY.badge : undefined} /></div>}
         </div>
       </section>
-
+    </div>
+    <div className={`page cp${lime ? ' acc-lime' : ''}`}>
+      <PixelEvent event="ViewContent" params={{ content_ids: [course.slug], content_name: course.title, content_type: 'product', value: course.price_huf ?? 0, currency: 'HUF' }} />
+      {sp.megszakitva && <div className="notice">A fizetés megszakadt – semmit nem terheltünk. Bármikor újrapróbálhatod.</div>}
+      {sp.ertesites === 'ok' && <div className="notice ok">Köszönöm! Feliratkoztál – e-mailben szólok, amint elérhető a kurzus.</div>}
+      {sp.ertesites === 'email' && <div className="notice err">Kérlek, adj meg egy érvényes e-mail címet.</div>}
+      {sp.ertesites === 'hozzajarulas' && <div className="notice err">A feliratkozáshoz pipáld be a hozzájárulást.</div>}
+      {sp.ertesites === 'hiba' && <div className="notice err">Nem sikerült a feliratkozás, próbáld újra.</div>}
       <div className="layout-sidebar">
         <section className="card stack" style={{ '--gap': '20px' } as React.CSSProperties}>
           {!isBundle && (list.length > 0 || !isPocket) && (
@@ -392,5 +394,6 @@ export default async function CoursePage({ params, searchParams }: Props) {
       <JsonLd data={graph(ORGANIZATION, courseSchema(course), faqPage(faq))} />
       <ChatWidget courseSlug={course.slug} loggedIn={!!user} />
     </div>
+    </>
   );
 }
