@@ -33,7 +33,7 @@ export default async function FreeResourcePage({ params, searchParams }: Props) 
     <div className="page">
       <SiteNav />
       <div className="row between" style={{ padding: '0 8px' }}>
-        <Link href="/ingyenes" className="tag">← Ingyenes anyagok</Link>
+        <Link href="/polysuli#anyagok" className="tag">← PolySuli anyagok</Link>
       </div>
       <div className="layout-sidebar">
         <section className="card stack" style={{ '--gap': '18px' } as React.CSSProperties}>

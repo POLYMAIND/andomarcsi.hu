@@ -292,8 +292,8 @@ export function MotionStage({ v, endRef }: { v: any; endRef: Ref<HTMLSpanElement
         <a href="/kurzusok" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
           {"Tudástár"}
         </a>
-        <a href="/ingyenes" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
-          {"Ingyenes anyagok"}
+        <a href="/polysuli" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
+          {"PolySuli"}
         </a>
         <a href="/elofizetes" style={{ color: v.navC, textDecoration: "none", fontWeight: "500" }}>
           {"Előfizetés"}

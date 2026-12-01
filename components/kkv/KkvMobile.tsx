@@ -153,9 +153,9 @@ export function KkvMobile() {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM10 9l5 3-5 3z" /></svg>
           Tudástár
         </Link>
-        <Link href="/ingyenes">
+        <Link href="/polysuli">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14" /></svg>
-          Ingyenes
+          PolySuli
         </Link>
         <Link href="/dashboard">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1.5-4 5-6 8-6s6.5 2 8 6" /></svg>

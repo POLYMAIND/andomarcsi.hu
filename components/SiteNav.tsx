@@ -44,7 +44,6 @@ export async function SiteNav({ bare = false, dark = false }: { bare?: boolean; 
         <Link href="/#kurzusok">Kurzusok</Link>
         <Link href={ACADEMY.path}>{ACADEMY.menu}</Link>
         <Link href="/kurzusok">Tudástár</Link>
-        <Link href="/ingyenes">Ingyenes anyagok</Link>
         {SUBSCRIPTION.enabled && <Link href="/elofizetes">Előfizetés</Link>}
         {user && <Link href="/kozosseg">Közösség</Link>}
         {profile?.is_admin && <Link href="/admin">Admin</Link>}

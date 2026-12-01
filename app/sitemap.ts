@@ -21,7 +21,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/kurzusok', 0.9, 'weekly'),
     page('/ingyenes/claude-dashboard-motion', 0.7, 'monthly'),
     ...courses.map((c) => page(`/kurzusok/${c.slug}`, 0.8, 'weekly')),
-    page('/ingyenes', 0.7, 'weekly'),
     ...resources.map((r) => page(`/ingyenes/${r.slug}`, 0.6, 'monthly')),
     page('/aszf', 0.2, 'yearly'),
     page('/adatvedelem', 0.2, 'yearly'),
