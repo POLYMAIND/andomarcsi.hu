@@ -21,7 +21,7 @@ function MotionScroller({ className, W, H, MAX, compute, Stage, fitWidth = false
   const wrapRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLSpanElement>(null);
-  const [st, setSt] = useState<{ s: number; scale: number; vh: number; ky: number; end: Pt | null }>({ s: 0, scale: 1, vh: H, ky: 1, end: null });
+  const [st, setSt] = useState<{ s: number; scale: number; vh: number; vw: number; ky: number; end: Pt | null }>({ s: 0, scale: 1, vh: H, vw: W, ky: 1, end: null });
 
   useEffect(() => {
     let raf = 0;
@@ -31,6 +31,7 @@ function MotionScroller({ className, W, H, MAX, compute, Stage, fitWidth = false
       const stage = stageRef.current;
       if (!wrap || !stage || wrap.offsetParent === null) return; // ez a példány most rejtve van
       const vh = window.innerHeight;
+      const vw = document.documentElement.clientWidth;
       // Álló nézet: kitölti a szélességet; ha a látható rész alacsonyabb, a jelenet függőlegesen sűrűsödik (ky),
       // és csak nagyon alacsony ablaknál kicsinyít (contain).
       let scale = Math.min(window.innerWidth / W, vh / H);
@@ -50,9 +51,9 @@ function MotionScroller({ className, W, H, MAX, compute, Stage, fitWidth = false
         end = { x: (r.left - sr.left + r.width / 2) / scale, y: (r.top - sr.top + r.height / 2) / scale };
       }
       setSt((prev) =>
-        prev.s === s && prev.scale === scale && prev.vh === vh && prev.ky === ky && prev.end?.x === end?.x && prev.end?.y === end?.y
+        prev.s === s && prev.scale === scale && prev.vh === vh && prev.vw === vw && prev.ky === ky && prev.end?.x === end?.x && prev.end?.y === end?.y
           ? prev
-          : { s, scale, vh, ky, end: end ?? prev.end },
+          : { s, scale, vh, vw, ky, end: end ?? prev.end },
       );
     };
     const on = () => {
@@ -83,13 +84,16 @@ function MotionScroller({ className, W, H, MAX, compute, Stage, fitWidth = false
           className="kkv-stage"
           style={{
             position: 'absolute',
-            left: '50%',
-            top: '50%',
+            // egész pixelre igazítva: tört pozíciónál a színpad széle csíkként átütne
+            left: Math.round((st.vw - W * st.scale) / 2),
+            top: Math.round((st.vh - H * st.ky * st.scale) / 2),
+            transformOrigin: '0 0',
             width: W,
             height: H * st.ky,
             overflow: 'hidden',
-            background: '#141216',
-            transform: `translate(-50%, -50%) scale(${st.scale})`,
+            background: bg,
+            transition: 'background-color .3s',
+            transform: `scale(${st.scale})`,
             fontFamily: "'DM Sans', 'Helvetica Neue', Arial, sans-serif",
             color: '#ffffff',
           }}
