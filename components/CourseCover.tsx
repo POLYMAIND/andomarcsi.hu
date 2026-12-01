@@ -1,10 +1,10 @@
 import { existsSync } from 'fs';
 import path from 'path';
+import { getCoverMap } from '@/lib/covers';
 import type { Course } from '@/lib/types';
 
-// Kurzusborító (16:9, mint egy YouTube-bélyegkép).
-// Ha van feltöltött kép a public/covers/<slug>.(webp|jpg|png) helyen, az jelenik meg;
-// különben márkás, generált borító: nagy cím + korall pont + Marcsi feje (+ sorozatszám).
+// Kurzusborító (16:9, mint egy YouTube-bélyegkép). Sorrend: feltöltött kép (public/covers/<slug>.(webp|jpg|png)),
+// az anyag videóborítója (lib/covers.ts), végül márkás, generált borító: nagy cím + korall pont + Marcsi feje (+ sorozatszám).
 const EXTS = ['webp', 'jpg', 'jpeg', 'png'];
 export function uploadedCover(slug: string): string | null {
   for (const e of EXTS) {
@@ -34,8 +34,8 @@ export function coverParts(title: string) {
   return { series, num, hook };
 }
 
-export function CourseCover({ course, badge }: { course: Course; badge?: string }) {
-  const img = uploadedCover(course.slug);
+export async function CourseCover({ course, badge }: { course: Course; badge?: string }) {
+  const img = uploadedCover(course.slug) ?? (await getCoverMap()).get(course.id) ?? null;
   if (img) {
     return (
       <div className="cc-cover">
