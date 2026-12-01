@@ -15,7 +15,7 @@ export const ACADEMY_PRICES = {
   material: 9990, // skill-anyag: 1 téma, 1 online anyag, a végén működő saját skill
   module: 19990, // Skill modul egyben: a skill témák skill-anyagai és zsebcsomagjai + bónuszok (a videós anyagok külön csomagok)
   mentor: 249000, // mentorprogram: 10 online konzultációs óra, legfeljebb két választott témakörre bontva – egyedi fejlesztést nem tartalmaz (jelentkezéssel)
-  // a havidíjas tagság ára: SUBSCRIPTION.priceHuf (lib/config.ts, alapból 19 900 Ft/hó)
+  // a havidíjas tagság ára: SUBSCRIPTION.priceHuf (lib/config.ts, alapból 14 990 Ft/hó)
 };
 
 export const SKILL_MODULE_SLUG = 'skill-modul';

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AcademyPyramid, AcademyQuiz, type PyramidCourse } from '@/components/AcademyQuiz';
+import { AcademyPyramid, type PyramidCourse } from '@/components/AcademyQuiz';
 import { CourseCover } from '@/components/CourseCover';
 import { PsHeroVideo } from '@/components/PsHeroVideo';
 import { TrailBall } from '@/components/kkv/TrailBall';
@@ -61,7 +61,6 @@ const TOC = [
   ['#anyagok', 'Anyagok témánként'],
   ['#kinek', 'Kinek szól'],
   ['#hogyan', 'Így működik'],
-  ['#teszt', 'Hol tartasz?'],
   ['#csomagok', 'Csomagok'],
   ['#mentor', 'Mentorprogram'],
   ['#gyik', 'GYIK'],
@@ -158,7 +157,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
                 Kész Claude-skillek, amik a te márkádban, a te hangodon dolgoznak. Nem kell promptmérnöknek lenned – csak végre gyorsabban kész lenni a heti tartalommal.
               </p>
               <div className="row" style={gap('12px')}>
-                <a href="#teszt" className="btn ps-lime">Kitöltöm a 2 perces tesztet</a>
+                <Link href="/elofizetes" className="btn ps-lime">Előfizetek – {formatHuf(SUBSCRIPTION.priceHuf)}/hó</Link>
                 <a href="#anyagok" className="btn ps-ghost">Mutasd az anyagokat →</a>
               </div>
               <p className="ps-small">Online, saját tempóban. Nincs élő óra, amiről elkéshetsz.</p>
@@ -184,19 +183,6 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
             <span role="columnheader" className="amber">02 · Zsebcsomag · {formatHuf(ACADEMY_PRICES.pocket)}</span>
             <span role="columnheader" className="lime">03 · Skill-anyag · {formatHuf(ACADEMY_PRICES.material)}-tól</span>
             <span role="columnheader" className="lilac">04 · Tanfolyam</span>
-          </div>
-          <div className="ps-mx-row first" role="row">
-            <span role="rowheader" className="ps-mx-topic"><b>Hol tartasz?</b></span>
-            <span role="cell" data-col="Ingyenes">
-              <a href="#teszt" className="ps-mx-item">
-                <b>Claude-piramis teszt</b>
-                <span>6 kérdés, 2 perc</span>
-                <span className="ps-more">Kitöltöm →</span>
-              </a>
-            </span>
-            <span role="cell" data-col="Zsebcsomag" className="ps-mx-empty">—</span>
-            <span role="cell" data-col="Skill-anyag" className="ps-mx-empty">—</span>
-            <span role="cell" data-col="Tanfolyam" className="ps-mx-empty">—</span>
           </div>
           {segments.map((seg) =>
             seg.module ? (
@@ -407,11 +393,10 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
         </p>
         <div className="row" style={gap('12px')}>
           <Link href={`${ACADEMY.path}/zsebcsomagok`} className="btn ps-green">Mutasd a zsebcsomagokat</Link>
-          <a href="#teszt" className="btn outline">Előbb a teszt →</a>
+          <Link href="/elofizetes" className="btn outline">Inkább előfizetek →</Link>
         </div>
       </section>
-      {/* ── A lap alján: Hol tartasz? teszt + lenyitható oktatási piramis ── */}
-      <AcademyQuiz />
+      {/* ── A lap alján: lenyitható oktatási piramis ── */}
       <AcademyPyramid pyramid={pyramid} />
 
       <TrailBall selector=".ps h1, .ps h2" fromMotion={false} color="lime" />
