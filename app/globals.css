@@ -1154,10 +1154,10 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 @keyframes voPhoto { from { opacity: 0; transform: translateY(70px) scale(.94); } }
 
 /* bemutatkozás */
-.vo-intro { padding-top: clamp(72px, 9vw, 128px); padding-bottom: clamp(72px, 9vw, 128px); display: flex; flex-direction: column; gap: clamp(40px, 6vw, 80px); }
+.vo-intro { padding-top: clamp(72px, 9vw, 128px); padding-bottom: clamp(16px, 2vw, 32px); display: flex; flex-direction: column; gap: clamp(40px, 6vw, 80px); }
 .vo-statement { margin: 0; max-width: 1100px; font: 300 clamp(26px, 3.4vw, 46px)/1.18 'Poppins', sans-serif; letter-spacing: -.02em; text-transform: uppercase; }
 .vo-intro-row { display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 560px); gap: clamp(28px, 5vw, 72px); justify-content: center; align-items: center; }
-.vo-intro-img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(120% 95% at 50% 40%, #000 62%, transparent 92%); mask-image: radial-gradient(120% 95% at 50% 40%, #000 62%, transparent 92%); }
+.vo-intro-img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; -webkit-mask-image: radial-gradient(120% 95% at 50% 40%, #000 62%, transparent 92%), linear-gradient(to bottom, #000 72%, transparent 98%); -webkit-mask-composite: source-in; mask-image: radial-gradient(120% 95% at 50% 40%, #000 62%, transparent 92%), linear-gradient(to bottom, #000 72%, transparent 98%); mask-composite: intersect; }
 .vo-intro-text { display: flex; flex-direction: column; gap: 16px; }
 .vo-intro-text p { margin: 0; font-size: 17px; line-height: 1.65; color: #3d3a42; }
 .vo-intro-text .vo-btn { align-self: flex-start; margin-top: 8px; }
@@ -1280,3 +1280,6 @@ body:has(.vo) .site-footer { display: none; }
 .vo-plan-facts { display: flex; flex-wrap: wrap; gap: 8px; }
 .vo-plan-facts span { font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); color: #fff; }
 .vo-plan.featured .vo-plan-facts span { border-color: rgba(244,165,130,.6); color: #f4a582; }
+
+/* a bemutatkozás után ne adódjon össze két nagy térköz */
+.vo-intro + .vo-section { padding-top: clamp(40px, 5vw, 72px); }
