@@ -3,10 +3,12 @@
 export const KOSTOLO = {
   program: 'kostolo', // company_inquiries.program értéke (az /admin/ceges listában így jelenik meg)
   name: 'Claude-kóstoló',
-  startsAt: '2027-01-18T09:00:00+01:00',
-  endsAt: '2027-01-18T13:00:00+01:00',
-  dateLabel: '2027. január 18., hétfő',
-  dateShort: 'január 18., hétfő',
+  startsAt: '2027-01-12T09:00:00+01:00',
+  endsAt: '2027-01-12T13:00:00+01:00',
+  dateLabel: '2027. január 12., kedd',
+  dateShort: 'január 12., kedd',
+  dateOn: 'január 12-én, kedden',
+  weekday: 'Kedd',
   timeLabel: '9:00–13:00',
   arrival: '8:45',
   venue: "Pizzabar Pomo D'oro",

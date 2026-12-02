@@ -3,6 +3,7 @@
 // Alanyi adómentes (AAM) számla, bankkártyás (online) fizetés, „fizetve” állapotban, e-számlaként, e-mailben kiküldve.
 import type Stripe from 'stripe';
 import { createAdminClient } from '@/lib/supabase/server';
+import { KOSTOLO } from '@/lib/kostolo';
 
 const BASE = 'https://api.billingo.hu/v3';
 
@@ -172,7 +173,7 @@ export async function invoiceForCheckout(session: Stripe.Checkout.Session, opts?
     customer: customerFromStripe({ name: d?.business_name || d?.name, email: d?.email ?? session.customer_email, address: d?.address, tax_ids: d?.tax_ids }),
     amountHuf: Math.round((session.amount_total ?? 0) / 100),
     description: session.metadata?.plan === 'kostolo'
-      ? 'Claude-kóstoló – élő workshop részvételi díja, 2027. január 18. (szolgáltatás)'
+      ? `Claude-kóstoló – élő workshop részvételi díja, ${KOSTOLO.dateLabel.split(',')[0]} (szolgáltatás)`
       : session.metadata?.plan === 'mentor'
       ? 'PolySuli mentorprogram – 10 online konzultációs óra (szolgáltatás)'
       : `${course?.title ?? 'Online videókurzus'} – online videókurzus (digitális tartalom)`,

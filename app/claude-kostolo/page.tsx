@@ -218,7 +218,7 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
               <span className="vo-mono acc">A helyszín</span>
               <h3>{KOSTOLO.venue}</h3>
               <p>{KOSTOLO.venueAddress}</p>
-              <p>Hétfő délelőtt csak a miénk a hely: kivetítő, konnektor mindenkinek, és a kemence már melegszik.</p>
+              <p>{KOSTOLO.weekday} délelőtt csak a miénk a hely: kivetítő, konnektor mindenkinek, és a kemence már melegszik.</p>
               {KOSTOLO.venueOutsidePhoto && (
                 <figure className="ck-outside">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
