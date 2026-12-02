@@ -3,10 +3,48 @@ import { createAdminClient } from '@/lib/supabase/server';
 import { invoiceForCheckout } from '@/lib/billingo';
 import { guestEmail, isGuestSession, resolveGuestUser, sendGuestLoginEmail } from '@/lib/guest-checkout';
 import { stripe } from '@/lib/stripe';
+import { COMPANY } from '@/lib/company';
+import { SITE_URL } from '@/lib/config';
+import { sendEmail } from '@/lib/email';
+import { KOSTOLO } from '@/lib/kostolo';
 
 // Idempotens: a webhook és a sikeres-fizetés oldal is meghívhatja ugyanarra a sessionre.
 export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
   const admin = createAdminClient();
+  // Claude-kóstoló (élő workshop): a helyfoglalásnál rögzítjük a fizetést (ettől foglalt a hely), levelet küldünk, számlát állítunk ki.
+  if (session.metadata?.plan === 'kostolo') {
+    if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') return;
+    const id = session.metadata.kostolo_inquiry_id;
+    if (id) {
+      const { data: row } = await admin.from('company_inquiries').select('name, company, email, message').eq('id', id).maybeSingle();
+      if (row) {
+        const amount = `${Math.round((session.amount_total ?? 0) / 100).toLocaleString('hu-HU')} Ft`;
+        const paidLine = `[FIZETVE ${amount} · ${new Date().toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest' })} · ${session.id}]`;
+        const details = row.message.replace(/^\[Fizetésre indult\]\n?/, '');
+        // A „handled_at IS NULL” feltétel a zár: a webhook és a sikeres-fizetés oldal közül csak az első rögzít és küld levelet.
+        const { data: first } = await admin
+          .from('company_inquiries')
+          .update({ message: `${paidLine}\n${details}`, handled_at: new Date().toISOString() })
+          .eq('id', id)
+          .is('handled_at', null)
+          .select('id');
+        if (first?.length) {
+          await sendEmail({
+            to: COMPANY.email,
+            subject: `${KOSTOLO.name} – befizetett hely: ${row.name}${row.company ? ` · ${row.company}` : ''}`,
+            text: `Új, befizetett helyfoglalás (${KOSTOLO.dateLabel}).\n\nNév: ${row.name}\nCég: ${row.company || '—'}\nE-mail: ${row.email}\nFizetve: ${amount}\n\n${details || '—'}\n\nA hely automatikusan foglaltra váltott, a számla kiállítása elindult.\nAdmin: ${SITE_URL}/admin/ceges`,
+          });
+          await sendEmail({
+            to: row.email,
+            subject: `${KOSTOLO.name}: megvan a helyed`,
+            text: `Szia ${row.name}!\n\nMegérkezett a fizetésed (${amount}), a helyed végleges a ${KOSTOLO.name}n. A számlát külön e-mailben kapod.\n\nMikor: ${KOSTOLO.dateLabel}, ${KOSTOLO.timeLabel} (érkezés ${KOSTOLO.arrival}-től)\nHol: ${KOSTOLO.venue}, ${KOSTOLO.venueAddress}\n\nAmit hozz magaddal: laptop töltővel, fizetős Claude-fiók (a Pro elég), három dokumentum a cégedről (árlista, bemutatkozó szöveg, pár korábbi poszt), és egy feladat, ami minden héten viszi az idődet.\n\nLemondás: ${KOSTOLO.cancelUntil} a részvétel visszamondható, utána átruházható.\n\nHa kérdésed van, erre a levélre válaszolva elérsz.\n\nAndor Marcsi\n${COMPANY.email}`,
+          });
+        }
+      }
+    }
+    await invoiceForCheckout(session);
+    return;
+  }
   // Mentorprogram (szolgáltatás, nem kurzus): a jelentkezésnél rögzítjük a fizetést, és számlát állítunk ki.
   if (session.metadata?.plan === 'mentor') {
     if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') return;

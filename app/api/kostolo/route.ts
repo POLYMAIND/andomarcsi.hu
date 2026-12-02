@@ -3,14 +3,17 @@ import { SITE_URL } from '@/lib/config';
 import { COMPANY } from '@/lib/company';
 import { sendEmail } from '@/lib/email';
 import { FORM_TS_FIELD, tooFastSince } from '@/lib/honeypot';
-import { CLAUDE_ACCOUNT_OPTIONS, KOSTOLO } from '@/lib/kostolo';
+import { CLAUDE_ACCOUNT_OPTIONS, KOSTOLO, kostoloPrice } from '@/lib/kostolo';
 import { kostoloSeatsLeft } from '@/lib/kostolo-seats';
+import { hufToStripe, stripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/server';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Claude-kóstoló – helyfoglalás: mentés (company_inquiries, program = 'kostolo') + értesítés Marcsinak + visszaigazolás a jelentkezőnek.
-// A hely a díjbekérő kifizetésével válik véglegessé; ha már nincs szabad hely, a jelentkezés várólistára kerül.
+// Claude-kóstoló – helyfoglalás.
+// Van szabad hely: a jelentkezést elmentjük (company_inquiries, program = 'kostolo'), és azonnal a Stripe fizetési oldalára irányítunk.
+//   A fizetést a webhook / a sikeres-fizetés oldal rögzíti (lib/fulfillment.ts): ettől lesz foglalt a hely, megy a visszaigazolás és a számla.
+// Megtelt: fizetés nélkül várólistára kerül, értesítéssel.
 export async function POST(request: NextRequest) {
   const form = await request.formData();
   const name = String(form.get('name') ?? '').trim().slice(0, 120);
@@ -29,35 +32,72 @@ export async function POST(request: NextRequest) {
   }
   if (!name) return back('nev');
   if (!EMAIL.test(email) || email.length > 200) return back('email');
-  if (form.get('consent') !== 'on') return back('hozzajarulas');
 
   const waitlist = (await kostoloSeatsLeft()) <= 0;
-  const message = [
-    waitlist && 'VÁRÓLISTA',
+  // Várólistánál a kapcsolatfelvételhez kell hozzájárulás; vásárlásnál az ÁSZF és a lemondási feltételek elfogadása.
+  if (waitlist ? form.get('consent') !== 'on' : form.get('aszf') !== 'on') return back(waitlist ? 'hozzajarulas' : 'aszf');
+
+  const details = [
     phone && `Telefon: ${phone}`,
     account && `Claude-fiók: ${account}`,
     diet && `Étkezési igény: ${diet}`,
     task && `Heti nyűg: ${task}`,
   ].filter(Boolean).join('\n');
+  const consentAt = new Date().toISOString();
 
-  const { error } = await createAdminClient()
+  const { data: row, error } = await createAdminClient()
     .from('company_inquiries')
-    .insert({ program: KOSTOLO.program, name, company, email, team_size: '', message, consent_at: new Date().toISOString() });
-  if (error) return back('hiba');
+    .insert({ program: KOSTOLO.program, name, company, email, team_size: '', message: [waitlist ? 'VÁRÓLISTA' : '[Fizetésre indult]', details].filter(Boolean).join('\n'), consent_at: consentAt })
+    .select('id')
+    .single();
+  if (error || !row) return back('hiba');
 
-  await sendEmail({
-    to: COMPANY.email,
-    subject: `${KOSTOLO.name} – ${waitlist ? 'várólista' : 'helyfoglalás'}: ${name}${company ? ` · ${company}` : ''}`,
-    text: `Új ${waitlist ? 'várólistás jelentkezés' : 'helyfoglalás'} a ${KOSTOLO.name} oldalról (${KOSTOLO.dateLabel}).\n\nNév: ${name}\nCég: ${company || '—'}\nE-mail: ${email}\nTelefon: ${phone || '—'}\nClaude-fiók: ${account || '—'}\nÉtkezési igény: ${diet || '—'}\n\nHeti nyűg:\n${task || '—'}\n\nTeendő: díjbekérő küldése (${KOSTOLO.priceLabel}); fizetés után az adminban „Elintézve” – ettől csökken az oldalon a szabad helyek száma.\nAdmin: ${SITE_URL}/admin/ceges`,
-  });
+  if (waitlist) {
+    await sendEmail({
+      to: COMPANY.email,
+      subject: `${KOSTOLO.name} – várólista: ${name}${company ? ` · ${company}` : ''}`,
+      text: `Új várólistás jelentkezés a ${KOSTOLO.name} oldalról (${KOSTOLO.dateLabel}).\n\nNév: ${name}\nCég: ${company || '—'}\nE-mail: ${email}\n\n${details || '—'}\n\nAdmin: ${SITE_URL}/admin/ceges`,
+    });
+    await sendEmail({
+      to: email,
+      subject: `${KOSTOLO.name}: felkerültél a várólistára`,
+      text: `Szia ${name}!\n\nA ${KOSTOLO.name} (${KOSTOLO.dateLabel}) megtelt, de felírtalak a várólistára. Ha felszabadul egy hely, vagy meghirdetem a következő alkalmat, neked szólok először.\n\nAndor Marcsi\n${COMPANY.email}`,
+    });
+    return back('varolista');
+  }
 
-  await sendEmail({
-    to: email,
-    subject: waitlist ? `${KOSTOLO.name}: felkerültél a várólistára` : `${KOSTOLO.name}: megkaptam a jelentkezésed`,
-    text: waitlist
-      ? `Szia ${name}!\n\nA ${KOSTOLO.name} (${KOSTOLO.dateLabel}) megtelt, de felírtalak a várólistára. Ha felszabadul egy hely, vagy meghirdetem a következő alkalmat, neked szólok először.\n\nAndor Marcsi\n${COMPANY.email}`
-      : `Szia ${name}!\n\nMegkaptam a jelentkezésed a ${KOSTOLO.name}ra.\n\nMikor: ${KOSTOLO.dateLabel}, ${KOSTOLO.timeLabel} (érkezés ${KOSTOLO.arrival}-től)\nHol: ${KOSTOLO.venue}, ${KOSTOLO.venueAddress}\nRészvétel: ${KOSTOLO.priceLabel}, a menüsorral együtt\n\n1–2 munkanapon belül küldöm a díjbekérőt. A helyed a befizetéssel válik véglegessé.\n\nAmit hozz magaddal: laptop töltővel, fizetős Claude-fiók (a Pro elég), három dokumentum a cégedről (árlista, bemutatkozó szöveg, pár korábbi poszt), és egy feladat, ami minden héten viszi az idődet.\n\nHa kérdésed van, erre a levélre válaszolva elérsz.\n\nAndor Marcsi\n${COMPANY.email}`,
-  });
-
-  return back(waitlist ? 'varolista' : 'ok');
+  const price = kostoloPrice();
+  try {
+    const session = await stripe().checkout.sessions.create({
+      mode: 'payment',
+      locale: 'hu',
+      customer_email: email,
+      customer_creation: 'always',
+      invoice_creation: { enabled: true },
+      billing_address_collection: 'required',
+      tax_id_collection: { enabled: true },
+      allow_promotion_codes: true,
+      line_items: [
+        {
+          quantity: 1,
+          price_data: {
+            currency: 'huf',
+            unit_amount: hufToStripe(price.huf),
+            product_data: {
+              name: `${KOSTOLO.name} – élő workshop, ${KOSTOLO.dateLabel}`,
+              description: `${KOSTOLO.timeLabel} · ${KOSTOLO.venue} · hatfogásos menüvel${price.early ? ` · early bird ár (${KOSTOLO.earlyUntilLabel})` : ''}`,
+            },
+          },
+        },
+      ],
+      metadata: { plan: 'kostolo', kostolo_inquiry_id: row.id, early_bird: price.early ? '1' : '0', consent_aszf_at: consentAt },
+      custom_text: { submit: { message: 'A fizetés után e-mailben küldöm a visszaigazolást és a számlát. A helyed a fizetéssel végleges.' } },
+      success_url: `${SITE_URL}/fizetes/sikeres?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${SITE_URL}/claude-kostolo?jelentkezes=megszakitva#jelentkezes`,
+    });
+    return NextResponse.redirect(session.url!, 303);
+  } catch (err) {
+    console.error('Claude-kóstoló: Stripe session hiba', err);
+    return back('hiba');
+  }
 }

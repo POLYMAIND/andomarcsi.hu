@@ -11,8 +11,11 @@ export const KOSTOLO = {
   arrival: '8:45',
   venue: "Pizzabar Pomo D'oro",
   venueAddress: '1051 Budapest, Arany János utca 9.',
-  priceHuf: 30000,
-  priceLabel: '30 000 Ft',
+  // Ár: early bird december 31. végéig (budapesti idő szerint), utána a teljes ár.
+  earlyPriceHuf: 29900,
+  fullPriceHuf: 39900,
+  earlyUntil: '2026-12-31T22:59:59.000Z',
+  earlyUntilLabel: 'december 31-ig',
   seats: 12,
   cancelUntil: 'január 11-ig',
   // Fotók a „Helyszín és menü” blokkhoz (public/kostolo/…). Amíg üres, az oldal jelölt helykitöltőt mutat.
@@ -21,6 +24,15 @@ export const KOSTOLO = {
   menuPhoto: '/kostolo/menu.webp',
 } as const;
 
-export const KOSTOLO_LABEL = `${KOSTOLO.name} – élő workshop, ${KOSTOLO.dateShort} (${KOSTOLO.priceLabel})`;
+export const KOSTOLO_LABEL = `${KOSTOLO.name} – élő workshop, ${KOSTOLO.dateShort}`;
+
+export const kostoloHuf = (huf: number) => `${String(Math.round(huf)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} Ft`;
+
+// Az éppen érvényes ár: az oldal és a Stripe-fizetés is ebből számol.
+export function kostoloPrice(now: number = Date.now()) {
+  const early = now <= Date.parse(KOSTOLO.earlyUntil);
+  const huf = early ? KOSTOLO.earlyPriceHuf : KOSTOLO.fullPriceHuf;
+  return { early, huf, label: kostoloHuf(huf), fullLabel: kostoloHuf(KOSTOLO.fullPriceHuf), earlyLabel: kostoloHuf(KOSTOLO.earlyPriceHuf) };
+}
 
 export const CLAUDE_ACCOUNT_OPTIONS = ['Igen, van fizetős fiókom', 'Csak ingyenes fiókom van', 'Még nincs fiókom'];
