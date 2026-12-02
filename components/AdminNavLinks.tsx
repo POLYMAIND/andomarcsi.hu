@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 export type AdminIcon =
   | 'home' | 'orders' | 'buyers' | 'subs' | 'invoice' | 'coupon' | 'mentor' | 'company' | 'mail' | 'download' | 'bell' | 'contacts'
-  | 'courses' | 'star' | 'chat' | 'plug';
+  | 'courses' | 'star' | 'chat' | 'plug' | 'workshop';
 export type AdminNavLink = { href: string; label: string; icon: AdminIcon; badge?: number; exact?: boolean; match?: string };
 export type AdminNavGroup = { label: string; links: AdminNavLink[] };
 
@@ -27,6 +27,7 @@ const PATHS: Record<AdminIcon, string> = {
   star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z',
   chat: 'M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12',
   plug: 'M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5',
+  workshop: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6',
 };
 
 function Icon({ name }: { name: AdminIcon }) {

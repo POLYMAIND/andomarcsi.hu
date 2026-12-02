@@ -1,7 +1,7 @@
 // Claude-kóstoló (/claude-kostolo): élő, kajás Claude-alapozó workshop a Pizzabarban.
 // Az alkalom adatai egy helyen – az oldal, a jelentkezési végpont és az admin innen veszi.
 export const KOSTOLO = {
-  program: 'kostolo', // company_inquiries.program értéke (az /admin/ceges listában így jelenik meg)
+  program: 'kostolo', // company_inquiries.program értéke (az /admin/workshop oldal listázza)
   name: 'Claude-kóstoló',
   startsAt: '2027-01-12T09:00:00+01:00',
   endsAt: '2027-01-12T13:00:00+01:00',
@@ -37,3 +37,27 @@ export function kostoloPrice(now: number = Date.now()) {
 }
 
 export const CLAUDE_ACCOUNT_OPTIONS = ['Igen, van fizetős fiókom', 'Csak ingyenes fiókom van', 'Még nincs fiókom'];
+
+// ── Admin: a jelentkezés (company_inquiries, program = 'kostolo') szöveges mezőjének feldolgozása.
+// A message első sora az állapot: „[FIZETVE 29 900 Ft · 2026. 12. 01. · cs_…]”, „VÁRÓLISTA” vagy „[Fizetésre indult]”,
+// utána „Kulcs: érték” sorok (lásd app/api/kostolo/route.ts). A handled_at jelzi, hogy a hely foglalt.
+export type KostoloStatus = 'paid' | 'confirmed' | 'waitlist' | 'unpaid' | 'released';
+export type KostoloEntry = { status: KostoloStatus; amount: number | null; phone: string; account: string; diet: string; task: string };
+
+export function parseKostoloEntry(message: string, handledAt: string | null): KostoloEntry {
+  const lines = (message ?? '').split('\n');
+  const head = lines[0] ?? '';
+  const paid = head.match(/^\[FIZETVE ([^·]+?) Ft\b/);
+  const amount = paid ? Number(paid[1].replace(/\D/g, '')) || null : null;
+  const status: KostoloStatus = handledAt ? (paid ? 'paid' : 'confirmed') : paid ? 'released' : head === 'VÁRÓLISTA' ? 'waitlist' : 'unpaid';
+  const f = { phone: '', account: '', diet: '', task: '' };
+  let inTask = false;
+  for (const l of lines.slice(/^\[|^VÁRÓLISTA$/.test(head) ? 1 : 0)) {
+    if (l.startsWith('Telefon: ')) (f.phone = l.slice(9)), (inTask = false);
+    else if (l.startsWith('Claude-fiók: ')) (f.account = l.slice(13)), (inTask = false);
+    else if (l.startsWith('Étkezési igény: ')) (f.diet = l.slice(16)), (inTask = false);
+    else if (l.startsWith('Heti nyűg: ')) (f.task = l.slice(11)), (inTask = true);
+    else if (inTask) f.task += `\n${l}`;
+  }
+  return { status, amount, ...f };
+}

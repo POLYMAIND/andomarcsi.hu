@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
     await sendEmail({
       to: COMPANY.email,
       subject: `${KOSTOLO.name} – várólista: ${name}${company ? ` · ${company}` : ''}`,
-      text: `Új várólistás jelentkezés a ${KOSTOLO.name} oldalról (${KOSTOLO.dateLabel}).\n\nNév: ${name}\nCég: ${company || '—'}\nE-mail: ${email}\n\n${details || '—'}\n\nAdmin: ${SITE_URL}/admin/ceges`,
+      text: `Új várólistás jelentkezés a ${KOSTOLO.name} oldalról (${KOSTOLO.dateLabel}).\n\nNév: ${name}\nCég: ${company || '—'}\nE-mail: ${email}\n\n${details || '—'}\n\nAdmin: ${SITE_URL}/admin/workshop`,
     });
     await sendEmail({
       to: email,

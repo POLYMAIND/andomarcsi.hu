@@ -1,7 +1,7 @@
 import { KOSTOLO } from '@/lib/kostolo';
 import { createAdminClient } from '@/lib/supabase/server';
 
-// Szabad helyek: csak a visszaigazolt (az /admin/ceges listában „Elintézve”-re állított = befizetett) jelentkezők
+// Szabad helyek: csak a visszaigazolt (fizetéskor automatikusan, vagy az /admin/workshop oldalon kézzel „Helyet adok”) jelentkezők
 // foglalnak helyet. Így egy be nem fizetett vagy kamu jelentkezés nem viszi el a helyet.
 export async function kostoloSeatsLeft(): Promise<number> {
   try {

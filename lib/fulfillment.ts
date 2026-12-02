@@ -32,7 +32,7 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
           await sendEmail({
             to: COMPANY.email,
             subject: `${KOSTOLO.name} – befizetett hely: ${row.name}${row.company ? ` · ${row.company}` : ''}`,
-            text: `Új, befizetett helyfoglalás (${KOSTOLO.dateLabel}).\n\nNév: ${row.name}\nCég: ${row.company || '—'}\nE-mail: ${row.email}\nFizetve: ${amount}\n\n${details || '—'}\n\nA hely automatikusan foglaltra váltott, a számla kiállítása elindult.\nAdmin: ${SITE_URL}/admin/ceges`,
+            text: `Új, befizetett helyfoglalás (${KOSTOLO.dateLabel}).\n\nNév: ${row.name}\nCég: ${row.company || '—'}\nE-mail: ${row.email}\nFizetve: ${amount}\n\n${details || '—'}\n\nA hely automatikusan foglaltra váltott, a számla kiállítása elindult.\nAdmin: ${SITE_URL}/admin/workshop`,
           });
           await sendEmail({
             to: row.email,

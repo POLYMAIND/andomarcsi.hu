@@ -5,6 +5,7 @@ import { SalesChart, type SalesDay } from '@/components/SalesChart';
 import { requireAdmin } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
 import { ACADEMY_PRICES } from '@/lib/polyakademia';
+import { KOSTOLO, parseKostoloEntry } from '@/lib/kostolo';
 import { formatDate, formatHuf, formatMoney } from '@/lib/format';
 import { courseStatus, soonLabel, withStartAll, type Course, type Lesson } from '@/lib/types';
 
@@ -52,8 +53,8 @@ function dailySales(paid: Pay[], subPays: Pay[], n = 180): SalesDay[] {
   return days;
 }
 
-type Ev = { at: string; kind: 'buy' | 'sub' | 'mentor' | 'ceges' | 'news' | 'dl' | 'wait'; who: string; what: string; amount?: number; href: string };
-const EV_LABEL: Record<Ev['kind'], string> = { buy: 'Vásárlás', sub: 'Előfizetés', mentor: 'Mentor', ceges: 'Vállalati', news: 'Hírlevél', dl: 'Letöltés', wait: 'Értesítés' };
+type Ev = { at: string; kind: 'buy' | 'sub' | 'mentor' | 'ceges' | 'workshop' | 'news' | 'dl' | 'wait'; who: string; what: string; amount?: number; href: string };
+const EV_LABEL: Record<Ev['kind'], string> = { buy: 'Vásárlás', sub: 'Előfizetés', mentor: 'Mentor', ceges: 'Vállalati', workshop: 'Workshop', news: 'Hírlevél', dl: 'Letöltés', wait: 'Értesítés' };
 
 const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
 const ago = (iso: string) => {
@@ -72,7 +73,7 @@ export default async function AdminPage() {
   const since = (d: number) => new Date(Date.now() - d * DAY).toISOString();
   const [
     { data: rawCourses }, { data: lessons }, { data: videos }, { data: enrollments }, { data: subs }, { data: profiles },
-    { data: subInvoices }, { data: mentors }, { data: companies }, { data: news }, { data: downloads }, { data: waits }, { data: resources },
+    { data: subInvoices }, { data: mentors }, { data: inquiries }, { data: news }, { data: downloads }, { data: waits }, { data: resources },
   ] = await Promise.all([
     supabase.from('courses').select('*').order('sort_order').returns<Course[]>(),
     supabase.from('lessons').select('id, course_id, title, published_at').order('published_at', { ascending: false }).returns<Lesson[]>(),
@@ -82,12 +83,15 @@ export default async function AdminPage() {
     supabase.from('profiles').select('created_at'),
     supabase.from('invoices').select('created_at, amount_huf, email').eq('kind', 'subscription').gte('created_at', since(400)).order('created_at', { ascending: false }),
     supabase.from('mentor_applications').select('created_at, name, email, business, handled_at').order('created_at', { ascending: false }),
-    supabase.from('company_inquiries').select('created_at, name, company, program, handled_at').order('created_at', { ascending: false }),
+    supabase.from('company_inquiries').select('created_at, name, company, program, message, handled_at').order('created_at', { ascending: false }),
     supabase.from('newsletter_subscribers').select('created_at, email, name').gte('created_at', since(60)).order('created_at', { ascending: false }),
     supabase.from('resource_downloads').select('created_at, email, name, resource_id').gte('created_at', since(60)).order('created_at', { ascending: false }),
     supabase.from('course_waitlist').select('created_at, email, name, course_id').gte('created_at', since(60)).order('created_at', { ascending: false }),
     supabase.from('free_resources').select('id, title'),
   ]);
+  // A Claude-kóstoló (workshop) jelentkezései ugyanabban a táblában vannak, mint a vállalati ajánlatkérések – itt szétválnak.
+  const workshop = (inquiries ?? []).filter((e) => e.program === KOSTOLO.program);
+  const companies = (inquiries ?? []).filter((e) => e.program !== KOSTOLO.program);
 
   const courses = withStartAll(rawCourses);
   const now = Date.now();
@@ -127,7 +131,8 @@ export default async function AdminPage() {
     { key: 'dl', label: 'Ingyenes anyag letöltése', href: '/admin/letoltesek', rows: downloads ?? [] },
     { key: 'wait', label: '„Értesítést kérek”', href: '/admin/ertesitesek', rows: waits ?? [] },
     { key: 'mentor', label: 'Mentorprogram-jelentkezés', href: '/admin/mentor', rows: mentors ?? [] },
-    { key: 'ceges', label: 'Vállalati jelentkezés', href: '/admin/ceges', rows: companies ?? [] },
+    { key: 'ceges', label: 'Vállalati jelentkezés', href: '/admin/ceges', rows: companies },
+    { key: 'workshop', label: 'Workshop-jelentkezés', href: '/admin/workshop', rows: workshop },
   ].map((l) => ({ ...l, n: l.rows.filter((r) => inWin(r.created_at, 0, 30)).length, prev: l.rows.filter((r) => inWin(r.created_at, 30, 60)).length }));
   const leads30 = leadSources.reduce((s, l) => s + l.n, 0);
   const leadsPrev = leadSources.reduce((s, l) => s + l.prev, 0);
@@ -156,6 +161,11 @@ export default async function AdminPage() {
     top.push({ id: 'mentor', title: 'Mentorprogram', n, sum: n * ACADEMY_PRICES.mentor });
     top.sort((a, b) => b.sum - a.sum);
   }
+  const ws90 = workshop.filter((e) => inWin(e.created_at, 0, 90)).map((e) => parseKostoloEntry(e.message, e.handled_at)).filter((k) => k.status === 'paid');
+  if (ws90.length) {
+    top.push({ id: 'workshop', title: KOSTOLO.name, n: ws90.length, sum: ws90.reduce((s, k) => s + (k.amount ?? 0), 0) });
+    top.sort((a, b) => b.sum - a.sum);
+  }
   const topMax = Math.max(1, ...top.map((t) => t.sum));
 
   // ── Leckék, heti ritmus
@@ -177,7 +187,7 @@ export default async function AdminPage() {
 
   // ── Teendők
   const mentorOpen = (mentors ?? []).filter((m) => !m.handled_at).length;
-  const companyOpen = (companies ?? []).filter((m) => !m.handled_at).length;
+  const companyOpen = companies.filter((m) => !m.handled_at).length;
   const todos = [
     mentorOpen > 0 && { n: mentorOpen, text: 'mentor-jelentkezés vár válaszra', href: '/admin/mentor' },
     companyOpen > 0 && { n: companyOpen, text: 'vállalati jelentkezés vár válaszra', href: '/admin/ceges' },
@@ -191,7 +201,12 @@ export default async function AdminPage() {
     ...paid.slice(0, 15).map((e) => ({ at: e.created_at, kind: 'buy' as const, who: e.profiles?.full_name || e.profiles?.email || '—', what: courseById.get(e.course_id)?.title ?? '—', amount: e.amount_huf, href: '/admin/vasarlok' })),
     ...(subInvoices ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'sub' as const, who: e.email ?? '—', what: 'havi tagdíj', amount: e.amount_huf, href: '/admin/elofizetok' })),
     ...(mentors ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'mentor' as const, who: e.name, what: e.business.startsWith('[FIZETVE') ? 'megvette a mentorprogramot' : 'jelentkezett', href: '/admin/mentor' })),
-    ...(companies ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'ceges' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what: e.program === 'workshop' ? 'céges workshop' : e.program === 'bevezetes' ? 'bevezetési program' : 'jelentkezés', href: '/admin/ceges' })),
+    ...workshop.slice(0, 10).map((e) => {
+      const k = parseKostoloEntry(e.message, e.handled_at);
+      const what = k.status === 'paid' ? `helyet foglalt (${KOSTOLO.name})` : k.status === 'waitlist' ? 'várólistára került' : k.status === 'confirmed' ? 'helyet kapott' : 'jelentkezett, de nem fizetett';
+      return { at: e.created_at, kind: 'workshop' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what, amount: k.status === 'paid' ? (k.amount ?? undefined) : undefined, href: '/admin/workshop' };
+    }),
+    ...companies.slice(0, 10).map((e) => ({ at: e.created_at, kind: 'ceges' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what: e.program === 'workshop' ? 'céges workshop' : e.program === 'bevezetes' ? 'bevezetési program' : 'jelentkezés', href: '/admin/ceges' })),
     ...(news ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'news' as const, who: e.name || e.email, what: 'feliratkozott', href: '/admin/hirlevel' })),
     ...(downloads ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'dl' as const, who: e.name || e.email, what: resById.get(e.resource_id) ?? 'ingyenes anyag', href: '/admin/letoltesek' })),
     ...(waits ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'wait' as const, who: e.name || e.email, what: courseById.get(e.course_id)?.title ?? 'kurzus', href: '/admin/ertesitesek' })),

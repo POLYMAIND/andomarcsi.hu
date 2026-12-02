@@ -4,6 +4,7 @@ import { formatDate } from '@/lib/format';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { deleteEntry, toggleHandled } from './actions';
 import { programLabel } from '@/lib/ceges';
+import { KOSTOLO } from '@/lib/kostolo';
 
 export const metadata: Metadata = { title: 'Vállalati jelentkezések' };
 
@@ -11,7 +12,7 @@ type Row = { id: string; program: string; name: string; company: string; email: 
 
 export default async function CompanyInquiriesPage() {
   const { supabase } = await requireAdmin();
-  const { data } = await supabase.from('company_inquiries').select('id, program, name, company, email, team_size, message, created_at, handled_at').order('created_at', { ascending: false }).returns<Row[]>();
+  const { data } = await supabase.from('company_inquiries').select('id, program, name, company, email, team_size, message, created_at, handled_at').neq('program', KOSTOLO.program).order('created_at', { ascending: false }).returns<Row[]>();
   const rows = data ?? [];
   return (
     <div className="page">
@@ -19,7 +20,7 @@ export default async function CompanyInquiriesPage() {
         <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
           <div className="eyebrow">Admin · vállalati oktatás</div>
           <h1 className="h2">Vállalati jelentkezések</h1>
-          <p className="muted" style={{ margin: 0 }}>A /vallalati-oktatas oldalról érkezett ajánlatkérések. Ha felvetted a kapcsolatot, jelöld „Elintézve”-nek.</p>
+          <p className="muted" style={{ margin: 0 }}>A /vallalati-oktatas oldalról érkezett ajánlatkérések. Ha felvetted a kapcsolatot, jelöld „Elintézve”-nek. (A Claude-kóstoló jelentkezői a Workshop menüben vannak.)</p>
         </div>
         <div className="grid" style={{ '--min': '170px', '--gap': '12px' } as React.CSSProperties}>
           <div className="stat"><span className="label">Ajánlatkérés</span><span className="value">{rows.length}</span></div>

@@ -1,3 +1,4 @@
+import { KOSTOLO } from '@/lib/kostolo';
 import { createClient } from '@/lib/supabase/server';
 import { AdminNavLinks, type AdminNavGroup } from './AdminNavLinks';
 
@@ -6,7 +7,7 @@ export async function AdminNav() {
   const supabase = await createClient();
   const [{ count: mentorOpen }, { count: companyOpen }] = await Promise.all([
     supabase.from('mentor_applications').select('id', { count: 'exact', head: true }).is('handled_at', null),
-    supabase.from('company_inquiries').select('id', { count: 'exact', head: true }).is('handled_at', null),
+    supabase.from('company_inquiries').select('id', { count: 'exact', head: true }).is('handled_at', null).neq('program', KOSTOLO.program),
   ]);
 
   const groups: AdminNavGroup[] = [
@@ -25,6 +26,7 @@ export async function AdminNav() {
       links: [
         { href: '/admin/mentor', label: 'Mentorprogram', icon: 'mentor', badge: mentorOpen ?? 0 },
         { href: '/admin/ceges', label: 'Vállalati oktatás', icon: 'company', badge: companyOpen ?? 0 },
+        { href: '/admin/workshop', label: 'Workshop', icon: 'workshop' },
         { href: '/admin/hirlevel', label: 'Hírlevél', icon: 'mail' },
         { href: '/admin/letoltesek', label: 'Ingyenes anyagok', icon: 'download' },
         { href: '/admin/ertesitesek', label: 'Értesítési lista', icon: 'bell' },
