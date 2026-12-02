@@ -13,7 +13,8 @@ export default function ImpressumPage() {
           <tr><th>Név</th><td><Fill v={COMPANY.name} /></td></tr>
           <tr><th>Székhely</th><td><Fill v={COMPANY.seat} /></td></tr>
           <tr><th>Nyilvántartási szám</th><td><Fill v={COMPANY.registry} /></td></tr>
-          <tr><th>Adószám</th><td><Fill v={COMPANY.taxNumber} /></td></tr>
+          <tr><th>Adószám</th><td><Fill v={COMPANY.taxNumber} /> (alanyi adómentes – AAM)</td></tr>
+          <tr><th>Bejegyzés éve</th><td>{COMPANY.founded}</td></tr>
           <tr><th>E-mail</th><td><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></td></tr>
           <tr><th>Telefon</th><td><Fill v={COMPANY.phone} /></td></tr>
           <tr><th>Weboldal</th><td>{COMPANY.website}</td></tr>

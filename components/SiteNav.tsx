@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getCurrentUser, supabaseConfigured } from '@/lib/auth';
 import { CookieSettingsLink } from '@/components/CookieConsent';
 import { NewsletterForm } from '@/components/NewsletterForm';
-import { COMPANY } from '@/lib/company';
+import { COMPANY, COMPANY_LEGAL_LINE } from '@/lib/company';
 import { SUBSCRIPTION } from '@/lib/config';
 import { ACADEMY } from '@/lib/polyakademia';
 import { MobileTabBar } from '@/components/MobileTabBar';
@@ -91,11 +91,16 @@ export function SiteFooter() {
           <span className="logo" style={{ fontSize: 20 }}>
             andormarcsi<span>.</span>hu
           </span>
-          <span className="muted" style={{ fontSize: 13, maxWidth: 420 }}>andormarcsi.hu – online videókurzusok kezdőknek: Canva, Claude, AI-eszközök és PolyOS. Emberi nyelven, félelem nélkül.</span>
+          <span className="muted" style={{ fontSize: 13, maxWidth: 420 }}>Claude-képzés vállalkozóknak és cégeknek: videós tudástár, PolySuli, mentorprogram és vállalati oktatás. Emberi nyelven, félelem nélkül.</span>
+          <span style={{ fontSize: 13 }}>
+            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> · <a href={`tel:${COMPANY.phone.replace(/\s/g, '')}`}>{COMPANY.phone}</a>
+          </span>
         </div>
         <nav className="footer-links" aria-label="Lábléc">
           <Link href={ACADEMY.path}>{ACADEMY.menu} – Claude-tanfolyamok</Link>
           <Link href="/kurzusok">Tudástár</Link>
+          <Link href="/mentorprogram">Mentorprogram</Link>
+          <Link href="/vallalati-oktatas">Vállalati oktatás</Link>
           {SUBSCRIPTION.enabled && <Link href="/elofizetes">Előfizetés</Link>}
           <a href={`mailto:${COMPANY.email}`}>Kapcsolat</a>
           <Link href="/aszf">ÁSZF</Link>
@@ -106,7 +111,7 @@ export function SiteFooter() {
         </nav>
       </div>
       <div className="footer-legal">
-        © {new Date().getFullYear()} {COMPANY.name} · {COMPANY.seat} · Adószám: {COMPANY.taxNumber} · {COMPANY.vatNote.split(' –')[0]}
+        © {new Date().getFullYear()} {COMPANY_LEGAL_LINE.join(' · ')}
       </div>
     </footer>
   );

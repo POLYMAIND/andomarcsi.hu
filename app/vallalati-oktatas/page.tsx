@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { JsonLd } from '@/components/JsonLd';
 import { TrailBall } from '@/components/kkv/TrailBall';
 import { COMPANY_PROGRAMS, TEAM_SIZES } from '@/lib/ceges';
+import { COMPANY, COMPANY_LEGAL_LINE } from '@/lib/company';
 import { FORM_TS_FIELD } from '@/lib/honeypot';
 import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
 
@@ -301,11 +302,12 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
             <Link href="/aszf">ÁSZF</Link>
             <Link href="/adatvedelem">Adatvédelem</Link>
             <Link href="/impresszum">Impresszum</Link>
-            <a href="mailto:hello@andormarcsi.hu">hello@andormarcsi.hu</a>
+            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+            <a href={`tel:${COMPANY.phone.replace(/\s/g, '')}`}>{COMPANY.phone}</a>
           </nav>
           <a href="https://polymaind.hu" className="vo-footer-pm" target="_blank" rel="noopener">Polymaind – saját ügynökségem →</a>
         </div>
-        <p className="vo-wrap vo-footer-copy">© {new Date().getFullYear()} Andor Marcsi · Online vagy nálatok</p>
+        <p className="vo-wrap vo-footer-copy">© {new Date().getFullYear()} {COMPANY_LEGAL_LINE.join(' · ')} · {COMPANY.email} · {COMPANY.phone}</p>
       </footer>
 
       <TrailBall selector=".vo h1, .vo h2" fromMotion={false} color="coral" />

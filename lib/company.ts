@@ -1,10 +1,11 @@
 // Az oldal üzemeltetőjének adatai – az Impresszum, ÁSZF, Adatkezelési tájékoztató és a lábléc innen veszi.
-// A „KITÖLTENDŐ” értékeket a valós adatokra kell cserélni (cégkivonat / vállalkozói igazolvány alapján).
 export const COMPANY = {
   brand: 'andormarcsi.hu',
   name: 'Tőke-Andor Mária egyéni vállalkozó',
   seat: '2013 Pomáz, Nyár utca 46. A épület 1. ajtó',
   registry: '51044840 (egyéni vállalkozói nyilvántartás)',
+  registryNo: '51044840',
+  founded: '2017',
   taxNumber: '67982774-1-33',
   vatNote: 'Alanyi adómentes (AAM) – az árak végösszegek, ÁFA-t nem tartalmaznak.',
   email: 'hello@andormarcsi.hu',
@@ -24,4 +25,13 @@ export const PROCESSORS = [
   { name: 'Anthropic PBC', role: 'AI segítő (Claude) – a csevegőbe írt kérdések feldolgozása', site: 'https://www.anthropic.com/legal/privacy', transfer: true },
   { name: 'Google Ireland Ltd. (Google Analytics)', role: 'Látogatottsági statisztika – csak a sütik elfogadása után', site: 'https://policies.google.com/privacy', transfer: true },
   { name: 'Google Ireland Ltd. (YouTube)', role: 'Videók lejátszása (youtube-nocookie beágyazás)', site: 'https://policies.google.com/privacy', transfer: false },
+];
+
+// A lábléc jogi sora (minden oldalon ugyanaz).
+export const COMPANY_LEGAL_LINE = [
+  COMPANY.name,
+  `Székhely: ${COMPANY.seat}`,
+  `Nyilvántartási szám: ${COMPANY.registryNo}`,
+  `Adószám: ${COMPANY.taxNumber} (alanyi adómentes – AAM)`,
+  `Bejegyezve: ${COMPANY.founded}`,
 ];
