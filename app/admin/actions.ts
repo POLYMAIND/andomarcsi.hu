@@ -1,11 +1,12 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { budapestLocalToIso, slugify } from '@/lib/format';
 import { parseYouTubeId } from '@/lib/youtube';
 import { enrollBundleContents } from '@/lib/fulfillment';
+import { ORDERS_TAG } from '@/lib/orders';
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const int = (f: FormData, k: string) => {
@@ -156,4 +157,10 @@ export async function saveRelated(formData: FormData) {
   if (error) redirect(`/admin/kurzusok/${id}?hiba=${encodeURIComponent(error.message.includes('related_course_ids') ? 'Előbb futtasd a 20261116040000_kapcsolodo_anyagok.sql migrációt.' : error.message)}#kapcsolodo`);
   revalidatePath('/', 'layout');
   redirect(`/admin/kurzusok/${id}?kapcsolodo=ok#kapcsolodo`);
+}
+
+// Rendelések: a Stripe-ból gyorsítótárazott lista azonnali frissítése.
+export async function refreshOrders() {
+  await requireAdmin();
+  updateTag(ORDERS_TAG);
 }

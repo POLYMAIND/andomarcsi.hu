@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { refreshOrders } from '@/app/admin/actions';
 import { requireAdmin } from '@/lib/auth';
 import { formatMoney } from '@/lib/format';
 import { loadOrders, ORDER_KIND_LABEL, type Order, type OrderKind } from '@/lib/orders';
 
 export const metadata: Metadata = { title: 'Rendelések' };
-export const dynamic = 'force-dynamic';
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
 
@@ -32,7 +32,7 @@ const daysAgo = (n: number) => bpDay(new Date(Date.now() - n * DAY));
 export default async function OrdersPage({ searchParams }: Props) {
   const sp = await searchParams;
   await requireAdmin();
-  const { orders, error } = await loadOrders();
+  const { orders, fetchedAt, error } = await loadOrders();
 
   const kind = (sp.tipus ?? '') as '' | OrderKind;
   const tol = validDay(sp.tol);
@@ -81,7 +81,13 @@ export default async function OrdersPage({ searchParams }: Props) {
           <h1 className="h2" style={{ margin: 0 }}>Rendelések</h1>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>Minden sikeres fizetés a Stripe-ból: kurzus, előfizetés, mentorprogram, Claude-kóstoló.</p>
         </div>
-        <a className="btn light" href="https://dashboard.stripe.com/payments" target="_blank" rel="noreferrer">Stripe megnyitása ↗</a>
+        <div className="ord-head-act">
+          <form action={refreshOrders} className="ord-refresh">
+            {fetchedAt && <span className="muted">Frissítve {timeLabel(fetchedAt)}</span>}
+            <button type="submit" className="btn light sm">↻ Frissítés</button>
+          </form>
+          <a className="btn light sm" href="https://dashboard.stripe.com/payments" target="_blank" rel="noreferrer">Stripe ↗</a>
+        </div>
       </header>
 
       {error && <div className="notice err">A Stripe-ból most nem sikerült betölteni a rendeléseket: {error}</div>}

@@ -1,7 +1,9 @@
+import { revalidateTag } from 'next/cache';
 import { NextResponse, type NextRequest } from 'next/server';
 import type Stripe from 'stripe';
 import { invoiceForSubscription } from '@/lib/billingo';
 import { fulfillCheckoutSession, syncSubscription } from '@/lib/fulfillment';
+import { ORDERS_TAG } from '@/lib/orders';
 import { stripe } from '@/lib/stripe';
 
 export async function POST(request: NextRequest) {
@@ -30,6 +32,10 @@ export async function POST(request: NextRequest) {
       // előfizetés havi díja → Billingo számla (a kurzusvásárlás számlája a checkout eseménynél készül)
       if (event.data.object.parent?.type === 'subscription_details') await invoiceForSubscription(event.data.object);
       break;
+  }
+  // Új fizetés vagy visszatérítés → az admin Rendelések listája a következő megnyitáskor friss legyen.
+  if (['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'invoice.paid', 'charge.refunded'].includes(event.type)) {
+    revalidateTag(ORDERS_TAG, { expire: 0 });
   }
   return NextResponse.json({ received: true });
 }

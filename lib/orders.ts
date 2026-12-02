@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import type Stripe from 'stripe';
 import { stripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/server';
@@ -33,20 +34,31 @@ export type Order = {
 };
 
 const LIMIT = 500;
+export const ORDERS_TAG = 'orders';
 const dash = (path: string, live: boolean) => `https://dashboard.stripe.com/${live ? '' : 'test/'}${path}`;
 
-export async function loadOrders(): Promise<{ orders: Order[]; error: string | null }> {
-  let sessions: Stripe.Checkout.Session[] = [];
-  let invoices: Stripe.Invoice[] = [];
+// A Stripe-lekérés lapozva több másodperc, ezért az eredményt 5 percig gyorsítótárazzuk (utána a háttérben frissül).
+// Új fizetésnél a webhook azonnal érvényteleníti (ORDERS_TAG), az oldalon pedig van „Frissítés” gomb.
+export async function loadOrders(): Promise<{ orders: Order[]; fetchedAt: string | null; error: string | null }> {
   try {
-    const s = stripe();
-    [sessions, invoices] = await Promise.all([
-      s.checkout.sessions.list({ status: 'complete', limit: 100, expand: ['data.payment_intent.latest_charge'] }).autoPagingToArray({ limit: LIMIT }),
-      s.invoices.list({ status: 'paid', limit: 100 }).autoPagingToArray({ limit: LIMIT }),
-    ]);
+    return { ...(await cachedOrders()), error: null };
   } catch (e) {
-    return { orders: [], error: (e as Error).message };
+    return { orders: [], fetchedAt: null, error: (e as Error).message };
   }
+}
+
+const cachedOrders = unstable_cache(async () => ({ orders: await fetchOrders(), fetchedAt: new Date().toISOString() }), ['admin-orders-v1'], {
+  revalidate: 300,
+  tags: [ORDERS_TAG],
+});
+
+// Hibánál dob (nem tér vissza üres listával), hogy a hiba ne kerüljön a gyorsítótárba.
+async function fetchOrders(): Promise<Order[]> {
+  const s = stripe();
+  const [sessions, invoices] = await Promise.all([
+    s.checkout.sessions.list({ status: 'complete', limit: 100, expand: ['data.payment_intent.latest_charge'] }).autoPagingToArray({ limit: LIMIT }),
+    s.invoices.list({ status: 'paid', limit: 100 }).autoPagingToArray({ limit: LIMIT }),
+  ]);
 
   const admin = createAdminClient();
   const [{ data: courses }, { data: ours }] = await Promise.all([
@@ -108,5 +120,5 @@ export async function loadOrders(): Promise<{ orders: Order[]; error: string | n
     });
   }
   orders.sort((a, b) => b.created.localeCompare(a.created));
-  return { orders, error: null };
+  return orders;
 }
