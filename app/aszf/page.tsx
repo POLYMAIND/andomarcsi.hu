@@ -33,6 +33,7 @@ export default function TermsPage() {
         <li><strong>„Hamarosan” kurzusok:</strong> még el nem indult kurzusok, amelyekre fizetés nélkül értesítés kérhető. Ezekre a Weboldalon nem lehet fizetni.</li>
         <li><strong>Előfizetés (tagság):</strong> havidíjas hozzáférés az előfizetésbe tartozó anyagokhoz, heti online Q&amp;A és zárt közösség (lásd 7. pont).</li>
         <li><strong>Mentorprogram:</strong> személyes, online konzultáció magánszemélyeknek és vállalkozóknak (lásd 8. pont).</li>
+        <li><strong>Élő workshop:</strong> meghatározott időpontban és helyszínen, személyes részvétellel tartott alkalom (pl. Claude-kóstoló; lásd 6. pont).</li>
         <li><strong>Vállalati oktatás:</strong> céges workshop és bevezetési program cégeknek, szervezeteknek (lásd 9. pont).</li>
         <li><strong>AI segítő:</strong> a kurzusoldalakon elérhető, mesterséges intelligenciával működő tanulássegítő csevegő (lásd 12. pont).</li>
       </ul>
@@ -76,6 +77,15 @@ export default function TermsPage() {
         elállhat. Ha a fogyasztó kifejezetten kérte, hogy a szolgáltatás nyújtása az elállási határidő lejárta előtt megkezdődjön, és a vásárláskor ezt
         jelölőnégyzettel kérte, akkor elállás esetén a már teljesített szolgáltatás arányos díját meg kell fizetnie (45/2014. Korm. rendelet 25. §), a
         szolgáltatás teljes teljesítése után pedig az elállási jog megszűnik (29. § (1) a) pont).
+      </p>
+      <p>
+        <strong>Élő workshop (meghatározott időpontban és helyszínen, személyes részvétellel tartott alkalom, pl. Claude-kóstoló):</strong> a részvételi díj
+        az alkalom oldalán megadott időpontra és helyszínre szóló helyet, az oktatást és az ott feltüntetett étkezést tartalmazza. A hely a díj megfizetésével
+        válik véglegessé. <strong>A részvétel nem mondható le, a befizetett díjat a Szolgáltató nem téríti vissza; a hely azonban díjmentesen átruházható</strong>:
+        a Felhasználó maga helyett más személyt küldhet, ha annak nevét és e-mail címét legkésőbb az alkalmat megelőző napon e-mailben megírja a{' '}
+        <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> címre. Mivel a szerződés meghatározott teljesítési időpontra szól, a fogyasztót a 45/2014.
+        (II. 26.) Korm. rendelet 29. § (1) bekezdés l) pontja alapján nem illeti meg a 14 napos elállási jog. Ha az alkalmat a Szolgáltató mondja le vagy
+        teszi más időpontra, a Felhasználó választhat: részt vesz az új időpontban, vagy visszakapja a teljes befizetett díjat.
       </p>
       <p>
         <strong>Az elállás módja:</strong> az elállási szándékot egyértelmű nyilatkozattal (pl. e-mailben a <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>{' '}

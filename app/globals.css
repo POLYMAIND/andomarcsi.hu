@@ -1355,3 +1355,47 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 }
 
 .adm-sales .sales { border: 0; border-radius: 22px; padding: clamp(20px, 3vw, 32px); }
+/* Claude-kóstoló (/claude-kostolo): a vállalati oktatás (.vo) arculatára épül, pár saját elemmel */
+.ck-seats { font-weight: 500; color: var(--vo-ink); background: #fff; padding: 5px 10px; border-radius: 999px; letter-spacing: .12em; white-space: nowrap; }
+.ck-note { margin: 28px 0 0; max-width: 760px; font-size: 16.5px; line-height: 1.65; color: #3d3a42; }
+.ck-note b { font-weight: 600; color: var(--vo-ink); }
+.vo-plans.ck-one { grid-template-columns: minmax(0, 620px); justify-content: center; }
+.vo-step.ck-not { border-top-style: dashed; opacity: .72; }
+.vo-step.ck-not .vo-dot { background: transparent; border: 1px solid var(--vo-ink); }
+/* helyszín és menü: két kártya fotóval */
+.ck-place { margin-top: clamp(32px, 5vw, 56px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 56px); align-items: start; }
+.ck-place-card { display: flex; flex-direction: column; gap: 12px; }
+.ck-place-card h3 { margin: 0; font-weight: 400; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.15; letter-spacing: -.02em; text-transform: uppercase; }
+.ck-place-card > p { margin: 0; font-size: 16.5px; line-height: 1.65; color: #3d3a42; }
+.ck-place-card > p b { font-weight: 600; color: var(--vo-ink); }
+.ck-photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 22px; display: block; margin-bottom: 10px; }
+.ck-photo-empty { display: grid; place-items: center; background: var(--vo-paper); border: 1px dashed rgba(20,18,22,.35); color: rgba(20,18,22,.55); font: 500 12px/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.ck-menu { list-style: none; margin: 4px 0 0; padding: 0; border-top: 1px solid var(--vo-line); }
+.ck-menu li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--vo-line); }
+.ck-menu p { margin: 0; font-size: 16px; line-height: 1.5; color: #3d3a42; }
+.ck-menu b { font-weight: 600; color: var(--vo-ink); }
+.ck-place-card > p.ck-small { font-size: 14px; color: rgba(20,18,22,.6); }
+@media (max-width: 860px) { .ck-place { grid-template-columns: minmax(0, 1fr); } }
+.ck-outside { margin: 14px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.ck-outside .ck-photo { margin-bottom: 4px; }
+/* szétszórt ételfotók (kivágott képek a Pizzabar étlapjáról) */
+.ck-rel { position: relative; }
+.ck-dish { position: absolute; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 18px 22px rgba(20,18,22,.22)); }
+.ck-d-calabrese { top: 8px; right: clamp(20px, 5vw, 64px); width: clamp(180px, 18vw, 240px); transform: rotate(9deg); }
+.ck-d-bruschetta { top: 38px; right: clamp(20px, 5vw, 64px); width: clamp(170px, 17vw, 230px); transform: rotate(-12deg); }
+.ck-d-margherita { top: -74px; right: clamp(20px, 5vw, 64px); width: clamp(180px, 18vw, 240px); transform: rotate(14deg); }
+.ck-d-tonda { left: clamp(0px, 2vw, 30px); top: 52%; width: clamp(190px, 17vw, 236px); transform: rotate(-10deg); filter: drop-shadow(0 20px 30px rgba(0,0,0,.6)); }
+.ck-d-sacher { right: clamp(10px, 4vw, 60px); top: 30%; width: clamp(140px, 13vw, 180px); transform: rotate(8deg); filter: drop-shadow(0 20px 30px rgba(0,0,0,.6)); }
+.ck-d-tiramisu { position: static; width: clamp(150px, 15vw, 200px); margin-top: 26px; transform: rotate(-7deg); }
+@media (max-width: 1180px) { .ck-d-tonda, .ck-d-sacher { display: none; } }
+@media (max-width: 1020px) { .ck-d-calabrese, .ck-d-bruschetta, .ck-d-margherita { display: none; } }
+@media (max-width: 860px) { .ck-d-tiramisu { align-self: flex-end; margin-top: 0; } }
+/* a menü kártyájának képe: ételkompozíció */
+.ck-spread { position: relative; overflow: hidden; background: var(--vo-paper); }
+.ck-spread .ck-dish { filter: drop-shadow(0 14px 18px rgba(20,18,22,.28)); }
+.ck-s-tonda { left: -9%; top: -24%; width: 60%; transform: rotate(-8deg); }
+.ck-s-marinara { right: -8%; bottom: -34%; width: 56%; transform: rotate(-14deg); }
+.ck-s-bruschetta { left: 20%; bottom: -20%; width: 36%; transform: rotate(10deg); }
+.ck-s-sacher { right: 7%; top: 5%; width: 25%; transform: rotate(6deg); }
+.ck-was { font: 300 22px/1 'Poppins', sans-serif; color: rgba(255,255,255,.55); text-decoration: line-through; }
+.vo-plan-price .ck-early { color: #f4a582; }
