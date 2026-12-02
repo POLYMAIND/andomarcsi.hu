@@ -84,7 +84,9 @@ export async function loadOrders(): Promise<{ orders: Order[]; error: string | n
     });
   }
   for (const i of invoices) {
-    if (!(i.amount_paid > 0) || !i.id) continue;
+    // Csak a valódi előfizetési terhelések. Az egyszeri fizetésekhez (kurzus, mentor, kóstoló) a Checkout is
+    // kiállít egy Stripe-számlát (invoice_creation, billing_reason: manual) – azok már szerepelnek fent.
+    if (!(i.amount_paid > 0) || !i.id || !i.billing_reason?.startsWith('subscription')) continue;
     const line = i.lines?.data?.[0];
     const period = line?.period
       ? ` (${new Date(line.period.start * 1000).toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', month: 'short', day: 'numeric' })} – ${new Date(line.period.end * 1000).toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', month: 'short', day: 'numeric' })})`
