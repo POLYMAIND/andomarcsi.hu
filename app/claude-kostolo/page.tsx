@@ -69,7 +69,7 @@ const faqFor = (price: ReturnType<typeof kostoloPrice>): Faq[] => [
   { q: 'Mennyibe kerül, és mit tartalmaz az ár?', a: `Early bird áron ${KOSTOLO.earlyUntilLabel} ${price.earlyLabel}, utána ${price.fullLabel}. Az ár a 4 órás élő oktatást, a hatfogásos menüt itallal (bruschetta, két padellino, pinsa, tonda, desszertválogatás), a diákat és a skilleket tartalmazza. Végösszeg, nincs rajta ÁFA.` },
   { q: 'Hogyan fizetek, és kapok számlát?', a: 'Bankkártyával, a jelentkezés végén a Stripe biztonságos fizetési oldalán. A helyed a fizetéssel végleges. A számlát e-mailben kapod; ha cégnévre kéred, a fizetésnél add meg a cég adatait és az adószámot.' },
   { q: 'Van vegetáriánus vagy gluténmentes menü?', a: 'A jelentkezésnél írd meg az étkezési igényedet, és egyeztetem a konyhával.' },
-  { q: 'Mi van, ha mégsem tudok eljönni?', a: `${KOSTOLO.cancelUntil[0].toUpperCase()}${KOSTOLO.cancelUntil.slice(1)} a részvétel visszamondható, és visszakapod a díjat. Utána már leadtam a létszámot az étteremnek, ezért a helyed csak átruházható: küldhetsz magad helyett valakit.` },
+  { q: 'Mi van, ha mégsem tudok eljönni?', a: 'A részvétel nem mondható le, és a díjat nem tudom visszatéríteni, mert a helyedet és a menüdet előre lefoglalom. A helyed viszont átruházható: küldhetsz magad helyett valakit, csak írd meg előtte a nevét és az e-mail címét.' },
   { q: 'Lesz felvétel?', a: 'Nem, ez élő alkalom. A diákat és a skilleket megkapod, és ha mélyebben tanulnál, a Claude vállalkozóknak online kurzus erre épül.' },
   { q: 'Hányan leszünk?', a: `Legfeljebb ${KOSTOLO.seats}-en, hogy a gyakorlat alatt mindenkihez odaérjek.` },
 ];
@@ -78,7 +78,7 @@ const MSG: Record<string, [string, string]> = {
   nev: ['err', 'Kérlek, add meg a neved.'],
   email: ['err', 'Kérlek, adj meg egy érvényes e-mail címet.'],
   hozzajarulas: ['err', 'Az elküldéshez pipáld be a hozzájárulást.'],
-  aszf: ['err', 'A fizetéshez fogadd el az ÁSZF-et és a lemondási feltételeket.'],
+  aszf: ['err', 'A fizetéshez fogadd el az ÁSZF-et és a részvételi feltételeket.'],
   megszakitva: ['err', 'A fizetés megszakadt, a helyed még nincs lefoglalva. Töltsd ki újra, és próbáld meg még egyszer.'],
   hiba: ['err', `Nem sikerült elküldeni, próbáld újra – vagy írj a ${COMPANY.email} címre.`],
 };
@@ -218,7 +218,7 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
               <span className="vo-mono acc">A helyszín</span>
               <h3>{KOSTOLO.venue}</h3>
               <p>{KOSTOLO.venueAddress}</p>
-              <p>Hétfő délelőtt csak a miénk a hely: kivetítő, konnektor mindenkinek, és a kemence már melegszik.</p>
+              <p>{KOSTOLO.weekday} délelőtt csak a miénk a hely: kivetítő, konnektor mindenkinek, és a kemence már melegszik.</p>
               {KOSTOLO.venueOutsidePhoto && (
                 <figure className="ck-outside">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -417,7 +417,7 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
               ) : (
                 <label className="vo-check full">
                   <input type="checkbox" name="aszf" required />
-                  <span>Elfogadom az <Link href="/aszf" target="_blank">ÁSZF</Link>-et, megismertem az <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztatót</Link>, és tudomásul veszem a lemondási feltételeket: {KOSTOLO.cancelUntil} a részvétel visszamondható, utána átruházható.</span>
+                  <span>Elfogadom az <Link href="/aszf" target="_blank">ÁSZF</Link>-et, megismertem az <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztatót</Link>, és tudomásul veszem, hogy a részvétel nem mondható le, de a helyem átruházható.</span>
                 </label>
               )}
               <div className="full vo-form-foot">

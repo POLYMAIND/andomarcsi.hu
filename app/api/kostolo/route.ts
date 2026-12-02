@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
   if (!EMAIL.test(email) || email.length > 200) return back('email');
 
   const waitlist = (await kostoloSeatsLeft()) <= 0;
-  // Várólistánál a kapcsolatfelvételhez kell hozzájárulás; vásárlásnál az ÁSZF és a lemondási feltételek elfogadása.
+  // Várólistánál a kapcsolatfelvételhez kell hozzájárulás; vásárlásnál az ÁSZF és a részvételi feltételek (nem mondható le, átruházható) elfogadása.
   if (waitlist ? form.get('consent') !== 'on' : form.get('aszf') !== 'on') return back(waitlist ? 'hozzajarulas' : 'aszf');
 
   const details = [

@@ -6,6 +6,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { fulfillCheckoutSession } from '@/lib/fulfillment';
 import { guestEmail, isGuestSession } from '@/lib/guest-checkout';
 import { stripe } from '@/lib/stripe';
+import { KOSTOLO } from '@/lib/kostolo';
 import { createAdminClient } from '@/lib/supabase/server';
 import { withStart } from '@/lib/types';
 
@@ -69,7 +70,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
             {kostolo ? (
               <>
                 <h1 className="h2">Megvan a helyed a Claude-kóstolón! 🍕</h1>
-                <p className="lead">Köszönöm! Küldtem egy visszaigazoló e-mailt a részletekkel, a számlát külön levélben kapod. Január 18-án 8:45-től várlak a Pizzabarban.</p>
+                <p className="lead">Köszönöm! Küldtem egy visszaigazoló e-mailt a részletekkel, a számlát külön levélben kapod. {KOSTOLO.dateOn[0].toUpperCase() + KOSTOLO.dateOn.slice(1)} {KOSTOLO.arrival}-től várlak a Pizzabarban.</p>
                 <div className="row"><Link href="/claude-kostolo" className="btn">Vissza a Claude-kóstoló oldalára</Link></div>
               </>
             ) : mentor ? (

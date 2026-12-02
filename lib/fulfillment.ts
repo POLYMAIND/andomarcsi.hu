@@ -37,7 +37,7 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
           await sendEmail({
             to: row.email,
             subject: `${KOSTOLO.name}: megvan a helyed`,
-            text: `Szia ${row.name}!\n\nMegérkezett a fizetésed (${amount}), a helyed végleges a ${KOSTOLO.name}n. A számlát külön e-mailben kapod.\n\nMikor: ${KOSTOLO.dateLabel}, ${KOSTOLO.timeLabel} (érkezés ${KOSTOLO.arrival}-től)\nHol: ${KOSTOLO.venue}, ${KOSTOLO.venueAddress}\n\nAmit hozz magaddal: laptop töltővel, fizetős Claude-fiók (a Pro elég), három dokumentum a cégedről (árlista, bemutatkozó szöveg, pár korábbi poszt), és egy feladat, ami minden héten viszi az idődet.\n\nLemondás: ${KOSTOLO.cancelUntil} a részvétel visszamondható, utána átruházható.\n\nHa kérdésed van, erre a levélre válaszolva elérsz.\n\nAndor Marcsi\n${COMPANY.email}`,
+            text: `Szia ${row.name}!\n\nMegérkezett a fizetésed (${amount}), a helyed végleges a ${KOSTOLO.name}n. A számlát külön e-mailben kapod.\n\nMikor: ${KOSTOLO.dateLabel}, ${KOSTOLO.timeLabel} (érkezés ${KOSTOLO.arrival}-től)\nHol: ${KOSTOLO.venue}, ${KOSTOLO.venueAddress}\n\nAmit hozz magaddal: laptop töltővel, fizetős Claude-fiók (a Pro elég), három dokumentum a cégedről (árlista, bemutatkozó szöveg, pár korábbi poszt), és egy feladat, ami minden héten viszi az idődet.\n\nA részvétel nem mondható le, de a helyed átruházható: ha mégsem tudsz jönni, küldhetsz magad helyett valakit, csak írd meg előtte a nevét és az e-mail címét.\n\nHa kérdésed van, erre a levélre válaszolva elérsz.\n\nAndor Marcsi\n${COMPANY.email}`,
           });
         }
       }
