@@ -35,6 +35,10 @@ export type WaitlistEvent =
 
 export async function forwardToPolyos(payload: WaitlistEvent | { event: 'ping'; source: string }): Promise<{ ok: boolean; status: number; body: string } | null> {
   await subscriberLead(payload);
+  // A régi „weboldal-feliratkozás” webhook (POLYOS_WEBHOOK_URL) kikapcsolva: a leadek a PolyOS pipeline-okba mennek
+  // (lib/polyos-leads.ts), a régi webhook csak duplikált, egységhez nem rendelt leadeket hozott létre.
+  // Visszakapcsolás: POLYOS_LEGACY_WEBHOOK=on a Vercelben.
+  if (process.env.POLYOS_LEGACY_WEBHOOK !== 'on' && payload.event !== 'ping') return null;
   const url = process.env.POLYOS_WEBHOOK_URL;
   if (!url) return null;
   try {

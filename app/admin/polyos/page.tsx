@@ -14,6 +14,8 @@ export default async function PolyosCheckPage() {
   const configured = !!process.env.POLYOS_WEBHOOK_URL;
   const hasSecret = !!process.env.POLYOS_WEBHOOK_SECRET;
   const r = configured ? await forwardToPolyos({ event: 'ping', source: 'admin-kapcsolatproba' }) : null;
+  const legacyOn = process.env.POLYOS_LEGACY_WEBHOOK === 'on';
+  const pipelines = [['Mentorprogram', 'POLYOS_LEAD_URL_MENTOR'], ['Céges workshop', 'POLYOS_LEAD_URL_WORKSHOP'], ['Bevezetési program', 'POLYOS_LEAD_URL_BEVEZETES'], ['Feliratkozók', 'POLYOS_LEAD_URL_FELIRATKOZOK']].map(([n, k]) => [n, !!process.env[k]] as const);
   const secretBad = r?.status === 401 || r?.status === 403;
   const verdict = !configured
     ? ['err', 'Nincs beállítva a POLYOS_WEBHOOK_URL a Vercelben – semmi nem megy át a PolyOS-be.']
@@ -36,6 +38,8 @@ export default async function PolyosCheckPage() {
         <div className="table-wrap">
           <table className="table">
             <tbody>
+              {pipelines.map(([n, ok]) => <tr key={n}><td>Pipeline: {n}</td><td>{ok ? 'bekötve' : 'nincs beállítva'}</td></tr>)}
+              <tr><td>Régi webhook (duplikált leadek)</td><td>{legacyOn ? 'BEKAPCSOLVA' : 'kikapcsolva'}</td></tr>
               <tr><td>Webhook-cím beállítva</td><td>{configured ? 'igen' : 'nem'}</td></tr>
               <tr><td>Titkos kód beállítva</td><td>{hasSecret ? 'igen' : 'nem'}</td></tr>
               <tr><td>Válasz státusza</td><td className="mono">{r ? r.status : '—'}</td></tr>
