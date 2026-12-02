@@ -8,16 +8,37 @@ const ACTIVITIES = [
   {
     name: 'Felhasználói fiók és belépés',
     data: 'e-mail cím, név (ha megadod), belépések időpontja',
-    purpose: 'a fiók létrehozása, belépő link küldése, a megvásárolt kurzusok elérése',
+    purpose: 'a fiók létrehozása (belépés nélküli vásárlásnál a fizetés után, a fizetéskor megadott e-mail címmel), belépő link küldése, a megvásárolt anyagok elérése',
     basis: 'szerződés teljesítése (GDPR 6. cikk (1) b))',
     retention: 'a fiók törléséig; törlést bármikor kérhetsz',
   },
   {
-    name: 'Vásárlás és számlázás',
-    data: 'név, e-mail, számlázási cím, a vásárolt termék, összeg, időpont; a kártyaadatokat csak a Stripe kezeli',
-    purpose: 'a vásárlás teljesítése, számla kiállítása, könyvelés',
+    name: 'Vásárlás, előfizetés és számlázás',
+    data: 'név, e-mail, számlázási cím (cégnél cégnév, adószám), a vásárolt termék vagy előfizetés, összeg, időpont, az előfizetés állapota; a kártyaadatokat csak a Stripe kezeli',
+    purpose: 'a vásárlás és a havi előfizetés teljesítése, a havidíj terhelése, számla kiállítása (Billingo), könyvelés',
     basis: 'szerződés teljesítése és jogi kötelezettség (GDPR 6. cikk (1) b) és c)); a számviteli bizonylatokat a számviteli törvény (2000. évi C. tv. 169. §) alapján 8 évig meg kell őrizni',
     retention: '8 év (számviteli bizonylatok)',
+  },
+  {
+    name: 'Mentorprogram – jelentkezés és vásárlás',
+    data: 'név, e-mail, telefonszám (ha megadod), a választott témakör(ök), a vállalkozásod és a célod leírása, a fizetés ténye',
+    purpose: 'a jelentkezés elbírálása, kapcsolatfelvétel, a konzultációk időpontjának egyeztetése és megtartása; a jelentkezést ügyfélkezelő rendszerünkben (PolyOS) is rögzítjük',
+    basis: 'szerződés megkötését megelőző lépések és a szerződés teljesítése (GDPR 6. cikk (1) b))',
+    retention: 'ha nem jön létre szerződés, a jelentkezéstől számított 1 évig; szerződés esetén az elévülési időig (5 év), a számla 8 évig',
+  },
+  {
+    name: 'Vállalati oktatás – jelentkezés',
+    data: 'a kapcsolattartó neve, e-mail címe, a cég neve, a csapat mérete, a választott program, az üzenet',
+    purpose: 'a jelentkezés feldolgozása, kapcsolatfelvétel, a képzés egyeztetése és megtartása; a jelentkezést ügyfélkezelő rendszerünkben (PolyOS) is rögzítjük',
+    basis: 'a cég (szerződő fél) részéről szerződés előkészítése és teljesítése, a kapcsolattartó adatainál jogos érdek (GDPR 6. cikk (1) b) és f))',
+    retention: 'ha nem jön létre szerződés, a jelentkezéstől számított 1 évig; szerződés esetén az elévülési időig (5 év), a számla 8 évig',
+  },
+  {
+    name: 'Zárt közösség (tagoknak)',
+    data: 'megjelenített név, profilkép és rövid bemutatkozás (ha megadod), bejegyzések, hozzászólások, feltöltött képek és videók, reakciók; értesítési beállítások',
+    purpose: 'a közösségi felület működtetése, a tagok közti beszélgetés, értesítő e-mailek az új bejegyzésekről és válaszokról',
+    basis: 'szerződés teljesítése (GDPR 6. cikk (1) b)); a közösség moderálásánál jogos érdek (f))',
+    retention: 'amíg a tartalmat nem törlöd, illetve a fiók törléséig; a közzétett tartalmat a közösség többi tagja látja',
   },
   {
     name: 'Tanulási haladás',
@@ -34,7 +55,7 @@ const ACTIVITIES = [
     retention: 'a hozzájárulás visszavonásáig (leiratkozásig)',
   },
   {
-    name: 'Ingyenes anyagok letöltése',
+    name: 'Ingyenes anyagok és ingyenes kurzusok igénylése',
     data: 'e-mail cím, név (ha megadod), a letöltött anyag, a hozzájárulás időpontja, kértél-e hírlevelet is',
     purpose: 'a letöltési link átadása, az anyaghoz kapcsolódó tippek és ajánlatok küldése; az adatokat ügyfélkezelő rendszerünkben (PolyOS) is tároljuk',
     basis: 'hozzájárulás (GDPR 6. cikk (1) a)), amely bármikor visszavonható',
@@ -94,7 +115,8 @@ export default function PrivacyPage() {
 
       <h2>1. Az adatkezelő</h2>
       <p>
-        <Fill v={COMPANY.name} /> · Székhely: <Fill v={COMPANY.seat} /> · Adószám: <Fill v={COMPANY.taxNumber} /> · E-mail:{' '}
+        <Fill v={COMPANY.name} /> · Székhely: <Fill v={COMPANY.seat} /> · Nyilvántartási szám: <Fill v={COMPANY.registryNo} /> · Adószám:{' '}
+        <Fill v={COMPANY.taxNumber} /> · E-mail:{' '}
         <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> · Telefon: <Fill v={COMPANY.phone} />
       </p>
 
@@ -133,11 +155,10 @@ export default function PrivacyPage() {
         </table>
       </div>
       <p>
-        A regisztrált felhasználók, a hírlevél- és „Értesítést kérek” feliratkozók, valamint az ingyenes kurzusok és anyagok igénylőinek
-        e-mail címét és nevét saját ügyfélkezelő rendszerünkben, a <strong>PolyOS</strong>-ben is kezeljük, és a hírleveleket, illetve a
-        kurzusindulásról szóló értesítéseket is innen küldjük. Ugyanitt kezeljük az adatkezelő más oktatási szolgáltatásainak (pl. Polysuli)
-        feliratkozóit is, mindig a feliratkozáskor adott hozzájárulás keretei között. A PolyOS-t maga az adatkezelő ({COMPANY.name}) üzemelteti, így ez nem jelent
-        adattovábbítást harmadik félnek.
+        A hírlevél- és „Értesítést kérek” feliratkozók, az ingyenes kurzusok és anyagok igénylői, valamint a mentorprogramra és a vállalati oktatásra
+        jelentkezők nevét, e-mail címét és a jelentkezés adatait ügyfélkezelő rendszerünkben, a <strong>PolyOS</strong>-ben is kezeljük; a hírleveleket és a
+        kurzusindulásról szóló értesítéseket is innen küldjük. A PolyOS-t adatfeldolgozóként vesszük igénybe: az adatokat kizárólag a mi utasításunk szerint, a
+        fenti célokra kezeli, és nem használja fel saját céljaira.
       </p>
       <p>
         Az EU-n kívüli (USA) adattovábbítás az Európai Bizottság megfelelőségi határozata (EU–USA adatvédelmi keretrendszer) vagy általános szerződési
@@ -174,6 +195,7 @@ export default function PrivacyPage() {
         <li><strong>Törlés:</strong> kérheted az adataid törlését (kivéve, amit jogszabály alapján meg kell őriznünk, pl. számlák).</li>
         <li><strong>Korlátozás és tiltakozás:</strong> kérheted az adatkezelés korlátozását, illetve tiltakozhatsz a jogos érdeken alapuló adatkezelés ellen.</li>
         <li><strong>Adathordozhatóság:</strong> kérheted, hogy az általad megadott adatokat géppel olvasható formában kiadjuk.</li>
+        <li><strong>Automatizált döntéshozatal:</strong> rólad automatizált döntést (profilalkotást is beleértve), amely joghatással járna, nem hozunk.</li>
         <li><strong>Hozzájárulás visszavonása:</strong> a feliratkozásodat bármikor visszavonhatod (pl. a levelekben lévő leiratkozó linkkel vagy e-mailben); ez nem érinti a korábbi adatkezelés jogszerűségét.</li>
       </ul>
       <p>
@@ -187,10 +209,23 @@ export default function PrivacyPage() {
         fordulhatsz. Kérjük, előbb keress minket, hátha gyorsabban rendezni tudjuk.
       </p>
 
-      <h2>7. Adatbiztonság</h2>
+      <h2>7. Kiskorúak</h2>
+      <p>
+        A szolgáltatásokat 16 éven felülieknek szánjuk. 16 év alatti személy adatait tudatosan nem kezeljük; ha tudomásunkra jut, hogy ilyen adat
+        került hozzánk, töröljük.
+      </p>
+
+      <h2>8. Adatbiztonság, adatvédelmi incidens</h2>
       <p>
         Az adatokat titkosított kapcsolaton (HTTPS) keresztül továbbítjuk, a hozzáférést jogosultságokhoz kötjük, jelszót nem tárolunk (belépés e-mailes
-        linkkel), a bankkártyaadatok pedig hozzánk nem kerülnek.
+        linkkel), a bankkártyaadatok pedig hozzánk nem kerülnek. Adatvédelmi incidens esetén azt nyilvántartjuk, 72 órán belül bejelentjük a NAIH-nak,
+        és ha az incidens valószínűleg magas kockázattal jár rád nézve, téged is haladéktalanul tájékoztatunk.
+      </p>
+
+      <h2>9. A tájékoztató módosítása</h2>
+      <p>
+        A tájékoztatót a szolgáltatások vagy a jogszabályok változásakor frissítjük; a hatályos változat mindig ezen az oldalon olvasható, az oldal tetején
+        feltüntetett hatálybalépési dátummal.
       </p>
     </LegalPage>
   );
