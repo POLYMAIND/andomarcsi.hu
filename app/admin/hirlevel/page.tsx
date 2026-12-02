@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
+import { AdminNav } from '@/components/AdminNav';
 import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -25,9 +26,7 @@ export default async function NewsletterAdminPage({ searchParams }: Props) {
   return (
     <div className="page">
       <SiteNav />
-      <div className="row between" style={{ padding: '0 8px' }}>
-        <Link href="/admin" className="tag">← Admin</Link>
-      </div>
+      <AdminNav />
 
       <section className="card stack" style={{ '--gap': '22px' } as React.CSSProperties}>
         <div className="row between" style={{ alignItems: 'flex-end' }}>

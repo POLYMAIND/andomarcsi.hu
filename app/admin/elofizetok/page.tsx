@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
+import { AdminNav } from '@/components/AdminNav';
 import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin, type Profile } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
@@ -61,9 +62,7 @@ export default async function SubscribersPage({ searchParams }: Props) {
   return (
     <div className="page">
       <SiteNav />
-      <div className="row between" style={{ padding: '0 8px' }}>
-        <Link href="/admin" className="tag">← Admin</Link>
-      </div>
+      <AdminNav />
       {sp.hiba && <div className="notice err">{sp.hiba}</div>}
       {sp.ok && <div className="notice ok">{sp.ok}</div>}
 

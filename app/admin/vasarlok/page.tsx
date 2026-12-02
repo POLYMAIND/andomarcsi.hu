@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
+import { AdminNav } from '@/components/AdminNav';
 import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate, formatHuf, formatMoney } from '@/lib/format';
@@ -33,9 +34,7 @@ export default async function BuyersPage({ searchParams }: Props) {
   return (
     <div className="page">
       <SiteNav />
-      <div className="row between" style={{ padding: '0 8px' }}>
-        <Link href="/admin" className="tag">← Admin</Link>
-      </div>
+      <AdminNav />
       {sp.megvonva && <div className="notice ok">A hozzáférést megvontuk. Ha pénzt is vissza kell adni, azt a Stripe-ban tudod (Payments → Refund).</div>}
 
       <section className="card stack" style={{ '--gap': '22px' } as React.CSSProperties}>

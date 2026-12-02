@@ -9,7 +9,7 @@ const sum = (d: SalesDay) => d.revenue + d.subRevenue;
 
 const PERIODS = [7, 30, 90] as const;
 const PAD = { top: 16, right: 14, bottom: 28, left: 52 };
-const LINE = 'oklch(0.5 0.22 295)'; // --purple
+const LINE = '#c8603a'; // korall
 const PREV = '#8a8490'; // előző időszak: szürke, szaggatott (viszonyítás, nem önálló sorozat)
 
 const huf = (n: number) => `${Math.round(n).toLocaleString('hu-HU')} Ft`;

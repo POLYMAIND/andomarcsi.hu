@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { AdminNav } from '@/components/AdminNav';
 import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate, formatHuf, isoToBudapestLocal, TOOL_COLORS } from '@/lib/format';
@@ -59,8 +60,9 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
   return (
     <div className="page">
       <SiteNav />
+      <AdminNav />
       <div className="row between" style={{ padding: '0 8px' }}>
-        <Link href="/admin" className="tag">← Admin</Link>
+        <span />
         {course && <Link href={`/kurzusok/${course.slug}`} className="tag">Megtekintés az oldalon ↗</Link>}
       </div>
       {sp.hiba && <div className="notice err">{sp.hiba}</div>}

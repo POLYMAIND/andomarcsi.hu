@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteNav } from '@/components/SiteNav';
 import { AdminCourseTable } from '@/components/AdminCourseTable';
-import { AdminEnrollmentTable } from '@/components/AdminEnrollmentTable';
+import { AdminNav } from '@/components/AdminNav';
 import { SalesChart, type SalesDay } from '@/components/SalesChart';
 import { requireAdmin } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
+import { ACADEMY_PRICES } from '@/lib/polyakademia';
 import { formatDate, formatHuf, formatMoney } from '@/lib/format';
 import { courseStatus, soonLabel, withStartAll, type Course, type Lesson } from '@/lib/types';
 
@@ -53,32 +54,117 @@ function dailySales(paid: Pay[], subPays: Pay[], n = 180): SalesDay[] {
   return days;
 }
 
+type Ev = { at: string; kind: 'buy' | 'sub' | 'mentor' | 'ceges' | 'news' | 'dl' | 'wait'; who: string; what: string; amount?: number; href: string };
+const EV_LABEL: Record<Ev['kind'], string> = { buy: 'Vásárlás', sub: 'Előfizetés', mentor: 'Mentor', ceges: 'Vállalati', news: 'Hírlevél', dl: 'Letöltés', wait: 'Értesítés' };
+
+const MONTHS = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+const ago = (iso: string) => {
+  const m = Math.round((Date.now() - new Date(iso).getTime()) / 6e4);
+  if (m < 60) return `${Math.max(1, m)} perce`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `${h} órája`;
+  const d = Math.round(h / 24);
+  return d < 31 ? `${d} napja` : formatDate(iso);
+};
+const pct = (now: number, prev: number) => (prev > 0 ? Math.round(((now - prev) / prev) * 100) : null);
+const gap = (g: string) => ({ '--gap': g }) as React.CSSProperties;
+
 export default async function AdminPage() {
   const { supabase } = await requireAdmin();
-  const [{ data: rawCourses }, { data: lessons }, { data: videos }, { data: enrollments }, { data: subs }, { count: userCount }, { data: subInvoices }] = await Promise.all([
+  const since = (d: number) => new Date(Date.now() - d * DAY).toISOString();
+  const [
+    { data: rawCourses }, { data: lessons }, { data: videos }, { data: enrollments }, { data: subs }, { data: profiles },
+    { data: subInvoices }, { data: mentors }, { data: companies }, { data: news }, { data: downloads }, { data: waits }, { data: resources },
+  ] = await Promise.all([
     supabase.from('courses').select('*').order('sort_order').returns<Course[]>(),
     supabase.from('lessons').select('id, course_id, title, published_at').order('published_at', { ascending: false }).returns<Lesson[]>(),
     supabase.from('lesson_videos').select('lesson_id'),
-    supabase.from('enrollments').select('created_at, amount_huf, source, course_id, profiles(email)').order('created_at', { ascending: false }),
+    supabase.from('enrollments').select('created_at, amount_huf, source, course_id, profiles(email, full_name)').order('created_at', { ascending: false }),
     supabase.from('subscriptions').select('status, current_period_end, cancel_at_period_end'),
-    supabase.from('profiles').select('id', { count: 'exact', head: true }),
-    supabase.from('invoices').select('created_at, amount_huf').eq('kind', 'subscription').gte('created_at', new Date(Date.now() - 182 * DAY).toISOString()),
+    supabase.from('profiles').select('created_at'),
+    supabase.from('invoices').select('created_at, amount_huf, email').eq('kind', 'subscription').gte('created_at', since(400)).order('created_at', { ascending: false }),
+    supabase.from('mentor_applications').select('created_at, name, email, business, handled_at').order('created_at', { ascending: false }),
+    supabase.from('company_inquiries').select('created_at, name, company, program, handled_at').order('created_at', { ascending: false }),
+    supabase.from('newsletter_subscribers').select('created_at, email, name').gte('created_at', since(60)).order('created_at', { ascending: false }),
+    supabase.from('resource_downloads').select('created_at, email, name, resource_id').gte('created_at', since(60)).order('created_at', { ascending: false }),
+    supabase.from('course_waitlist').select('created_at, email, name, course_id').gte('created_at', since(60)).order('created_at', { ascending: false }),
+    supabase.from('free_resources').select('id, title'),
   ]);
 
   const courses = withStartAll(rawCourses);
   const now = Date.now();
-  const paid = (enrollments ?? []).filter((e) => e.source === 'stripe');
-  const revenue = paid.reduce((s, e) => s + e.amount_huf, 0);
-  const revenue30 = paid.filter((e) => now - new Date(e.created_at).getTime() < 30 * DAY).reduce((s, e) => s + e.amount_huf, 0);
-  const activeSubs = (subs ?? []).filter((s) => ['active', 'trialing'].includes(s.status)).length;
+  const courseById = new Map((courses ?? []).map((c) => [c.id, c]));
+  const resById = new Map((resources ?? []).map((r) => [r.id as string, r.title as string]));
+  type Enr = { created_at: string; amount_huf: number; source: string; course_id: string; profiles: { email: string; full_name: string | null } | null };
+  const enr = (enrollments ?? []) as unknown as Enr[];
+  const paid = enr.filter((e) => e.source === 'stripe' && e.amount_huf > 0);
+  const mentorPaid = (mentors ?? []).filter((m) => m.business.startsWith('[FIZETVE'));
+
+  // ── Bevétel: e hónap vs. előző hónap (kurzus + előfizetés + mentorprogram), budapesti naptári hónap szerint
+  const ym = (d: string | Date) => bpDay(d).slice(0, 7);
+  const thisM = ym(new Date());
+  const prevDate = new Date(`${thisM}-15T12:00:00Z`);
+  prevDate.setUTCMonth(prevDate.getUTCMonth() - 1);
+  const prevM = ym(prevDate);
+  const monthRev = (m: string) =>
+    paid.filter((e) => ym(e.created_at) === m).reduce((s, e) => s + e.amount_huf, 0) +
+    (subInvoices ?? []).filter((e) => ym(e.created_at) === m).reduce((s, e) => s + e.amount_huf, 0) +
+    mentorPaid.filter((e) => ym(e.created_at) === m).length * ACADEMY_PRICES.mentor;
+  const revThis = monthRev(thisM);
+  const revPrev = monthRev(prevM);
+  const revDelta = pct(revThis, revPrev);
+
+  // ── Előfizetés
+  const activeSubs = (subs ?? []).filter((s) => ['active', 'trialing'].includes(s.status));
+  const cancelling = activeSubs.filter((s) => s.cancel_at_period_end).length;
+  const mrr = activeSubs.length * SUBSCRIPTION.priceHuf;
+
+  // ── Érdeklődők: 30 nap vs. előző 30 nap
+  const inWin = (iso: string, from: number, to: number) => {
+    const t = now - new Date(iso).getTime();
+    return t >= from * DAY && t < to * DAY;
+  };
+  const leadSources = [
+    { key: 'news', label: 'Hírlevél-feliratkozás', href: '/admin/hirlevel', rows: news ?? [] },
+    { key: 'dl', label: 'Ingyenes anyag letöltése', href: '/admin/letoltesek', rows: downloads ?? [] },
+    { key: 'wait', label: '„Értesítést kérek”', href: '/admin/ertesitesek', rows: waits ?? [] },
+    { key: 'mentor', label: 'Mentorprogram-jelentkezés', href: '/admin/mentor', rows: mentors ?? [] },
+    { key: 'ceges', label: 'Vállalati jelentkezés', href: '/admin/ceges', rows: companies ?? [] },
+  ].map((l) => ({ ...l, n: l.rows.filter((r) => inWin(r.created_at, 0, 30)).length, prev: l.rows.filter((r) => inWin(r.created_at, 30, 60)).length }));
+  const leads30 = leadSources.reduce((s, l) => s + l.n, 0);
+  const leadsPrev = leadSources.reduce((s, l) => s + l.prev, 0);
+  const leadMax = Math.max(1, ...leadSources.map((l) => l.n));
+
+  // ── Felhasználók
+  const users = profiles?.length ?? 0;
+  const newUsers30 = (profiles ?? []).filter((p) => inWin(p.created_at, 0, 30)).length;
+
+  // ── Mi fogy: kurzusok bevétel szerint, 90 nap
+  const top = Array.from(
+    paid
+      .filter((e) => inWin(e.created_at, 0, 90))
+      .reduce((m, e) => {
+        const r = m.get(e.course_id) ?? { n: 0, sum: 0 };
+        r.n += 1;
+        r.sum += e.amount_huf;
+        return m.set(e.course_id, r);
+      }, new Map<string, { n: number; sum: number }>()),
+  )
+    .map(([id, r]) => ({ id, title: courseById.get(id)?.title ?? '—', ...r }))
+    .sort((a, b) => b.sum - a.sum)
+    .slice(0, 6);
+  if (mentorPaid.some((m) => inWin(m.created_at, 0, 90))) {
+    const n = mentorPaid.filter((m) => inWin(m.created_at, 0, 90)).length;
+    top.push({ id: 'mentor', title: 'Mentorprogram', n, sum: n * ACADEMY_PRICES.mentor });
+    top.sort((a, b) => b.sum - a.sum);
+  }
+  const topMax = Math.max(1, ...top.map((t) => t.sum));
+
+  // ── Leckék, heti ritmus
   const withVideo = new Set((videos ?? []).map((v) => v.lesson_id));
   const allLessons = lessons ?? [];
-  const live = allLessons.filter((l) => new Date(l.published_at).getTime() <= now);
   const scheduled = allLessons.filter((l) => new Date(l.published_at).getTime() > now).reverse();
-  const missingVideo = allLessons.filter((l) => !withVideo.has(l.id)).length;
-  const courseById = new Map((courses ?? []).map((c) => [c.id, c]));
-
-  // Heti ritmus: hány anyag jelent/jelenik meg az elmúlt 4 és a következő 2 héten.
+  const missingVideo = allLessons.filter((l) => !withVideo.has(l.id) && new Date(l.published_at).getTime() <= now + 7 * DAY).length;
   const weeks = [-3, -2, -1, 0, 1, 2].map((o) => {
     const from = weekStart(o).getTime();
     const to = from + 7 * DAY;
@@ -89,45 +175,131 @@ export default async function AdminPage() {
     return { label: o === 0 ? 'E hét' : o < 0 ? `${-o} hete` : `+${o} hét`, n, current: o === 0, future: o > 0 };
   });
   const maxN = Math.max(SUBSCRIPTION.weeklyNew, ...weeks.map((w) => w.n));
+  const thisWeek = weeks.find((w) => w.current)!.n;
+
+  // ── Teendők
+  const mentorOpen = (mentors ?? []).filter((m) => !m.handled_at).length;
+  const companyOpen = (companies ?? []).filter((m) => !m.handled_at).length;
+  const todos = [
+    mentorOpen > 0 && { n: mentorOpen, text: 'mentor-jelentkezés vár válaszra', href: '/admin/mentor' },
+    companyOpen > 0 && { n: companyOpen, text: 'vállalati jelentkezés vár válaszra', href: '/admin/ceges' },
+    cancelling > 0 && { n: cancelling, text: 'előfizető lemondta a tagságot (a hónap végén lejár)', href: '/admin/elofizetok' },
+    missingVideo > 0 && { n: missingVideo, text: 'élő vagy 7 napon belül induló lecke videó nélkül', href: '/admin#kurzusok' },
+    thisWeek < SUBSCRIPTION.weeklyNew && { n: SUBSCRIPTION.weeklyNew - thisWeek, text: `anyag hiányzik a heti ${SUBSCRIPTION.weeklyNew}-es célhoz`, href: '/admin#kurzusok' },
+  ].filter(Boolean) as { n: number; text: string; href: string }[];
+
+  // ── Legutóbbi események
+  const events: Ev[] = [
+    ...paid.slice(0, 15).map((e) => ({ at: e.created_at, kind: 'buy' as const, who: e.profiles?.full_name || e.profiles?.email || '—', what: courseById.get(e.course_id)?.title ?? '—', amount: e.amount_huf, href: '/admin/vasarlok' })),
+    ...(subInvoices ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'sub' as const, who: e.email ?? '—', what: 'havi tagdíj', amount: e.amount_huf, href: '/admin/elofizetok' })),
+    ...(mentors ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'mentor' as const, who: e.name, what: e.business.startsWith('[FIZETVE') ? 'megvette a mentorprogramot' : 'jelentkezett', href: '/admin/mentor' })),
+    ...(companies ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'ceges' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what: e.program === 'workshop' ? 'céges workshop' : e.program === 'bevezetes' ? 'bevezetési program' : 'jelentkezés', href: '/admin/ceges' })),
+    ...(news ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'news' as const, who: e.name || e.email, what: 'feliratkozott', href: '/admin/hirlevel' })),
+    ...(downloads ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'dl' as const, who: e.name || e.email, what: resById.get(e.resource_id) ?? 'ingyenes anyag', href: '/admin/letoltesek' })),
+    ...(waits ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'wait' as const, who: e.name || e.email, what: courseById.get(e.course_id)?.title ?? 'kurzus', href: '/admin/ertesitesek' })),
+  ]
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 12);
+
+  const delta = (d: number | null, unit = 'előző hónap') =>
+    d == null ? null : <span className={`adm-delta ${d >= 0 ? 'up' : 'down'}`}>{d >= 0 ? '▲' : '▼'} {Math.abs(d)}% <span className="muted">vs. {unit}</span></span>;
 
   return (
-    <div className="page">
+    <div className="page adm">
       <SiteNav />
-      <section className="card stack" style={{ '--gap': '24px' } as React.CSSProperties}>
-        <div className="row between" style={{ alignItems: 'flex-end' }}>
-          <div className="stack" style={{ '--gap': '10px' } as React.CSSProperties}>
-            <div className="eyebrow">Admin</div>
-            <h1 className="h2">Áttekintés</h1>
-          </div>
-          <div className="row" style={{ '--gap': '8px' } as React.CSSProperties}>
-            <Link href="/admin/kapcsolatok" className="btn light">Kapcsolatok</Link>
-            <Link href="/admin/kozosseg" className="btn light">Közösség – moderálás</Link>
-            <Link href="/admin/velemenyek" className="btn light">Vélemények</Link>
-            <Link href="/admin/ertesitesek" className="btn light">Értesítési lista</Link>
-            <Link href="/admin/mentor" className="btn light">Mentor-jelentkezések</Link>
-            <Link href="/admin/ceges" className="btn light">Vállalati jelentkezések</Link>
-            <Link href="/admin/polyos" className="btn light">PolyOS-kapcsolat</Link>
-            <Link href="/admin/hirlevel" className="btn light">Hírlevél</Link>
-            <Link href="/admin/letoltesek" className="btn light">Ingyenes anyagok</Link>
-            <Link href="/admin/kuponok" className="btn light">Kuponok</Link>
-            <Link href="/admin/vasarlok" className="btn light">Vásárlók</Link>
-            <Link href="/admin/szamlak" className="btn light">Számlák</Link>
-            <Link href="/admin/elofizetok" className="btn light">Előfizetők</Link>
-            <Link href="/admin/kurzusok/uj" className="btn">+ Új kurzus</Link>
-          </div>
+      <AdminNav />
+
+      <header className="adm-head">
+        <div className="stack" style={gap('6px')}>
+          <span className="eyebrow">{new Date().toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' })}</span>
+          <h1 className="h2" style={{ margin: 0 }}>Áttekintés</h1>
         </div>
-        <div className="grid" style={{ '--min': '170px', '--gap': '12px' } as React.CSSProperties}>
-          <div className="stat"><span className="label">Havi előfizetői bevétel</span><span className="value">{formatMoney(activeSubs * SUBSCRIPTION.priceHuf)}</span><Link href="/admin/elofizetok" className="muted" style={{ fontSize: 13, textDecoration: 'underline' }}>{activeSubs} aktív előfizető →</Link></div>
-          <div className="stat"><span className="label">Kurzuseladás · 30 nap</span><span className="value">{formatMoney(revenue30)}</span><Link href="/admin/vasarlok" className="muted" style={{ fontSize: 13, textDecoration: 'underline' }}>Összesen: {formatMoney(revenue)} · vásárlók →</Link></div>
-          <div className="stat"><span className="label">Felhasználók</span><span className="value">{userCount ?? 0}</span><Link href="/admin/vasarlok" className="muted" style={{ fontSize: 13, textDecoration: 'underline' }}>tanulók listája →</Link></div>
-          <div className="stat"><span className="label">Élő leckék</span><span className="value">{live.length}</span><span className="muted" style={{ fontSize: 13 }}>{scheduled.length} ütemezve · {missingVideo} videó nélkül</span></div>
+        <Link href="/admin/kurzusok/uj" className="btn">+ Új kurzus</Link>
+      </header>
+
+      {todos.length > 0 ? (
+        <section className="adm-todos" aria-label="Teendők">
+          <span className="adm-todos-title">Teendők</span>
+          {todos.map((t) => (
+            <Link key={t.text} href={t.href} className="adm-todo"><b>{t.n}</b> {t.text} →</Link>
+          ))}
+        </section>
+      ) : (
+        <section className="adm-todos ok"><span className="adm-todos-title">Teendők</span><span>Minden jelentkezésre válaszoltál, a heti cél megvan. 👌</span></section>
+      )}
+
+      <section className="adm-kpis">
+        <div className="adm-kpi">
+          <span className="label">Bevétel · {MONTHS[Number(thisM.slice(5)) - 1]}</span>
+          <span className="value">{formatMoney(revThis)}</span>
+          <span className="adm-kpi-sub">{delta(revDelta) ?? <span className="muted">Előző hónap: {formatMoney(revPrev)}</span>}</span>
         </div>
-        <SalesChart days={dailySales(paid, subInvoices ?? [])} />
+        <div className="adm-kpi">
+          <span className="label">Havi ismétlődő bevétel</span>
+          <span className="value">{formatMoney(mrr)}</span>
+          <Link href="/admin/elofizetok" className="adm-kpi-sub">{activeSubs.length} aktív előfizető{cancelling ? ` · ${cancelling} lemondta` : ''} →</Link>
+        </div>
+        <div className="adm-kpi">
+          <span className="label">Új érdeklődő · 30 nap</span>
+          <span className="value">{leads30}</span>
+          <span className="adm-kpi-sub">{delta(pct(leads30, leadsPrev), 'előző 30 nap') ?? <span className="muted">Előző 30 nap: {leadsPrev}</span>}</span>
+        </div>
+        <div className="adm-kpi">
+          <span className="label">Felhasználók</span>
+          <span className="value">{users}</span>
+          <Link href="/admin/vasarlok" className="adm-kpi-sub">+{newUsers30} az elmúlt 30 napban →</Link>
+        </div>
       </section>
 
-      <div className="layout-sidebar">
-        <section className="card stack" style={{ '--gap': '16px' } as React.CSSProperties}>
-          <h2 className="h3">Kurzusok</h2>
+      <div className="adm-sales"><SalesChart days={dailySales(paid, subInvoices ?? [])} /></div>
+
+      <div className="adm-two">
+        <section className="card stack" style={gap('14px')}>
+          <div className="row between"><h2 className="h3" style={{ margin: 0 }}>Mi fogy? <span className="muted adm-small">· 90 nap</span></h2><Link href="/admin/vasarlok" className="adm-more">Vásárlók →</Link></div>
+          {top.length === 0 && <p className="muted" style={{ margin: 0 }}>Az elmúlt 90 napban nem volt fizetős vásárlás.</p>}
+          <ul className="adm-bars">
+            {top.map((t) => (
+              <li key={t.id}>
+                <div className="adm-bar-top"><span className="adm-bar-name">{t.title}</span><span className="adm-bar-val">{formatMoney(t.sum)} <span className="muted">· {t.n} db</span></span></div>
+                <div className="adm-bar"><i style={{ width: `${(t.sum / topMax) * 100}%` }} /></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="card stack" style={gap('14px')}>
+          <div className="row between"><h2 className="h3" style={{ margin: 0 }}>Honnan jönnek az érdeklődők? <span className="muted adm-small">· 30 nap</span></h2><Link href="/admin/kapcsolatok" className="adm-more">Mind →</Link></div>
+          <ul className="adm-bars">
+            {leadSources.map((l) => (
+              <li key={l.key}>
+                <Link href={l.href} className="adm-bar-top"><span className="adm-bar-name">{l.label}</span><span className="adm-bar-val">{l.n} <span className="muted">· előtte {l.prev}</span></span></Link>
+                <div className="adm-bar"><i style={{ width: `${(l.n / leadMax) * 100}%` }} /></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <section className="card stack" style={gap('10px')}>
+        <h2 className="h3" style={{ margin: 0 }}>Legutóbbi események</h2>
+        {events.length === 0 && <p className="muted" style={{ margin: 0 }}>Még nincs esemény.</p>}
+        <ul className="adm-feed">
+          {events.map((e, i) => (
+            <li key={i}>
+              <Link href={e.href}>
+                <span className={`adm-chip k-${e.kind}`}>{EV_LABEL[e.kind]}</span>
+                <span className="adm-feed-main"><b>{e.who}</b> <span className="muted">{e.what}</span></span>
+                {e.amount ? <span className="adm-feed-amt">{formatMoney(e.amount)}</span> : <span />}
+                <span className="adm-feed-time">{ago(e.at)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <div className="layout-sidebar" id="kurzusok">
+        <section className="card stack" style={gap('16px')}>
+          <h2 className="h3" style={{ margin: 0 }}>Kurzusok</h2>
           <AdminCourseTable
             courses={(courses ?? []).map((c) => ({
               id: c.id,
@@ -141,9 +313,9 @@ export default async function AdminPage() {
           />
         </section>
 
-        <aside className="stack" style={{ '--gap': '16px' } as React.CSSProperties}>
-          <section className="card stack" style={{ '--gap': '14px' } as React.CSSProperties}>
-            <h2 className="h3">Heti ritmus</h2>
+        <aside className="stack" style={gap('16px')}>
+          <section className="card stack" style={gap('14px')}>
+            <h2 className="h3" style={{ margin: 0 }}>Heti ritmus</h2>
             <p className="muted" style={{ margin: 0, fontSize: 14 }}>Cél: heti {SUBSCRIPTION.weeklyNew} új anyag.</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: 8, alignItems: 'end', height: 120 }} role="img" aria-label="Megjelent és ütemezett leckék hetente">
               {weeks.map((w) => (
@@ -155,8 +327,8 @@ export default async function AdminPage() {
                       width: '100%',
                       height: `${Math.max(4, (w.n / maxN) * 70)}px`,
                       borderRadius: 6,
-                      background: w.future ? 'transparent' : w.n >= SUBSCRIPTION.weeklyNew ? 'var(--purple)' : 'var(--amber)',
-                      border: w.future ? '2px dashed var(--purple)' : 'none',
+                      background: w.future ? 'transparent' : w.n >= SUBSCRIPTION.weeklyNew ? 'var(--ink)' : 'var(--amber)',
+                      border: w.future ? '2px dashed var(--muted)' : 'none',
                     }}
                   />
                 </div>
@@ -169,14 +341,14 @@ export default async function AdminPage() {
             </div>
           </section>
 
-          <section className="card stack" style={{ '--gap': '12px' } as React.CSSProperties}>
-            <h2 className="h3">Ütemezett anyagok</h2>
+          <section className="card stack" style={gap('12px')}>
+            <h2 className="h3" style={{ margin: 0 }}>Ütemezett anyagok</h2>
             {scheduled.length === 0 && <p className="muted" style={{ margin: 0 }}>Nincs előre ütemezett lecke.</p>}
             <ul className="lesson-list">
               {scheduled.slice(0, 8).map((l) => (
                 <li key={l.id}>
                   <Link href={`/admin/kurzusok/${l.course_id}#leckek`} className="lesson-item" style={{ gridTemplateColumns: '1fr auto' }}>
-                    <span className="stack" style={{ '--gap': '2px' } as React.CSSProperties}>
+                    <span className="stack" style={gap('2px')}>
                       <strong style={{ fontSize: 14 }}>{l.title}</strong>
                       <span className="muted" style={{ fontSize: 12 }}>{courseById.get(l.course_id)?.title}</span>
                     </span>
@@ -188,20 +360,6 @@ export default async function AdminPage() {
           </section>
         </aside>
       </div>
-
-      <section className="card stack" style={{ '--gap': '16px' } as React.CSSProperties}>
-        <h2 className="h3">Beiratkozások</h2>
-        <AdminEnrollmentTable
-          enrollments={(enrollments ?? []).map((e) => ({
-            createdAt: e.created_at,
-            email: (e.profiles as unknown as { email: string } | null)?.email ?? '—',
-            courseId: e.course_id,
-            courseTitle: courseById.get(e.course_id)?.title ?? '—',
-            source: e.source as string,
-            amount: e.amount_huf,
-          }))}
-        />
-      </section>
     </div>
   );
 }

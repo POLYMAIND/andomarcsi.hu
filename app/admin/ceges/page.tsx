@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { AdminNav } from '@/components/AdminNav';
 import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -17,9 +17,7 @@ export default async function CompanyInquiriesPage() {
   return (
     <div className="page">
       <SiteNav />
-      <div className="row between" style={{ padding: '0 8px' }}>
-        <Link href="/admin" className="tag">← Admin</Link>
-      </div>
+      <AdminNav />
       <section className="card stack" style={{ '--gap': '18px' } as React.CSSProperties}>
         <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
           <div className="eyebrow">Admin · vállalati oktatás</div>

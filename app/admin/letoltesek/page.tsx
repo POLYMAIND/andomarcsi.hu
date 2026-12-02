@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
+import { AdminNav } from '@/components/AdminNav';
 import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -38,9 +39,7 @@ export default async function FreeResourcesAdminPage({ searchParams }: Props) {
   return (
     <div className="page">
       <SiteNav />
-      <div className="row between" style={{ padding: '0 8px' }}>
-        <Link href="/admin" className="tag">← Admin</Link>
-      </div>
+      <AdminNav />
       {sp.mentve && <div className="notice ok">Elmentve.</div>}
       {sp.torolve && <div className="notice ok">Az anyagot töröltük (a letöltői is lekerültek a listáról).</div>}
       {sp.hiba && <div className="notice err">{ERRORS[sp.hiba] ?? ERRORS.mentes}</div>}

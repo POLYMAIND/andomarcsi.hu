@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
+import { AdminNav } from '@/components/AdminNav';
 import { SiteNav } from '@/components/SiteNav';
 import { SubmitButton } from '@/components/SubmitButton';
 import { requireAdmin } from '@/lib/auth';
@@ -88,7 +89,6 @@ export default async function CommunityAdminPage({ searchParams }: { searchParam
     <div className="page">
       <SiteNav />
       <div className="row between" style={{ padding: '0 8px' }}>
-        <Link href="/admin" className="tag">← Admin</Link>
         <Link href="/kozosseg" className="tag">A közösség →</Link>
       </div>
       <section className="card stack" style={{ '--gap': '14px' } as React.CSSProperties}>
