@@ -1285,3 +1285,13 @@ body:has(.vo) .site-footer { display: none; }
 .vo-intro + .vo-section { padding-top: clamp(40px, 5vw, 72px); }
 .vo-plan-price { display: flex; flex-direction: column; gap: 6px; }
 .vo-plan-price strong { font: 300 clamp(36px, 3.6vw, 48px)/1 'Poppins', sans-serif; letter-spacing: -.035em; color: #fff; }
+
+/* Űrlap-visszajelzések: sötét háttéren is olvasható szöveg; sikeres beküldés után az űrlap helyén megerősítés */
+.notice { color: #141216; }
+.vo-done { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: clamp(28px, 4vw, 44px); border-radius: 24px; background: #fff; color: var(--vo-ink); }
+.vo-done h3 { margin: 0; font: 600 clamp(24px, 3vw, 32px)/1.15 'Poppins', sans-serif; }
+.vo-done p { margin: 0; font-size: 17px; line-height: 1.55; max-width: 46ch; }
+.vo-done-mark, .ps-done-mark { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--vo-acc, #e47a52); color: #fff; font-size: 26px; font-weight: 700; }
+.ps-done { align-items: flex-start; }
+.ps-done p { margin: 0; line-height: 1.55; }
+.ps-done-mark { background: var(--acc, #c6f432); color: #141216; }

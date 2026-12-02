@@ -265,7 +265,16 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
               <p className="vo-lead">Válaszd ki a programot, és írd meg, mekkora a csapat és mivel dolgoztok. Visszaírok, és egyeztetjük az időpontot.</p>
             </div>
           </div>
+          {sp.jelentkezes === 'ok' ? (
+            <div className="vo-done" role="status">
+              <span className="vo-done-mark" aria-hidden="true">✓</span>
+              <h3>Megkaptam a jelentkezést!</h3>
+              <p>Köszönöm! 1–2 munkanapon belül e-mailben keresni foglak, és egyeztetjük az időpontot.</p>
+              <a href="/vallalati-oktatas#programok" className="vo-btn outline dark sm">Vissza a programokhoz</a>
+            </div>
+          ) : (
           <form action="/api/ceges" method="post" className="vo-form">
+            {msg && <div className={`notice ${msg[0]} full`} role="alert">{msg[1]}</div>}
             <input type="hidden" name={FORM_TS_FIELD} value={String(Date.now())} />
             <label className="full">Melyik programra jelentkeztek?
               <select name="program" required defaultValue={preProgram}>
@@ -287,12 +296,12 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
               <input type="checkbox" name="consent" required />
               <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot a jelentkezéssel kapcsolatban. <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztató</Link></span>
             </label>
-            {msg && <div className={`notice ${msg[0]} full`}>{msg[1]}</div>}
             <div className="full vo-form-foot">
               <button type="submit" className="vo-btn acc">Jelentkezem</button>
               <span>Az adataidat csak a kapcsolatfelvételhez használom.</span>
             </div>
           </form>
+          )}
         </div>
       </section>
 

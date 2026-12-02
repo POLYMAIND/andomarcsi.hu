@@ -94,8 +94,16 @@ export default async function MentorPage({ searchParams }: { searchParams: Promi
               ))}
             </ol>
           </div>
+          {sp.mentor === 'ok' ? (
+            <div className="ps-mentor-form ps-done" role="status">
+              <span className="ps-done-mark" aria-hidden="true">✓</span>
+              <strong>Megkaptam a jelentkezést!</strong>
+              <p>Köszönöm! 1–2 munkanapon belül keresni foglak, és megbeszéljük, neked való-e a mentorprogram, és mikor kezdjünk.</p>
+            </div>
+          ) : (
           <form action="/api/mentor" method="post" className="ps-mentor-form">
             <strong>Jelentkezem</strong>
+            {mentorMsg && <div className={`notice ${mentorMsg[0]}`} role="alert">{mentorMsg[1]}</div>}
             <span className="muted" style={{ fontSize: 14 }}>Válaszd ki a témakört, és írd meg pár mondatban, mivel foglalkozol – visszahívlak, és megbeszéljük, neked való-e. Nem kötelez semmire.</span>
             <input type="hidden" name={FORM_TS_FIELD} value={String(Date.now())} />
             <label className="ps-field">Neved<input className="input" name="name" required autoComplete="name" defaultValue={profile?.full_name ?? ''} /></label>
@@ -118,7 +126,6 @@ export default async function MentorPage({ searchParams }: { searchParams: Promi
               <input type="checkbox" name="consent" required style={{ marginTop: 3 }} />
               <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot a mentorprogrammal kapcsolatban. <Link href="/adatvedelem" target="_blank" className="ps-underline">Adatkezelési tájékoztató</Link></span>
             </label>
-            {mentorMsg && <div className={`notice ${mentorMsg[0]}`}>{mentorMsg[1]}</div>}
             <button className="btn outline block" type="submit" name="intent" value="apply">Jelentkezem – előbb beszéljünk →</button>
             <div className="ps-buy" id="mentor-vasarlas">
               <span className="mono ps-label">Vagy vedd meg most · {formatHuf(ACADEMY_PRICES.mentor)}</span>
@@ -134,6 +141,7 @@ export default async function MentorPage({ searchParams }: { searchParams: Promi
               <span className="muted" style={{ fontSize: 12 }}>Biztonságos bankkártyás fizetés a Stripe-on keresztül. Az ár kizárólag a 10 online konzultációs órát tartalmazza.</span>
             </div>
           </form>
+          )}
         </section>
 
         {/* ── Ha inkább megcsináltatnád ── */}
