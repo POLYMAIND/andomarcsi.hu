@@ -1498,3 +1498,4 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 .adm-loading .l-card { height: 420px; }
 @keyframes adm-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .adm-loading span { animation: none; } }
+.adm-del { margin: 6px 0 0; text-align: right; }

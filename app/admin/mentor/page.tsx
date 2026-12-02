@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
-import { toggleHandled } from './actions';
+import { ConfirmButton } from '@/components/ConfirmButton';
+import { deleteEntry, toggleHandled } from './actions';
 
 export const metadata: Metadata = { title: 'Mentor-jelentkezések' };
 
@@ -44,6 +45,10 @@ export default async function MentorApplicationsPage() {
                         <input type="hidden" name="id" value={r.id} />
                         <input type="hidden" name="handled" value={r.handled_at ? '1' : '0'} />
                         <button className="btn light sm" type="submit">{r.handled_at ? 'Visszanyitom' : 'Elintézve'}</button>
+                      </form>
+                      <form action={deleteEntry} className="adm-del">
+                        <input type="hidden" name="id" value={r.id} />
+                        <ConfirmButton className="vb-revoke" message={`Biztosan törlöd ${r.name} jelentkezését? Nem vonható vissza.`}>Törlés</ConfirmButton>
                       </form>
                     </td>
                   </tr>
