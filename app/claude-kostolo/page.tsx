@@ -6,12 +6,12 @@ import { TrailBall } from '@/components/kkv/TrailBall';
 import { COMPANY, COMPANY_LEGAL_LINE } from '@/lib/company';
 import { SITE_URL } from '@/lib/config';
 import { FORM_TS_FIELD } from '@/lib/honeypot';
-import { CLAUDE_ACCOUNT_OPTIONS, KOSTOLO } from '@/lib/kostolo';
+import { CLAUDE_ACCOUNT_OPTIONS, KOSTOLO, kostoloHuf, kostoloPrice } from '@/lib/kostolo';
 import { kostoloSeatsLeft } from '@/lib/kostolo-seats';
 import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
 
 const TITLE = 'Claude-kóstoló – élő Claude-alapozó vállalkozóknak, pizzával';
-const DESCRIPTION = `Élő, 4 órás Claude-workshop vállalkozóknak (helyszín: ${KOSTOLO.venue}): 6 fogás, 4 lecke. Délre beállított Claude-dal mész haza – cégkártya, saját projekt, 3 működő skill. ${KOSTOLO.dateLabel}, ${KOSTOLO.seats} hely, ${KOSTOLO.priceLabel} menüsorral.`;
+const DESCRIPTION = `Élő, 4 órás Claude-workshop vállalkozóknak (helyszín: ${KOSTOLO.venue}): 6 fogás, 4 lecke. Délre beállított Claude-dal mész haza – cégkártya, saját projekt, 3 működő skill. ${KOSTOLO.dateLabel}, ${KOSTOLO.seats} hely. Early bird ár ${KOSTOLO.earlyUntilLabel}: ${kostoloHuf(KOSTOLO.earlyPriceHuf)}, utána ${kostoloHuf(KOSTOLO.fullPriceHuf)}, menüsorral.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -63,11 +63,11 @@ const BRING = [
 
 const INCLUDED = ['4 óra élő oktatás, kis csoportban', 'Hatfogásos menü itallal', 'A diák és a 3 skill letölthetően', '30 napos terv a folytatáshoz'];
 
-const FAQ: Faq[] = [
+const faqFor = (price: ReturnType<typeof kostoloPrice>): Faq[] => [
   { q: 'Teljesen kezdő vagyok, jöhetek?', a: 'Igen. Nulláról indulunk: az első blokk arról szól, mi hol van, és hogyan kérj úgy, hogy használható választ kapj.' },
   { q: 'Kell fizetős Claude-fiók?', a: 'Igen, a Pro csomag elég. A workshop előtt e-mailben megírom, hogyan állítsd be, hogy a helyszínen már ne ezzel menjen az idő.' },
-  { q: 'Mit tartalmaz az ár?', a: `A ${KOSTOLO.priceLabel} a 4 órás élő oktatást, a hatfogásos menüt itallal (bruschetta, két padellino, pinsa, tonda, desszertválogatás), a diákat és a skilleket tartalmazza. Végösszeg, nincs rajta ÁFA.` },
-  { q: 'Hogyan fizetek, és kapok számlát?', a: 'A jelentkezés után 1–2 munkanapon belül e-mailben küldöm a díjbekérőt. A helyed a befizetéssel válik véglegessé, és cégnévre szóló számlát kapsz.' },
+  { q: 'Mennyibe kerül, és mit tartalmaz az ár?', a: `Early bird áron ${KOSTOLO.earlyUntilLabel} ${price.earlyLabel}, utána ${price.fullLabel}. Az ár a 4 órás élő oktatást, a hatfogásos menüt itallal (bruschetta, két padellino, pinsa, tonda, desszertválogatás), a diákat és a skilleket tartalmazza. Végösszeg, nincs rajta ÁFA.` },
+  { q: 'Hogyan fizetek, és kapok számlát?', a: 'Bankkártyával, a jelentkezés végén a Stripe biztonságos fizetési oldalán. A helyed a fizetéssel végleges. A számlát e-mailben kapod; ha cégnévre kéred, a fizetésnél add meg a cég adatait és az adószámot.' },
   { q: 'Van vegetáriánus vagy gluténmentes menü?', a: 'A jelentkezésnél írd meg az étkezési igényedet, és egyeztetem a konyhával.' },
   { q: 'Mi van, ha mégsem tudok eljönni?', a: `${KOSTOLO.cancelUntil[0].toUpperCase()}${KOSTOLO.cancelUntil.slice(1)} a részvétel visszamondható, és visszakapod a díjat. Utána már leadtam a létszámot az étteremnek, ezért a helyed csak átruházható: küldhetsz magad helyett valakit.` },
   { q: 'Lesz felvétel?', a: 'Nem, ez élő alkalom. A diákat és a skilleket megkapod, és ha mélyebben tanulnál, a Claude vállalkozóknak online kurzus erre épül.' },
@@ -78,6 +78,8 @@ const MSG: Record<string, [string, string]> = {
   nev: ['err', 'Kérlek, add meg a neved.'],
   email: ['err', 'Kérlek, adj meg egy érvényes e-mail címet.'],
   hozzajarulas: ['err', 'Az elküldéshez pipáld be a hozzájárulást.'],
+  aszf: ['err', 'A fizetéshez fogadd el az ÁSZF-et és a lemondási feltételeket.'],
+  megszakitva: ['err', 'A fizetés megszakadt, a helyed még nincs lefoglalva. Töltsd ki újra, és próbáld meg még egyszer.'],
   hiba: ['err', `Nem sikerült elküldeni, próbáld újra – vagy írj a ${COMPANY.email} címre.`],
 };
 
@@ -92,11 +94,13 @@ const nn = (i: number) => String(i + 1).padStart(2, '0');
 export default async function ClaudeKostoloPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const msg = sp.jelentkezes ? MSG[sp.jelentkezes] : null;
-  const done = sp.jelentkezes === 'ok' || sp.jelentkezes === 'varolista';
+  const done = sp.jelentkezes === 'varolista';
   const seatsLeft = await kostoloSeatsLeft();
   const full = seatsLeft <= 0;
   const seatsText = full ? 'Megtelt · várólista' : `Még ${seatsLeft} hely`;
   const cta = full ? 'Várólistára kérek helyet' : 'Kérem a helyem';
+  const price = kostoloPrice();
+  const FAQ = faqFor(price);
 
   const event = {
     '@type': 'EducationEvent',
@@ -113,7 +117,8 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
     organizer: { '@id': ORGANIZATION['@id'] },
     offers: {
       '@type': 'Offer',
-      price: String(KOSTOLO.priceHuf),
+      price: String(price.huf),
+      ...(price.early ? { priceValidUntil: KOSTOLO.earlyUntil.slice(0, 10) } : {}),
       priceCurrency: 'HUF',
       url: `${SITE_URL}/claude-kostolo`,
       availability: full ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
@@ -151,7 +156,7 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
         </div>
 
         <div className="vo-hero-foot">
-          <span className="vo-mono">{KOSTOLO.priceLabel} menüsorral · <b className="ck-seats">{seatsText}</b></span>
+          <span className="vo-mono">{price.label} menüsorral{price.early ? ` · early bird ${KOSTOLO.earlyUntilLabel}` : ''} · <b className="ck-seats">{seatsText}</b></span>
           <a href="#jelentkezes" className="vo-btn outline">{cta}</a>
         </div>
       </section>
@@ -310,7 +315,12 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
               <p>{KOSTOLO.venue} · {KOSTOLO.venueAddress}. Érkezés {KOSTOLO.arrival}-től.</p>
               <ul>{INCLUDED.map((it) => <li key={it}>{it}</li>)}</ul>
               <div className="vo-plan-foot">
-                <div className="vo-plan-price"><strong>{KOSTOLO.priceLabel}</strong><span className="vo-mono">fejenként · menüsorral · végösszeg, ÁFA nélkül (AAM)</span></div>
+                <div className="vo-plan-price">
+                  {price.early && <span className="ck-was">{price.fullLabel}</span>}
+                  <strong>{price.label}</strong>
+                  {price.early && <span className="vo-mono ck-early">Early bird ár {KOSTOLO.earlyUntilLabel} · utána {price.fullLabel}</span>}
+                  <span className="vo-mono">fejenként · menüsorral · végösszeg, ÁFA nélkül (AAM)</span>
+                </div>
                 <a href="#jelentkezes" className="vo-btn acc sm">{cta}</a>
               </div>
             </article>
@@ -371,19 +381,15 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
               <p className="vo-lead">
                 {full
                   ? 'Ez az alkalom megtelt. Iratkozz fel a várólistára: ha felszabadul egy hely, vagy meghirdetem a következőt, neked szólok először.'
-                  : `Töltsd ki, és 1–2 munkanapon belül küldöm a díjbekérőt (${KOSTOLO.priceLabel}). A helyed a befizetéssel válik véglegessé.`}
+                  : `Töltsd ki, és a végén bankkártyával fizetsz: ${price.label}${price.early ? ` (early bird ár ${KOSTOLO.earlyUntilLabel}, utána ${price.fullLabel})` : ''}. A helyed a fizetéssel végleges, a számlát e-mailben kapod.`}
               </p>
             </div>
           </div>
           {done ? (
             <div className="vo-done" role="status">
               <span className="vo-done-mark" aria-hidden="true">✓</span>
-              <h3>{sp.jelentkezes === 'varolista' ? 'Fent vagy a várólistán!' : 'Megkaptam a jelentkezésed!'}</h3>
-              <p>
-                {sp.jelentkezes === 'varolista'
-                  ? 'Köszönöm! Ha felszabadul egy hely, vagy jön a következő alkalom, neked szólok először.'
-                  : 'Köszönöm! Küldtem egy visszaigazoló e-mailt, a díjbekérő 1–2 munkanapon belül érkezik. A helyed a befizetéssel válik véglegessé.'}
-              </p>
+              <h3>Fent vagy a várólistán!</h3>
+              <p>Köszönöm! Ha felszabadul egy hely, vagy jön a következő alkalom, neked szólok először.</p>
               <a href="/claude-kostolo#menu" className="vo-btn outline dark sm">Vissza a programhoz</a>
               <TrackLead name={KOSTOLO.name} />
             </div>
@@ -403,13 +409,20 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
               </label>
               <label>Étkezési igény<input name="diet" placeholder="pl. vegetáriánus, gluténmentes" /></label>
               <label className="full">Mi a heti nyűgöd? Ezt oldjuk meg a helyszínen.<textarea name="task" rows={4} /></label>
-              <label className="vo-check full">
-                <input type="checkbox" name="consent" required />
-                <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot a jelentkezéssel kapcsolatban. <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztató</Link></span>
-              </label>
+              {full ? (
+                <label className="vo-check full">
+                  <input type="checkbox" name="consent" required />
+                  <span>Hozzájárulok, hogy a megadott elérhetőségeimen felvegyék velem a kapcsolatot a jelentkezéssel kapcsolatban. <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztató</Link></span>
+                </label>
+              ) : (
+                <label className="vo-check full">
+                  <input type="checkbox" name="aszf" required />
+                  <span>Elfogadom az <Link href="/aszf" target="_blank">ÁSZF</Link>-et, megismertem az <Link href="/adatvedelem" target="_blank">Adatkezelési tájékoztatót</Link>, és tudomásul veszem a lemondási feltételeket: {KOSTOLO.cancelUntil} a részvétel visszamondható, utána átruházható.</span>
+                </label>
+              )}
               <div className="full vo-form-foot">
-                <button type="submit" className="vo-btn acc">{cta}</button>
-                <span>Az adataidat csak a workshop szervezéséhez használom.</span>
+                <button type="submit" className="vo-btn acc">{full ? cta : `Tovább a fizetéshez · ${price.label}`}</button>
+                <span>{full ? 'Az adataidat csak a workshop szervezéséhez használom.' : 'A fizetés a Stripe biztonságos oldalán történik.'}</span>
               </div>
             </form>
           )}

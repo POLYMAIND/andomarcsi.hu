@@ -19,6 +19,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
   let courseSlug: string | null = null;
   let isSub = false;
   let mentor = false;
+  let kostolo = false;
   let preorder = false;
   let pocket = false;
   let purchaseValue = 0;
@@ -32,7 +33,8 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
       const guest = isGuestSession(session);
       if (guest) guestMail = guestEmail(session);
       mentor = session.metadata?.plan === 'mentor';
-      if (((user && owner === user.id) || guest || mentor) && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required' || session.status === 'complete')) {
+      kostolo = session.metadata?.plan === 'kostolo';
+      if (((user && owner === user.id) || guest || mentor || kostolo) && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required' || session.status === 'complete')) {
         await fulfillCheckoutSession(session);
         ok = true;
         isSub = session.mode === 'subscription';
@@ -64,7 +66,13 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
               once={session_id}
             />
             <div className="eyebrow">Sikeres fizetés</div>
-            {mentor ? (
+            {kostolo ? (
+              <>
+                <h1 className="h2">Megvan a helyed a Claude-kóstolón! 🍕</h1>
+                <p className="lead">Köszönöm! Küldtem egy visszaigazoló e-mailt a részletekkel, a számlát külön levélben kapod. Január 18-án 8:45-től várlak a Pizzabarban.</p>
+                <div className="row"><Link href="/claude-kostolo" className="btn">Vissza a Claude-kóstoló oldalára</Link></div>
+              </>
+            ) : mentor ? (
               <>
                 <h1 className="h2">Köszönöm! Indulhat a mentorprogram. 🎉</h1>
                 <p className="lead">Hamarosan e-mailben keresni foglak, és egyeztetjük a 10 online óra időpontjait. A számlát e-mailben küldjük.</p>
