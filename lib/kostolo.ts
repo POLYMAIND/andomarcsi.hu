@@ -17,7 +17,6 @@ export const KOSTOLO = {
   earlyUntil: '2026-12-31T22:59:59.000Z',
   earlyUntilLabel: 'december 31-ig',
   seats: 12,
-  cancelUntil: 'január 11-ig',
   // Fotók a „Helyszín és menü” blokkhoz (public/kostolo/…). Amíg üres, az oldal jelölt helykitöltőt mutat.
   venuePhoto: '/kostolo/helyszin.webp',
   venueOutsidePhoto: '/kostolo/helyszin-kivul.webp',
