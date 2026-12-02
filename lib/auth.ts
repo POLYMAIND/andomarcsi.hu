@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
+import { cache } from 'react';
 import { syncRegistrationIfNeeded } from '@/lib/polyos-sync';
 import { createClient } from '@/lib/supabase/server';
 
@@ -16,7 +17,9 @@ export type Profile = {
 
 export const supabaseConfigured = () => !!(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 
-export async function getCurrentUser() {
+// Kérésenként egyszer fut le (React cache): a keret (layout), a menü és az oldal ugyanazt az eredményt kapja,
+// nem kérdezi le többször a Supabase-t ugyanarról a felhasználóról.
+export const getCurrentUser = cache(async function getCurrentUser() {
   // Felhasználófüggő oldal: soha ne próbálja a build előre legenerálni (ott még nincs süti és kulcs).
   await connection();
   if (!supabaseConfigured()) throw new Error('Supabase nincs beállítva: NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY');
@@ -26,7 +29,7 @@ export async function getCurrentUser() {
   const { data: profile } = await supabase.from('profiles').select('*').eq('id', data.user.id).maybeSingle<Profile>();
   if (profile) syncRegistrationIfNeeded(profile);
   return { supabase, user: data.user, profile };
-}
+});
 
 export async function requireUser(next = '/dashboard') {
   const ctx = await getCurrentUser();
