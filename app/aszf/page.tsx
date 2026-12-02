@@ -101,6 +101,13 @@ export default function TermsPage() {
         a díj megfizetésével jön létre. A konzultáció eredménye a Felhasználó saját munkáján is múlik, ezért konkrét üzleti eredményt a Szolgáltató nem garantál.
       </p>
 
+      <p>
+        <strong>Időpont-módosítás:</strong> a lefoglalt időpont legkésőbb 48 órával a kezdése előtt, e-mailben díjmentesen áthelyezhető egy közösen
+        egyeztetett új időpontra. Az alkalom lemondására és a díj visszatérítésére nincs lehetőség (a fogyasztót megillető elállási jog ezt nem érinti). 48
+        órán belüli módosítás vagy meg nem jelenés esetén az alkalom megtartottnak minősül. Ha a Szolgáltató kénytelen egy időpontot módosítani, új időpontot
+        ajánl fel, többletköltség nélkül.
+      </p>
+
       <h2>9. Vállalati oktatás</h2>
       <p>
         A vállalati oktatás cégeknek, szervezeteknek szól (nem fogyasztói szerződés). Formái:
@@ -114,6 +121,13 @@ export default function TermsPage() {
         időpont egyeztetésével jön létre; a díjat a Szolgáltató számla alapján kéri, a Felek eltérő írásbeli megállapodása elsőbbséget élvez a jelen ÁSZF-fel
         szemben. Helyszíni képzés esetén az esetleges utazási költségekről a Felek előre megállapodnak. A képzés során a megrendelő által átadott
         dokumentumokat a Szolgáltató bizalmasan kezeli, és kizárólag a képzéshez használja.
+      </p>
+
+      <p>
+        <strong>Időpont-módosítás:</strong> a lefoglalt képzési nap vagy blokk legkésőbb 48 órával a kezdése előtt, e-mailben díjmentesen áthelyezhető egy közösen
+        egyeztetett új időpontra. A képzés lemondására és a díj visszatérítésére nincs lehetőség 48
+        órán belüli módosítás vagy meg nem jelenés esetén az alkalom megtartottnak minősül. Ha a Szolgáltató kénytelen egy időpontot módosítani, új időpontot
+        ajánl fel, többletköltség nélkül.
       </p>
 
       <h2>10. Felhasználási jog</h2>

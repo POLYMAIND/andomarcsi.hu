@@ -157,7 +157,7 @@ export default function PrivacyPage() {
       <p>
         A hírlevél- és „Értesítést kérek” feliratkozók, az ingyenes kurzusok és anyagok igénylői, valamint a mentorprogramra és a vállalati oktatásra
         jelentkezők nevét, e-mail címét és a jelentkezés adatait ügyfélkezelő rendszerünkben, a <strong>PolyOS</strong>-ben is kezeljük; a hírleveleket és a
-        kurzusindulásról szóló értesítéseket is innen küldjük. A PolyOS-t adatfeldolgozóként vesszük igénybe: az adatokat kizárólag a mi utasításunk szerint, a
+        kurzusindulásról szóló értesítéseket is innen küldjük. A PolyOS-t a <strong>Polymaind Kft.</strong> üzemelteti, akit adatfeldolgozóként, adatfeldolgozói szerződés alapján veszünk igénybe: az adatokat kizárólag a mi utasításunk szerint, a
         fenti célokra kezeli, és nem használja fel saját céljaira.
       </p>
       <p>

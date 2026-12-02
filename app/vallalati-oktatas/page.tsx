@@ -71,6 +71,7 @@ const FAQ: Faq[] = [
   { q: 'Milyen Claude-előfizetés kell hozzá?', a: 'A felmérésen a csapat mérete és az adatkezelési igények alapján javaslunk csomagot és beállításokat.' },
   { q: 'Mennyibe kerül a céges workshop?', a: 'Egy nap, 8 óra intenzív képzés bruttó 245 000 Ft – létszámtól függetlenül, 1–15 fős csapatnak. Online vagy nálatok.' },
   { q: 'Online vagy személyesen?', a: 'Mindkettő működik: az órák lehetnek online vagy nálatok.' },
+  { q: 'Át lehet tenni egy időpontot?', a: 'Igen: a workshop napja vagy egy bevezetési blokk legkésőbb 48 órával előtte díjmentesen áthelyezhető. Lemondani nem lehet, csak áthelyezni; 48 órán belül az alkalom megtartottnak számít.' },
   { q: 'Hány alkalom kell a bevezetéshez?', a: 'A bevezetés 4 órás blokkokban, heti 1–2 alkalommal megy. Az ára bruttó 30 000 Ft óránként, vagyis egy 4 órás blokk bruttó 120 000 Ft. A felmérésen javaslunk egy számot, de annyi blokkot foglaltok, amennyire a csapatnak szüksége van – nincs hosszú távú elköteleződés.' },
   { q: 'Mennyi idő, amíg látszik az eredmény?', a: 'A workshopon mindenki egy saját, valódi feladattal dolgozik, így az első eredmény már aznap megvan. A mérést a bevezetés után közösen nézzük meg.' },
 ];

@@ -37,6 +37,7 @@ const FAQ: Faq[] = [
   { q: 'Mit tartalmaz az ár?', a: `A ${formatHuf(ACADEMY_PRICES.mentor)} kizárólag a 10 online konzultációs órát tartalmazza. Egyedi fejlesztést, testreszabott rendszer megépítését nem – arra a Polymaind ad külön ajánlatot.` },
   { q: 'Hány témakört választhatok?', a: 'Egyet vagy kettőt. A 10 óra legfeljebb két témakörre bontható: 10 óra egy témára, vagy 2×5 óra két témára.' },
   { q: 'Online vagy személyesen?', a: 'Online, videóhívásban. Az időpontokat a jelentkezés vagy a vásárlás után közösen egyeztetjük.' },
+  { q: 'Mi van, ha közbejön valami?', a: 'Az időpont legkésőbb 48 órával előtte díjmentesen áthelyezhető. Lemondani nem lehet, csak áthelyezni; 48 órán belül vagy meg nem jelenés esetén az óra megtartottnak számít.' },
   { q: 'Mi a különbség a mentorprogram és a Polymaind szolgáltatása között?', a: 'A mentorprogramban 10 online konzultációs órán át – egy vagy legfeljebb két általad választott témakörben – együtt rakjuk össze a megoldást, és megtanulod, hogyan építsd meg magad. Az ára kizárólag ezeket az órákat tartalmazza, egyedi fejlesztést nem. A Polymaindnál megépítjük helyetted.' },
 ];
 

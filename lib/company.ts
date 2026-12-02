@@ -25,7 +25,7 @@ export const PROCESSORS = [
   { name: 'Anthropic PBC', role: 'AI segítő (Claude) – a csevegőbe írt kérdések feldolgozása', site: 'https://www.anthropic.com/legal/privacy', transfer: true },
   { name: 'Google Ireland Ltd. (Google Analytics)', role: 'Látogatottsági statisztika – csak a sütik elfogadása után', site: 'https://policies.google.com/privacy', transfer: true },
   { name: 'Billingo Technologies Zrt.', role: 'Számlázás (elektronikus számla kiállítása és küldése)', site: 'https://www.billingo.hu/adatkezelesi-tajekoztato', transfer: false },
-  { name: 'PolyOS ügyfélkezelő rendszer (Polymaind)', role: 'Ügyfél- és érdeklődőkezelés (CRM): jelentkezések, feliratkozók, hírlevél', site: 'https://polymaind.hu', transfer: false },
+  { name: 'Polymaind Kft. (PolyOS)', role: 'Ügyfél- és érdeklődőkezelés (CRM): jelentkezések, feliratkozók, hírlevél', site: 'https://polymaind.hu', transfer: false },
   { name: 'Meta Platforms Ireland Ltd.', role: 'Hirdetésmérés (Meta pixel) – csak a sütik elfogadása után; közös adatkezelő', site: 'https://www.facebook.com/privacy/policy/', transfer: true },
   { name: 'Google Ireland Ltd. (YouTube)', role: 'Videók lejátszása (youtube-nocookie beágyazás)', site: 'https://policies.google.com/privacy', transfer: false },
 ];
