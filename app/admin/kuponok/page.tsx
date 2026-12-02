@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import type Stripe from 'stripe';
 import { ConfirmButton } from '@/components/ConfirmButton';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
 import { formatDate, formatHuf } from '@/lib/format';
@@ -42,8 +40,6 @@ export default async function CouponsPage({ searchParams }: Props) {
 
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
       {sp.ok && <div className="notice ok">Kész: a <strong>{sp.ok}</strong> kód már beváltható a fizetési oldalon.</div>}
       {sp.hiba && <div className="notice err">{sp.hiba}</div>}
 

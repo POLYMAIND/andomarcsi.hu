@@ -10,36 +10,36 @@ export async function AdminNav() {
   ]);
 
   const groups: AdminNavGroup[] = [
-    { label: '', links: [{ href: '/admin', label: 'Áttekintés', exact: true }] },
+    { label: '', links: [{ href: '/admin', label: 'Áttekintés', icon: 'home', exact: true }, { href: '/admin/rendelesek', label: 'Rendelések', icon: 'orders' }] },
     {
       label: 'Bevétel',
       links: [
-        { href: '/admin/vasarlok', label: 'Vásárlók' },
-        { href: '/admin/elofizetok', label: 'Előfizetők' },
-        { href: '/admin/szamlak', label: 'Számlák' },
-        { href: '/admin/kuponok', label: 'Kuponok' },
+        { href: '/admin/vasarlok', label: 'Vásárlók', icon: 'buyers' },
+        { href: '/admin/elofizetok', label: 'Előfizetők', icon: 'subs' },
+        { href: '/admin/szamlak', label: 'Számlák', icon: 'invoice' },
+        { href: '/admin/kuponok', label: 'Kuponok', icon: 'coupon' },
       ],
     },
     {
       label: 'Érdeklődők',
       links: [
-        { href: '/admin/mentor', label: 'Mentor', badge: mentorOpen ?? 0 },
-        { href: '/admin/ceges', label: 'Vállalati', badge: companyOpen ?? 0 },
-        { href: '/admin/hirlevel', label: 'Hírlevél' },
-        { href: '/admin/letoltesek', label: 'Ingyenes anyagok' },
-        { href: '/admin/ertesitesek', label: 'Értesítési lista' },
-        { href: '/admin/kapcsolatok', label: 'Kapcsolatok' },
+        { href: '/admin/mentor', label: 'Mentorprogram', icon: 'mentor', badge: mentorOpen ?? 0 },
+        { href: '/admin/ceges', label: 'Vállalati oktatás', icon: 'company', badge: companyOpen ?? 0 },
+        { href: '/admin/hirlevel', label: 'Hírlevél', icon: 'mail' },
+        { href: '/admin/letoltesek', label: 'Ingyenes anyagok', icon: 'download' },
+        { href: '/admin/ertesitesek', label: 'Értesítési lista', icon: 'bell' },
+        { href: '/admin/kapcsolatok', label: 'Kapcsolatok', icon: 'contacts' },
       ],
     },
     {
       label: 'Tartalom',
       links: [
-        { href: '/admin#kurzusok', label: 'Kurzusok', match: '/admin/kurzusok' },
-        { href: '/admin/velemenyek', label: 'Vélemények' },
-        { href: '/admin/kozosseg', label: 'Közösség' },
+        { href: '/admin#kurzusok', label: 'Kurzusok', icon: 'courses', match: '/admin/kurzusok' },
+        { href: '/admin/velemenyek', label: 'Vélemények', icon: 'star' },
+        { href: '/admin/kozosseg', label: 'Közösség', icon: 'chat' },
       ],
     },
-    { label: 'Rendszer', links: [{ href: '/admin/polyos', label: 'PolyOS' }] },
+    { label: 'Rendszer', links: [{ href: '/admin/polyos', label: 'PolyOS', icon: 'plug' }] },
   ];
 
   return <AdminNavLinks groups={groups} />;

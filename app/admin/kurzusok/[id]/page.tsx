@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate, formatHuf, isoToBudapestLocal, TOOL_COLORS } from '@/lib/format';
 import { SubmitButton } from '@/components/SubmitButton';
@@ -59,8 +57,6 @@ export default async function EditCoursePage({ params, searchParams }: Props) {
   const saleNow = !!course && saleActive(course);
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
       <div className="row between" style={{ padding: '0 8px' }}>
         <span />
         {course && <Link href={`/kurzusok/${course.slug}`} className="tag">Megtekintés az oldalon ↗</Link>}

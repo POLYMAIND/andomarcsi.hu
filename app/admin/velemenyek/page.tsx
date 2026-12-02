@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { CopyButton } from '@/components/CopyButton';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { deleteTestimonial, setTestimonialStatus } from '@/lib/testimonial-actions';
@@ -54,8 +52,6 @@ export default async function TestimonialsAdminPage({ searchParams }: Props) {
 
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
 
       <section className="card stack" style={{ '--gap': '22px' } as React.CSSProperties}>
         <div className="row between" style={{ alignItems: 'flex-end' }}>

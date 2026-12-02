@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { SubmitButton } from '@/components/SubmitButton';
 import { requireAdmin } from '@/lib/auth';
 import { plainText, postHref } from '@/lib/community';
@@ -87,7 +85,6 @@ export default async function CommunityAdminPage({ searchParams }: { searchParam
 
   return (
     <div className="page">
-      <SiteNav />
       <div className="row between" style={{ padding: '0 8px' }}>
         <Link href="/kozosseg" className="tag">A közösség →</Link>
       </div>

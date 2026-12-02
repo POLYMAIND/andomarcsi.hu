@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin, type Profile } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
 import { formatDate, formatHuf } from '@/lib/format';
@@ -61,8 +59,6 @@ export default async function SubscribersPage({ searchParams }: Props) {
 
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
       {sp.hiba && <div className="notice err">{sp.hiba}</div>}
       {sp.ok && <div className="notice ok">{sp.ok}</div>}
 

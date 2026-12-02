@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { forwardToPolyos } from '@/lib/waitlist';
 
@@ -27,8 +25,6 @@ export default async function PolyosCheckPage() {
 
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
       <section className="card stack" style={{ '--gap': '16px' } as React.CSSProperties}>
         <div className="eyebrow">Admin · integráció</div>
         <h1 className="h2">PolyOS-kapcsolat</h1>

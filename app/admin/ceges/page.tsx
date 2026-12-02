@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { toggleHandled } from './actions';
@@ -16,8 +14,6 @@ export default async function CompanyInquiriesPage() {
   const rows = data ?? [];
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
       <section className="card stack" style={{ '--gap': '18px' } as React.CSSProperties}>
         <div className="stack" style={{ '--gap': '8px' } as React.CSSProperties}>
           <div className="eyebrow">Admin · vállalati oktatás</div>

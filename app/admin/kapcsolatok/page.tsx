@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { filterContacts, KIND_LABEL, KIND_ORDER } from '@/lib/contacts';
 import { formatDate } from '@/lib/format';
@@ -34,8 +32,6 @@ export default async function ContactsPage({ searchParams }: Props) {
 
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
 
       <section className="card stack" style={{ '--gap': '22px' } as React.CSSProperties}>
         <div className="row between" style={{ alignItems: 'flex-end' }}>

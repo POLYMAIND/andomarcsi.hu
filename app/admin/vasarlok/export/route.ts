@@ -15,7 +15,13 @@ export async function GET(request: NextRequest) {
   if (!profile?.is_admin) return NextResponse.json({ error: 'Nincs jogosultság' }, { status: 403 });
   const sp = request.nextUrl.searchParams;
   const q = (sp.get('q') ?? '').trim().toLowerCase();
+  const day = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+  const tol = day(sp.get('tol'));
+  const ig = day(sp.get('ig'));
+  const bpDay = (iso: string) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' });
   const rows = (await loadPurchases(supabase)).filter((p) =>
+    (!tol || bpDay(p.created_at) >= tol) &&
+    (!ig || bpDay(p.created_at) <= ig) &&
     (!sp.get('forras') || p.source === sp.get('forras')) &&
     (!sp.get('kurzus') || p.slug === sp.get('kurzus')) &&
     (sp.get('csomag') === '1' || !p.fromBundle) &&

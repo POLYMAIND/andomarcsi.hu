@@ -1,6 +1,4 @@
 import type { Metadata } from 'next';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { SubmitButton } from '@/components/SubmitButton';
 import { requireAdmin } from '@/lib/auth';
 import { billingoConfigured } from '@/lib/billingo';
@@ -26,8 +24,6 @@ export default async function InvoicesPage({ searchParams }: Props) {
 
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
       {sp.hiba && <div className="notice err">{sp.hiba}</div>}
       {sp.eredmeny === 'kiallitva' && <div className="notice ok">Kész: a számla elkészült, és e-mailben kiment a vevőnek.</div>}
       {sp.eredmeny === 'hiba' && <div className="notice err">A számlát most sem sikerült kiállítani – az okát a sor alatt látod.</div>}

@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate, formatMoney } from '@/lib/format';
 import { revokeAccess } from './actions';
@@ -16,6 +14,9 @@ const DAY = 864e5;
 const gap = (g: string) => ({ '--gap': g }) as React.CSSProperties;
 const bpMonth = (d: string | Date) => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' }).slice(0, 7);
 const isPaid = (p: Purchase) => p.source === 'stripe' && p.amount_huf > 0;
+const bpDay = (d: string | Date) => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' });
+const validDay = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
+const daysAgo = (n: number) => bpDay(new Date(Date.now() - n * 864e5));
 const SOURCES = [
   { key: '', label: 'Mind' },
   { key: 'stripe', label: 'Fizetős' },
@@ -34,7 +35,10 @@ export default async function BuyersPage({ searchParams }: Props) {
   const view = sp.nezet === 'vevok' ? 'vevok' : 'vasarlasok';
   const q = (sp.q ?? '').trim().toLowerCase();
   const showBundled = sp.csomag === '1';
-  const base = all.filter((p) => (showBundled || !p.fromBundle) && (!sp.kurzus || p.slug === sp.kurzus) && (!q || p.email.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)));
+  const tol = validDay(sp.tol);
+  const ig = validDay(sp.ig);
+  const inRange = (iso: string) => (!tol || bpDay(iso) >= tol) && (!ig || bpDay(iso) <= ig);
+  const base = all.filter((p) => inRange(p.created_at) && (showBundled || !p.fromBundle) && (!sp.kurzus || p.slug === sp.kurzus) && (!q || p.email.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)));
   const list = base.filter((p) => !sp.forras || p.source === sp.forras);
   const countBy = (k: string) => base.filter((p) => !k || p.source === k).length;
 
@@ -66,18 +70,24 @@ export default async function BuyersPage({ searchParams }: Props) {
   ).sort((a, b) => b.paid - a.paid || b.last.localeCompare(a.last));
 
   const courseOptions = Array.from(new Map(all.map((p) => [p.slug, p.course])).entries()).sort((a, b) => a[1].localeCompare(b[1], 'hu'));
-  const params = { nezet: view === 'vevok' ? 'vevok' : undefined, q: sp.q, forras: sp.forras, kurzus: sp.kurzus, csomag: sp.csomag };
+  const params = { nezet: view === 'vevok' ? 'vevok' : undefined, q: sp.q, forras: sp.forras, kurzus: sp.kurzus, csomag: sp.csomag, tol: tol || undefined, ig: ig || undefined };
   const href = (over: Record<string, string | undefined>) => {
     const s = new URLSearchParams(Object.entries({ ...params, ...over }).filter(([, v]) => v) as [string, string][]).toString();
     return `/admin/vasarlok${s ? `?${s}` : ''}`;
   };
-  const qs = new URLSearchParams(Object.entries({ q: sp.q, forras: sp.forras, kurzus: sp.kurzus, csomag: sp.csomag }).filter(([, v]) => v) as [string, string][]).toString();
-  const filtered = !!(sp.q || sp.forras || sp.kurzus || sp.csomag);
+  const qs = new URLSearchParams(Object.entries({ q: sp.q, forras: sp.forras, kurzus: sp.kurzus, csomag: sp.csomag, tol: tol || undefined, ig: ig || undefined }).filter(([, v]) => v) as [string, string][]).toString();
+  const filtered = !!(sp.q || sp.forras || sp.kurzus || sp.csomag || tol || ig);
+  const today = bpDay(new Date());
+  const presets = [
+    { label: '30 nap', tol: daysAgo(29), ig: undefined },
+    { label: '90 nap', tol: daysAgo(89), ig: undefined },
+    { label: 'Ez a hónap', tol: `${today.slice(0, 7)}-01`, ig: undefined },
+    { label: 'Idén', tol: `${today.slice(0, 4)}-01-01`, ig: undefined },
+  ];
+  const rangeSum = list.filter(isPaid).reduce((s2, p) => s2 + p.amount_huf, 0);
 
   return (
     <div className="page adm">
-      <SiteNav />
-      <AdminNav />
       {sp.megvonva && <div className="notice ok">A hozzáférést megvontuk. Ha pénzt is vissza kell adni, azt a Stripe-ban tudod (Payments → Refund).</div>}
 
       <header className="adm-head">
@@ -127,6 +137,14 @@ export default async function BuyersPage({ searchParams }: Props) {
           </div>
         </div>
 
+        <div className="vb-presets" aria-label="Gyors időszak">
+          <span className="muted">Időszak:</span>
+          {presets.map((pr) => (
+            <Link key={pr.label} href={href({ tol: pr.tol, ig: pr.ig })} className={tol === pr.tol && !ig ? 'on' : ''}>{pr.label}</Link>
+          ))}
+          <Link href={href({ tol: undefined, ig: undefined })} className={!tol && !ig ? 'on' : ''}>Mind</Link>
+        </div>
+
         <form className="vb-filters" method="get">
           {view === 'vevok' && <input type="hidden" name="nezet" value="vevok" />}
           {sp.forras && <input type="hidden" name="forras" value={sp.forras} />}
@@ -135,6 +153,11 @@ export default async function BuyersPage({ searchParams }: Props) {
             <option value="">Minden kurzus</option>
             {courseOptions.map(([slug, title]) => <option key={slug} value={slug}>{title}</option>)}
           </select>
+          <span className="vb-range">
+            <input className="input" type="date" name="tol" defaultValue={tol} max={today} aria-label="Dátumtól" />
+            <span className="muted">–</span>
+            <input className="input" type="date" name="ig" defaultValue={ig} max={today} aria-label="Dátumig" />
+          </span>
           <label className="check" style={{ fontSize: 13 }}><input type="checkbox" name="csomag" value="1" defaultChecked={showBundled} /> csomagból kapott modulok is</label>
           <button className="btn sm" type="submit">Szűrés</button>
           {filtered && <Link href={view === 'vevok' ? '/admin/vasarlok?nezet=vevok' : '/admin/vasarlok'} className="vb-reset">Szűrők törlése</Link>}
@@ -210,6 +233,8 @@ export default async function BuyersPage({ searchParams }: Props) {
         )}
         <p className="muted" style={{ margin: 0, fontSize: 13 }}>
           {view === 'vevok' ? `${persons.length} vevő` : `${list.length} tétel`}
+          {(tol || ig) && ` · ${tol ? tol.replaceAll('-', '. ') + '.' : 'kezdettől'} – ${ig ? ig.replaceAll('-', '. ') + '.' : 'máig'}`}
+          {` · fizetős összesen: ${formatMoney(rangeSum)}`}
           {!showBundled && ' · a csomagban kapott modulok rejtve'}
         </p>
       </section>

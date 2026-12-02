@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { SiteNav } from '@/components/SiteNav';
 import { AdminCourseTable } from '@/components/AdminCourseTable';
-import { AdminNav } from '@/components/AdminNav';
 import { SalesChart, type SalesDay } from '@/components/SalesChart';
 import { requireAdmin } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
@@ -206,8 +204,6 @@ export default async function AdminPage() {
 
   return (
     <div className="page adm">
-      <SiteNav />
-      <AdminNav />
 
       <header className="adm-head">
         <div className="stack" style={gap('6px')}>

@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ConfirmButton } from '@/components/ConfirmButton';
-import { AdminNav } from '@/components/AdminNav';
-import { SiteNav } from '@/components/SiteNav';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { deleteSignup, markNotified } from './actions';
@@ -35,8 +33,6 @@ export default async function WaitlistPage({ searchParams }: Props) {
 
   return (
     <div className="page">
-      <SiteNav />
-      <AdminNav />
       {sp.ok && <div className="notice ok">Megjelölve értesítettként.</div>}
 
       <section className="card stack" style={{ '--gap': '22px' } as React.CSSProperties}>
