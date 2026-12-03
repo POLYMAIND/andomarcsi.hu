@@ -1,155 +1,87 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
-import { formatDate, formatMoney } from '@/lib/format';
-import { ConfirmButton } from '@/components/ConfirmButton';
-import { KOSTOLO, kostoloPrice, parseKostoloEntry, type KostoloEntry, type KostoloStatus } from '@/lib/kostolo';
-import { deleteEntry, toggleSeat } from './actions';
+import { formatMoney } from '@/lib/format';
+import { parseKostoloEntry } from '@/lib/kostolo';
+import { WORKSHOP_PROGRAMS, WORKSHOPS, workshopPrice, type Workshop } from '@/lib/workshops';
 
-export const metadata: Metadata = { title: 'Workshop' };
+export const metadata: Metadata = { title: 'Workshopok' };
 
-type Row = { id: string; name: string; company: string; email: string; message: string; created_at: string; handled_at: string | null };
-type Entry = Row & KostoloEntry;
+type Row = { program: string; email: string; message: string; handled_at: string | null };
 
 const gap = (g: string) => ({ '--gap': g }) as React.CSSProperties;
-const STATUS: Record<KostoloStatus, string> = {
-  paid: 'Fizetve',
-  confirmed: 'Kézzel visszaigazolva',
-  waitlist: 'Várólista',
-  unpaid: 'Nem fizetett',
-  released: 'Fizetett, hely visszavonva',
-};
+const DAY = 864e5;
 
-export default async function WorkshopPage() {
+export default async function WorkshopsPage() {
   const { supabase } = await requireAdmin();
-  const { data } = await supabase
-    .from('company_inquiries')
-    .select('id, name, company, email, message, created_at, handled_at')
-    .eq('program', KOSTOLO.program)
-    .order('created_at', { ascending: true })
-    .returns<Row[]>();
-  const all: Entry[] = (data ?? []).map((r) => ({ ...r, ...parseKostoloEntry(r.message, r.handled_at) }));
+  const { data } = await supabase.from('company_inquiries').select('program, email, message, handled_at').in('program', WORKSHOP_PROGRAMS).returns<Row[]>();
+  const now = Date.now();
 
-  const seated = all.filter((e) => e.status === 'paid' || e.status === 'confirmed');
-  const waitlist = all.filter((e) => e.status === 'waitlist');
-  // Aki fizetésre indult, de nem fizetett. Ha közben mégis megvette (ugyanazzal az e-maillel van foglalt helye), nem kell rá írni.
-  const seatedEmails = new Set(seated.map((e) => e.email));
-  const unpaid = all.filter((e) => (e.status === 'unpaid' || e.status === 'released') && !seatedEmails.has(e.email)).reverse();
-  const free = Math.max(0, KOSTOLO.seats - seated.length);
-  const revenue = seated.reduce((s, e) => s + (e.amount ?? 0), 0);
-  const price = kostoloPrice();
-  const diets = seated.filter((e) => e.diet);
-  const daysLeft = Math.ceil((Date.parse(KOSTOLO.startsAt) - Date.now()) / 864e5);
-  const bcc = (list: Entry[]) => `mailto:?bcc=${encodeURIComponent(list.map((e) => e.email).join(','))}&subject=${encodeURIComponent(KOSTOLO.name)}`;
+  const stats = (w: Workshop) => {
+    const rows = (data ?? []).filter((r) => r.program === w.program).map((r) => ({ email: r.email, ...parseKostoloEntry(r.message, r.handled_at) }));
+    const seated = rows.filter((r) => r.status === 'paid' || r.status === 'confirmed');
+    const seatedEmails = new Set(seated.map((r) => r.email));
+    const daysLeft = Math.ceil((Date.parse(w.startsAt) - now) / DAY);
+    return {
+      seated: seated.length,
+      revenue: seated.reduce((s, r) => s + (r.amount ?? 0), 0),
+      waitlist: rows.filter((r) => r.status === 'waitlist').length,
+      unpaid: rows.filter((r) => (r.status === 'unpaid' || r.status === 'released') && !seatedEmails.has(r.email)).length,
+      past: Date.parse(w.endsAt) < now,
+      daysLeft,
+    };
+  };
 
-  const table = (rows: Entry[], opts: { seat: 'give' | 'take'; showTask?: boolean }) => (
-    <div className="table-wrap">
-      <table className="table vb-table ws-table">
-        <thead>
-          <tr><th>Jelentkező</th><th>Elérhetőség</th><th>Claude-fiók · étkezés</th>{opts.showTask && <th>Heti nyűg</th>}<th>Állapot</th><th aria-label="Műveletek" /></tr>
-        </thead>
-        <tbody>
-          {rows.map((e) => (
-            <tr key={e.id}>
-              <td className="vb-who"><b>{e.name}</b>{e.company && <span className="muted">{e.company}</span>}<span className="muted">{formatDate(e.created_at)}</span></td>
-              <td className="vb-who">
-                <a href={`mailto:${e.email}?subject=${encodeURIComponent(KOSTOLO.name)}`}>{e.email}</a>
-                {e.phone && <a href={`tel:${e.phone}`} className="muted">{e.phone}</a>}
-              </td>
-              <td className="vb-who"><span>{e.account || '—'}</span>{e.diet && <span className="ws-diet">🍽 {e.diet}</span>}</td>
-              {opts.showTask && <td className="ws-task">{e.task || <span className="muted">—</span>}</td>}
-              <td><span className={`ws-st s-${e.status}`}>{STATUS[e.status]}</span>{e.amount ? <span className="ws-amt">{formatMoney(e.amount)}</span> : null}</td>
-              <td className="ws-act">
-                <form action={toggleSeat}>
-                  <input type="hidden" name="id" value={e.id} />
-                  <input type="hidden" name="taken" value={opts.seat === 'take' ? '1' : '0'} />
-                  {opts.seat === 'take' ? (
-                    <ConfirmButton className="vb-revoke" message={`Visszavonod ${e.name} helyét? A hely felszabadul (a pénzt ez nem téríti vissza).`}>Hely visszavonása</ConfirmButton>
-                  ) : (
-                    <button type="submit" className="btn light sm" disabled={free === 0} title={free === 0 ? 'Nincs szabad hely' : 'Fizetés nélkül foglalt helyet kap (pl. átutalás után)'}>Helyet adok</button>
-                  )}
-                </form>
-                <form action={deleteEntry}>
-                  <input type="hidden" name="id" value={e.id} />
-                  <ConfirmButton className="vb-revoke" message={`Biztosan törlöd ${e.name} jelentkezését? Nem vonható vissza.`}>Törlés</ConfirmButton>
-                </form>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
+  const list = WORKSHOPS.map((w) => ({ w, s: stats(w) }));
+  const upcoming = list.filter((x) => !x.s.past).sort((a, b) => a.w.startsAt.localeCompare(b.w.startsAt));
+  const past = list.filter((x) => x.s.past).sort((a, b) => b.w.startsAt.localeCompare(a.w.startsAt));
+
+  const card = ({ w, s }: (typeof list)[number]) => {
+    const price = workshopPrice(w);
+    const full = s.seated >= w.seats;
+    return (
+      <Link key={w.slug} href={`/admin/workshop/${w.slug}`} className={`ws-card${s.past ? ' past' : ''}`}>
+        <div className="ws-card-top">
+          <span className={`ws-when${s.past ? ' past' : full ? ' full' : ''}`}>
+            {s.past ? 'Lezajlott' : s.daysLeft <= 0 ? 'Ma' : `${s.daysLeft} nap múlva`}{!s.past && full ? ' · megtelt' : ''}
+          </span>
+          <span className="ws-card-go">Megnyitás →</span>
+        </div>
+        <h2 className="h3" style={{ margin: 0 }}>{w.name}</h2>
+        <p className="muted" style={{ margin: 0, fontSize: 14 }}>{w.dateLabel} · {w.timeLabel}<br />{w.venue}</p>
+        <div className="ws-card-seats">
+          <span><b>{s.seated}</b> / {w.seats} hely foglalt</span>
+          <span className="ws-seats" aria-hidden="true">{Array.from({ length: w.seats }, (_, i) => <i key={i} className={i < s.seated ? 'on' : ''} />)}</span>
+        </div>
+        <dl className="ws-card-nums">
+          <div><dt>Bevétel</dt><dd>{formatMoney(s.revenue)}</dd></div>
+          <div><dt>Várólista</dt><dd>{s.waitlist}</dd></div>
+          <div><dt>Nem fizetett</dt><dd className={s.unpaid ? 'warn' : ''}>{s.unpaid}</dd></div>
+        </dl>
+        {!s.past && <span className="muted ws-card-price">Jelenlegi ár: {price.label}{price.early ? ` · early bird ${w.earlyUntilLabel}` : ''}</span>}
+      </Link>
+    );
+  };
 
   return (
     <div className="page adm">
       <header className="adm-head">
         <div className="stack" style={gap('6px')}>
-          <span className="eyebrow">Workshop</span>
-          <h1 className="h2" style={{ margin: 0 }}>{KOSTOLO.name}</h1>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>
-            {KOSTOLO.dateLabel} · {KOSTOLO.timeLabel} · {KOSTOLO.venue}{daysLeft > 0 ? ` · még ${daysLeft} nap` : daysLeft === 0 ? ' · ma' : ' · lezajlott'}
-          </p>
-        </div>
-        <div className="ord-head-act">
-          {seated.length > 0 && <a className="btn light sm" href={bcc(seated)}>E-mail a résztvevőknek</a>}
-          <a className="btn light sm" href="/claude-kostolo" target="_blank" rel="noreferrer">Oldal ↗</a>
+          <span className="eyebrow">Érdeklődők</span>
+          <h1 className="h2" style={{ margin: 0 }}>Workshopok</h1>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Élő, helyszíni alkalmak. Kattints egy workshopra a résztvevőkért, a várólistáért és az étkezési igényekért.</p>
         </div>
       </header>
 
-      <section className="adm-kpis">
-        <div className="adm-kpi">
-          <span className="label">Foglalt hely</span>
-          <span className="value">{seated.length} / {KOSTOLO.seats}</span>
-          <span className="ws-seats" aria-hidden="true">{Array.from({ length: KOSTOLO.seats }, (_, i) => <i key={i} className={i < seated.length ? 'on' : ''} />)}</span>
-          <span className="adm-kpi-sub">{free ? `${free} szabad hely` : 'Megtelt – az új jelentkezők várólistára kerülnek'}</span>
-        </div>
-        <div className="adm-kpi">
-          <span className="label">Bevétel</span>
-          <span className="value">{formatMoney(revenue)}</span>
-          <span className="adm-kpi-sub">Most: {price.label}{price.early ? ` (early bird ${KOSTOLO.earlyUntilLabel}, utána ${price.fullLabel})` : ''}</span>
-        </div>
-        <div className="adm-kpi">
-          <span className="label">Várólista</span>
-          <span className="value">{waitlist.length}</span>
-          <span className="adm-kpi-sub">{waitlist.length ? 'Ha felszabadul hely, nekik szólj először' : 'Még senki'}</span>
-        </div>
-        <div className="adm-kpi">
-          <span className="label">Nem fizetett</span>
-          <span className="value">{unpaid.length}</span>
-          <span className="adm-kpi-sub">{unpaid.length ? 'Elkezdte, de nem fizetett – érdemes rájuk írni' : 'Senki nem akadt el a fizetésnél'}</span>
-        </div>
+      <section className="stack" style={gap('12px')}>
+        <h2 className="adm-side-label ws-sec">Meghirdetett · {upcoming.length}</h2>
+        {upcoming.length ? <div className="ws-cards">{upcoming.map(card)}</div> : <p className="muted" style={{ margin: 0 }}>Most nincs meghirdetett workshop.</p>}
       </section>
 
-      <section className="card stack" style={gap('14px')}>
-        <div className="row between">
-          <h2 className="h3" style={{ margin: 0 }}>Résztvevők <span className="muted adm-small">· {seated.length} fő</span></h2>
-        </div>
-        {seated.length ? table(seated, { seat: 'take', showTask: true }) : <p className="muted" style={{ margin: 0 }}>Még nincs befizetett hely.</p>}
-        {diets.length > 0 && (
-          <div className="ws-diets">
-            <b>Étkezési igények a helyszínnek ({diets.length}):</b>
-            <ul>{diets.map((e) => <li key={e.id}>{e.name}: {e.diet}</li>)}</ul>
-          </div>
-        )}
-      </section>
-
-      {waitlist.length > 0 && (
-        <section className="card stack" style={gap('14px')}>
-          <div className="row between">
-            <h2 className="h3" style={{ margin: 0 }}>Várólista <span className="muted adm-small">· jelentkezési sorrendben</span></h2>
-            <a className="adm-more" href={bcc(waitlist)}>E-mail mindegyiküknek →</a>
-          </div>
-          {table(waitlist, { seat: 'give' })}
-        </section>
-      )}
-
-      {unpaid.length > 0 && (
-        <section className="card stack" style={gap('14px')}>
-          <div className="row between">
-            <h2 className="h3" style={{ margin: 0 }}>Nem fizetett <span className="muted adm-small">· a fizetési oldalig eljutott, de nem fizetett</span></h2>
-            <a className="adm-more" href={bcc(unpaid)}>E-mail mindegyiküknek →</a>
-          </div>
-          {table(unpaid, { seat: 'give' })}
+      {past.length > 0 && (
+        <section className="stack" style={gap('12px')}>
+          <h2 className="adm-side-label ws-sec">Korábbi workshopok · {past.length}</h2>
+          <div className="ws-cards">{past.map(card)}</div>
         </section>
       )}
     </div>

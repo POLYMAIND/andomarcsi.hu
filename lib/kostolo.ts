@@ -2,6 +2,8 @@
 // Az alkalom adatai egy helyen – az oldal, a jelentkezési végpont és az admin innen veszi.
 export const KOSTOLO = {
   program: 'kostolo', // company_inquiries.program értéke (az /admin/workshop oldal listázza)
+  slug: 'claude-kostolo', // admin: /admin/workshop/claude-kostolo
+  path: '/claude-kostolo',
   name: 'Claude-kóstoló',
   startsAt: '2027-01-12T09:00:00+01:00',
   endsAt: '2027-01-12T13:00:00+01:00',

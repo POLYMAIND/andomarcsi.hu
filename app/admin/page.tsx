@@ -5,7 +5,8 @@ import { SalesChart, type SalesDay } from '@/components/SalesChart';
 import { requireAdmin } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
 import { ACADEMY_PRICES } from '@/lib/polyakademia';
-import { KOSTOLO, parseKostoloEntry } from '@/lib/kostolo';
+import { parseKostoloEntry } from '@/lib/kostolo';
+import { WORKSHOP_PROGRAMS, WORKSHOPS, workshopByProgram } from '@/lib/workshops';
 import { formatDate, formatHuf, formatMoney } from '@/lib/format';
 import { courseStatus, soonLabel, withStartAll, type Course, type Lesson } from '@/lib/types';
 
@@ -89,9 +90,9 @@ export default async function AdminPage() {
     supabase.from('course_waitlist').select('created_at, email, name, course_id').gte('created_at', since(60)).order('created_at', { ascending: false }),
     supabase.from('free_resources').select('id, title'),
   ]);
-  // A Claude-kóstoló (workshop) jelentkezései ugyanabban a táblában vannak, mint a vállalati ajánlatkérések – itt szétválnak.
-  const workshop = (inquiries ?? []).filter((e) => e.program === KOSTOLO.program);
-  const companies = (inquiries ?? []).filter((e) => e.program !== KOSTOLO.program);
+  // A workshopok (pl. Claude-kóstoló) jelentkezései ugyanabban a táblában vannak, mint a vállalati ajánlatkérések – itt szétválnak.
+  const workshop = (inquiries ?? []).filter((e) => WORKSHOP_PROGRAMS.includes(e.program));
+  const companies = (inquiries ?? []).filter((e) => !WORKSHOP_PROGRAMS.includes(e.program));
 
   const courses = withStartAll(rawCourses);
   const now = Date.now();
@@ -161,11 +162,11 @@ export default async function AdminPage() {
     top.push({ id: 'mentor', title: 'Mentorprogram', n, sum: n * ACADEMY_PRICES.mentor });
     top.sort((a, b) => b.sum - a.sum);
   }
-  const ws90 = workshop.filter((e) => inWin(e.created_at, 0, 90)).map((e) => parseKostoloEntry(e.message, e.handled_at)).filter((k) => k.status === 'paid');
-  if (ws90.length) {
-    top.push({ id: 'workshop', title: KOSTOLO.name, n: ws90.length, sum: ws90.reduce((s, k) => s + (k.amount ?? 0), 0) });
-    top.sort((a, b) => b.sum - a.sum);
+  for (const w of WORKSHOPS) {
+    const paidWs = workshop.filter((e) => e.program === w.program && inWin(e.created_at, 0, 90)).map((e) => parseKostoloEntry(e.message, e.handled_at)).filter((k) => k.status === 'paid');
+    if (paidWs.length) top.push({ id: `workshop-${w.slug}`, title: w.name, n: paidWs.length, sum: paidWs.reduce((s, k) => s + (k.amount ?? 0), 0) });
   }
+  top.sort((a, b) => b.sum - a.sum);
   const topMax = Math.max(1, ...top.map((t) => t.sum));
 
   // ── Leckék, heti ritmus
@@ -203,8 +204,9 @@ export default async function AdminPage() {
     ...(mentors ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'mentor' as const, who: e.name, what: e.business.startsWith('[FIZETVE') ? 'megvette a mentorprogramot' : 'jelentkezett', href: '/admin/mentor' })),
     ...workshop.slice(0, 10).map((e) => {
       const k = parseKostoloEntry(e.message, e.handled_at);
-      const what = k.status === 'paid' ? `helyet foglalt (${KOSTOLO.name})` : k.status === 'waitlist' ? 'várólistára került' : k.status === 'confirmed' ? 'helyet kapott' : 'jelentkezett, de nem fizetett';
-      return { at: e.created_at, kind: 'workshop' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what, amount: k.status === 'paid' ? (k.amount ?? undefined) : undefined, href: '/admin/workshop' };
+      const w = workshopByProgram(e.program);
+      const what = `${k.status === 'paid' ? 'helyet foglalt' : k.status === 'waitlist' ? 'várólistára került' : k.status === 'confirmed' ? 'helyet kapott' : 'jelentkezett, de nem fizetett'} · ${w?.name ?? 'workshop'}`;
+      return { at: e.created_at, kind: 'workshop' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what, amount: k.status === 'paid' ? (k.amount ?? undefined) : undefined, href: w ? `/admin/workshop/${w.slug}` : '/admin/workshop' };
     }),
     ...companies.slice(0, 10).map((e) => ({ at: e.created_at, kind: 'ceges' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what: e.program === 'workshop' ? 'céges workshop' : e.program === 'bevezetes' ? 'bevezetési program' : 'jelentkezés', href: '/admin/ceges' })),
     ...(news ?? []).slice(0, 10).map((e) => ({ at: e.created_at, kind: 'news' as const, who: e.name || e.email, what: 'feliratkozott', href: '/admin/hirlevel' })),

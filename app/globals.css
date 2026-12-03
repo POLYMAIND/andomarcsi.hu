@@ -1517,3 +1517,26 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 .ws-diets { background: var(--paper); border-radius: 14px; padding: 14px 18px; font-size: 14px; }
 .ws-diets ul { margin: 6px 0 0; padding-left: 18px; }
 .adm-chip.k-workshop { background: var(--sale); color: #fff; }
+
+/* Admin · Workshopok listája */
+.ws-sec { margin: 0; padding: 0 8px; }
+.ws-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.ws-card { background: var(--card); border-radius: 22px; padding: 22px 24px; display: flex; flex-direction: column; gap: 12px; color: var(--ink); text-decoration: none; border: 1px solid transparent; transition: border-color .15s, transform .15s; }
+.ws-card:hover { border-color: var(--line); transform: translateY(-1px); }
+.ws-card.past { opacity: .7; }
+.ws-card-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ws-when { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: #e3f1e6; color: #1f6b35; }
+.ws-when.full { background: var(--ink); color: #fff; }
+.ws-when.past { background: var(--paper); color: var(--muted); }
+.ws-card-go { font-size: 13px; color: var(--muted); }
+.ws-card:hover .ws-card-go { color: var(--ink); }
+.ws-card-seats { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.ws-card-seats .ws-seats { max-width: none; }
+.ws-card-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.ws-card-nums div { min-width: 0; }
+.ws-card-nums dt { font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.ws-card-nums dd { margin: 4px 0 0; font-family: var(--display); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ws-card-nums dd.warn { color: var(--sale); }
+.ws-card-price { font-size: 12.5px; }
+.ws-back { text-decoration: none; }
+.ws-back:hover { text-decoration: underline; }
