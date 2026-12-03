@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
 import { formatMoney } from '@/lib/format';
+import { SeatBar } from '@/components/SeatBar';
 import { parseKostoloEntry } from '@/lib/kostolo';
-import { WORKSHOP_PROGRAMS, WORKSHOPS, workshopPrice, type Workshop } from '@/lib/workshops';
+import { loadWorkshops, seatTone, workshopPrice, type Workshop } from '@/lib/workshops';
 
 export const metadata: Metadata = { title: 'Workshopok' };
 
@@ -14,7 +15,8 @@ const DAY = 864e5;
 
 export default async function WorkshopsPage() {
   const { supabase } = await requireAdmin();
-  const { data } = await supabase.from('company_inquiries').select('program, email, message, handled_at').in('program', WORKSHOP_PROGRAMS).returns<Row[]>();
+  const WORKSHOPS = await loadWorkshops({ drafts: true });
+  const { data } = await supabase.from('company_inquiries').select('program, email, message, handled_at').in('program', WORKSHOPS.map((w) => w.program)).returns<Row[]>();
   const now = Date.now();
 
   const stats = (w: Workshop) => {
@@ -39,19 +41,23 @@ export default async function WorkshopsPage() {
   const card = ({ w, s }: (typeof list)[number]) => {
     const price = workshopPrice(w);
     const full = s.seated >= w.seats;
+    const tone = seatTone(s.seated, w);
     return (
       <Link key={w.slug} href={`/admin/workshop/${w.slug}`} className={`ws-card${s.past ? ' past' : ''}`}>
         <div className="ws-card-top">
-          <span className={`ws-when${s.past ? ' past' : full ? ' full' : ''}`}>
-            {s.past ? 'Lezajlott' : s.daysLeft <= 0 ? 'Ma' : `${s.daysLeft} nap múlva`}{!s.past && full ? ' · megtelt' : ''}
+          <span className="ws-chips">
+            <span className={`ws-when${s.past ? ' past' : full ? ' full' : ''}`}>
+              {s.past ? 'Lezajlott' : s.daysLeft <= 0 ? 'Ma' : `${s.daysLeft} nap múlva`}{!s.past && full ? ' · megtelt' : ''}
+            </span>
+            {!w.published && <span className="ws-when draft">Vázlat · nem látható</span>}
           </span>
           <span className="ws-card-go">Megnyitás →</span>
         </div>
         <h2 className="h3" style={{ margin: 0 }}>{w.name}</h2>
         <p className="muted" style={{ margin: 0, fontSize: 14 }}>{w.dateLabel} · {w.timeLabel}<br />{w.venue}</p>
-        <div className="ws-card-seats">
-          <span><b>{s.seated}</b> / {w.seats} hely foglalt</span>
-          <span className="ws-seats" aria-hidden="true">{Array.from({ length: w.seats }, (_, i) => <i key={i} className={i < s.seated ? 'on' : ''} />)}</span>
+        <div className={`ws-card-seats t-${tone}`}>
+          <span><b>{s.seated}</b> / {w.seats} hely foglalt · <span className="ws-go">{tone === 'go' ? 'Indul' : `Még ${w.minSeats - s.seated} fő kell az induláshoz`}</span></span>
+          <SeatBar seats={w.seats} seated={s.seated} min={w.minSeats} />
         </div>
         <dl className="ws-card-nums">
           <div><dt>Bevétel</dt><dd>{formatMoney(s.revenue)}</dd></div>
@@ -71,6 +77,7 @@ export default async function WorkshopsPage() {
           <h1 className="h2" style={{ margin: 0 }}>Workshopok</h1>
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>Élő, helyszíni alkalmak. Kattints egy workshopra a résztvevőkért, a várólistáért és az étkezési igényekért.</p>
         </div>
+        <Link href="/admin/workshop/uj" className="btn sm">+ Új workshop</Link>
       </header>
 
       <section className="stack" style={gap('12px')}>

@@ -172,7 +172,9 @@ export async function invoiceForCheckout(session: Stripe.Checkout.Session, opts?
     userId: opts?.userId ?? session.metadata?.user_id ?? session.client_reference_id ?? null,
     customer: customerFromStripe({ name: d?.business_name || d?.name, email: d?.email ?? session.customer_email, address: d?.address, tax_ids: d?.tax_ids }),
     amountHuf: Math.round((session.amount_total ?? 0) / 100),
-    description: session.metadata?.plan === 'kostolo'
+    description: session.metadata?.plan === 'workshop'
+      ? `${session.metadata.workshop_name || 'Élő workshop'} – élő workshop részvételi díja (szolgáltatás)`
+      : session.metadata?.plan === 'kostolo'
       ? `Claude-kóstoló – élő workshop részvételi díja, ${KOSTOLO.dateLabel.split(',')[0]} (szolgáltatás)`
       : session.metadata?.plan === 'mentor'
       ? 'PolySuli mentorprogram – 10 online konzultációs óra (szolgáltatás)'

@@ -2,10 +2,11 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/config';
 import { publicCourses } from '@/lib/public-catalog';
 import { publicResources } from '@/lib/resources';
+import { loadWorkshops } from '@/lib/workshops';
 
 // Google Search Console: https://www.andormarcsi.hu/sitemap.xml
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [courses, resources] = await Promise.all([publicCourses(), publicResources().catch(() => [])]);
+  const [courses, resources, workshops] = await Promise.all([publicCourses(), publicResources().catch(() => []), loadWorkshops().catch(() => [])]);
   const now = new Date();
   const page = (path: string, priority: number, changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']) => ({
     url: `${SITE_URL}${path}`,
@@ -25,6 +26,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/ingyenes/claude-dashboard-motion', 0.7, 'monthly'),
     ...courses.map((c) => page(`/kurzusok/${c.slug}`, 0.8, 'weekly')),
     ...resources.map((r) => page(`/ingyenes/${r.slug}`, 0.6, 'monthly')),
+    // az adminban meghirdetett, még nem lezajlott workshopok (a Claude-kóstoló fent szerepel)
+    ...workshops.filter((w) => w.source === 'db' && Date.parse(w.endsAt) > now.getTime()).map((w) => page(w.path, 0.7, 'weekly')),
     page('/aszf', 0.2, 'yearly'),
     page('/adatvedelem', 0.2, 'yearly'),
     page('/impresszum', 0.2, 'yearly'),

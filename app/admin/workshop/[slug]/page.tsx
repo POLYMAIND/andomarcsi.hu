@@ -5,13 +5,14 @@ import { requireAdmin } from '@/lib/auth';
 import { formatDate, formatMoney } from '@/lib/format';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { parseKostoloEntry, type KostoloEntry, type KostoloStatus } from '@/lib/kostolo';
-import { workshopBySlug, workshopPrice } from '@/lib/workshops';
+import { SeatBar } from '@/components/SeatBar';
+import { loadWorkshop, seatTone, workshopPrice } from '@/lib/workshops';
 import { deleteEntry, toggleSeat } from '../actions';
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ mentve?: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const w = workshopBySlug((await params).slug);
+  const w = await loadWorkshop({ slug: (await params).slug }, { drafts: true });
   return { title: w ? `Workshop · ${w.name}` : 'Workshop' };
 }
 
@@ -27,11 +28,12 @@ const STATUS: Record<KostoloStatus, string> = {
   released: 'Fizetett, hely visszavonva',
 };
 
-export default async function WorkshopDetailPage({ params }: Props) {
-  const { slug } = await params;
+export default async function WorkshopDetailPage({ params, searchParams }: Props) {
+  const [{ slug }, { mentve }] = await Promise.all([params, searchParams]);
   const { supabase } = await requireAdmin();
-  const w = workshopBySlug(slug);
+  const w = await loadWorkshop({ slug }, { drafts: true });
   if (!w) notFound();
+  const isKostolo = w.source === 'code';
   const { data } = await supabase
     .from('company_inquiries')
     .select('id, name, company, email, message, created_at, handled_at')
@@ -56,7 +58,7 @@ export default async function WorkshopDetailPage({ params }: Props) {
     <div className="table-wrap">
       <table className="table vb-table ws-table">
         <thead>
-          <tr><th>Jelentkező</th><th>Elérhetőség</th><th>Claude-fiók · étkezés</th>{opts.showTask && <th>Heti nyűg</th>}<th>Állapot</th><th aria-label="Műveletek" /></tr>
+          <tr><th>Jelentkező</th><th>Elérhetőség</th><th>{isKostolo ? 'Claude-fiók · étkezés' : 'Étkezés'}</th>{opts.showTask && <th>{isKostolo ? 'Heti nyűg' : 'Megjegyzés'}</th>}<th>Állapot</th><th aria-label="Műveletek" /></tr>
         </thead>
         <tbody>
           {rows.map((e) => (
@@ -66,7 +68,7 @@ export default async function WorkshopDetailPage({ params }: Props) {
                 <a href={`mailto:${e.email}?subject=${encodeURIComponent(w.name)}`}>{e.email}</a>
                 {e.phone && <a href={`tel:${e.phone}`} className="muted">{e.phone}</a>}
               </td>
-              <td className="vb-who"><span>{e.account || '—'}</span>{e.diet && <span className="ws-diet">🍽 {e.diet}</span>}</td>
+              <td className="vb-who">{isKostolo && <span>{e.account || '—'}</span>}{e.diet ? <span className="ws-diet">🍽 {e.diet}</span> : !isKostolo && <span className="muted">—</span>}</td>
               {opts.showTask && <td className="ws-task">{e.task || <span className="muted">—</span>}</td>}
               <td><span className={`ws-st s-${e.status}`}>{STATUS[e.status]}</span>{e.amount ? <span className="ws-amt">{formatMoney(e.amount)}</span> : null}</td>
               <td className="ws-act">
@@ -99,21 +101,26 @@ export default async function WorkshopDetailPage({ params }: Props) {
         <div className="stack" style={gap('6px')}>
           <Link href="/admin/workshop" className="eyebrow ws-back">← Workshopok</Link>
           <h1 className="h2" style={{ margin: 0 }}>{w.name}</h1>
+          {!w.published && <span className="ws-when draft" style={{ alignSelf: 'flex-start' }}>Vázlat · a nyilvános oldal még nem látható</span>}
           <p className="muted" style={{ margin: 0, fontSize: 14 }}>
             {w.dateLabel} · {w.timeLabel} · {w.venue}{daysLeft > 0 ? ` · még ${daysLeft} nap` : daysLeft === 0 ? ' · ma' : ' · lezajlott'}
           </p>
         </div>
         <div className="ord-head-act">
           {seated.length > 0 && <a className="btn light sm" href={bcc(seated)}>E-mail a résztvevőknek</a>}
-          <a className="btn light sm" href="/claude-kostolo" target="_blank" rel="noreferrer">Oldal ↗</a>
+          {w.source === 'db' && <Link className="btn light sm" href={`/admin/workshop/${w.slug}/szerkesztes`}>Szerkesztés</Link>}
+          <a className="btn light sm" href={w.path} target="_blank" rel="noreferrer">{w.published ? 'Oldal ↗' : 'Előnézet ↗'}</a>
         </div>
       </header>
+
+      {mentve && <div className="notice ok">Elmentve.{w.published ? ` A nyilvános oldal: andormarcsi.hu${w.path}` : ' A workshop még vázlat: pipáld be a „Megjelenik az oldalon” mezőt, ha élesíteni szeretnéd.'}</div>}
 
       <section className="adm-kpis">
         <div className="adm-kpi">
           <span className="label">Foglalt hely</span>
           <span className="value">{seated.length} / {w.seats}</span>
-          <span className="ws-seats" aria-hidden="true">{Array.from({ length: w.seats }, (_, i) => <i key={i} className={i < seated.length ? 'on' : ''} />)}</span>
+          <SeatBar seats={w.seats} seated={seated.length} min={w.minSeats} />
+          <span className={`ws-go t-${seatTone(seated.length, w)}`}>{seated.length >= w.minSeats ? `Indul (${w.minSeats} főtől)` : `Még ${w.minSeats - seated.length} fő kell az induláshoz`}</span>
           <span className="adm-kpi-sub">{free ? `${free} szabad hely` : 'Megtelt – az új jelentkezők várólistára kerülnek'}</span>
         </div>
         <div className="adm-kpi">

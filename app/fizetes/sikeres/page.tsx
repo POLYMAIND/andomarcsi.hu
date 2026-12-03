@@ -7,6 +7,7 @@ import { fulfillCheckoutSession } from '@/lib/fulfillment';
 import { guestEmail, isGuestSession } from '@/lib/guest-checkout';
 import { stripe } from '@/lib/stripe';
 import { KOSTOLO } from '@/lib/kostolo';
+import { loadWorkshop } from '@/lib/workshops';
 import { createAdminClient } from '@/lib/supabase/server';
 import { withStart } from '@/lib/types';
 
@@ -21,6 +22,7 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
   let isSub = false;
   let mentor = false;
   let kostolo = false;
+  let workshop: { name: string; path: string; when: string } | null = null;
   let preorder = false;
   let pocket = false;
   let purchaseValue = 0;
@@ -35,9 +37,14 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
       if (guest) guestMail = guestEmail(session);
       mentor = session.metadata?.plan === 'mentor';
       kostolo = session.metadata?.plan === 'kostolo';
-      if (((user && owner === user.id) || guest || mentor || kostolo) && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required' || session.status === 'complete')) {
+      const isWorkshop = session.metadata?.plan === 'workshop';
+      if (((user && owner === user.id) || guest || mentor || kostolo || isWorkshop) && (session.payment_status === 'paid' || session.payment_status === 'no_payment_required' || session.status === 'complete')) {
         await fulfillCheckoutSession(session);
         ok = true;
+        if (isWorkshop && session.metadata?.workshop_id) {
+          const w = await loadWorkshop({ id: session.metadata.workshop_id }, { drafts: true });
+          workshop = w ? { name: w.name, path: w.path, when: `${w.dateLabel}, ${w.timeLabel} · ${w.venue}` } : { name: session.metadata.workshop_name ?? 'workshop', path: '/', when: '' };
+        }
         isSub = session.mode === 'subscription';
         // A Stripe a HUF-ot fillérben adja vissza (lásd hufToStripe).
         purchaseValue = (session.amount_total ?? 0) / 100;
@@ -67,7 +74,13 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
               once={session_id}
             />
             <div className="eyebrow">Sikeres fizetés</div>
-            {kostolo ? (
+            {workshop ? (
+              <>
+                <h1 className="h2">Megvan a helyed! 🎉</h1>
+                <p className="lead">Köszönöm! A helyed végleges a(z) {workshop.name} workshopon{workshop.when ? ` (${workshop.when})` : ''}. Küldtem egy visszaigazoló e-mailt a részletekkel, a számlát külön levélben kapod.</p>
+                <div className="row"><Link href={workshop.path} className="btn">Vissza a workshop oldalára</Link></div>
+              </>
+            ) : kostolo ? (
               <>
                 <h1 className="h2">Megvan a helyed a Claude-kóstolón! 🍕</h1>
                 <p className="lead">Köszönöm! Küldtem egy visszaigazoló e-mailt a részletekkel, a számlát külön levélben kapod. {KOSTOLO.dateOn[0].toUpperCase() + KOSTOLO.dateOn.slice(1)} {KOSTOLO.arrival}-től várlak a Pizzabarban.</p>

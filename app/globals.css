@@ -1437,7 +1437,7 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 .ord-kind { display: inline-block !important; width: fit-content; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; margin-bottom: 4px; background: var(--paper); color: var(--muted); }
 .ord-kind.k-course { background: var(--ink); color: #fff; }
 .ord-kind.k-subscription { background: #fdebe5; color: var(--rose); }
-.ord-kind.k-mentor, .ord-kind.k-kostolo { background: var(--amber); color: #fff; }
+.ord-kind.k-mentor, .ord-kind.k-kostolo, .ord-kind.k-workshop { background: var(--amber); color: #fff; }
 .ord-refund { font-size: 12px; font-weight: 500; color: var(--sale); margin-top: 2px; }
 .ord-refunded td { opacity: .6; }
 .ord-table .vb-act > * { display: block; }
@@ -1502,8 +1502,13 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 
 /* Admin · Workshop (Claude-kóstoló) */
 .ws-seats { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; max-width: 220px; }
-.ws-seats i { height: 8px; border-radius: 3px; background: var(--paper); }
-.ws-seats i.on { background: var(--sale, #c8603a); }
+.ws-seats i { height: 8px; border-radius: 3px; background: var(--paper); position: relative; }
+.ws-seats.t-low i.on { background: #e8892b; }
+.ws-seats.t-go i.on { background: #2f9e55; }
+.ws-seats i.min::after { content: ''; position: absolute; right: -2.5px; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--ink); opacity: .35; }
+.ws-go { font-weight: 600; }
+.t-low .ws-go, .ws-go.t-low { color: #b8650f; }
+.t-go .ws-go, .ws-go.t-go { color: #1f6b35; }
 .ws-st { display: inline-block; font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: var(--paper); color: var(--muted); white-space: nowrap; }
 .ws-st.s-paid { background: #e3f1e6; color: #1f6b35; }
 .ws-st.s-confirmed { background: var(--ink); color: #fff; }
@@ -1528,7 +1533,9 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 .ws-when { font-family: var(--mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: #e3f1e6; color: #1f6b35; }
 .ws-when.full { background: var(--ink); color: #fff; }
 .ws-when.past { background: var(--paper); color: var(--muted); }
-.ws-card-go { font-size: 13px; color: var(--muted); }
+.ws-when.draft { background: #fdf0d8; color: #8a5a00; }
+.ws-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ws-card-go { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .ws-card:hover .ws-card-go { color: var(--ink); }
 .ws-card-seats { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .ws-card-seats .ws-seats { max-width: none; }
@@ -1540,3 +1547,8 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 .ws-card-price { font-size: 12.5px; }
 .ws-back { text-decoration: none; }
 .ws-back:hover { text-decoration: underline; }
+.ws-delete { padding: 0 8px; font-size: 13px; }
+
+/* Adminban meghirdetett workshop nyilvános oldala (/workshop/<slug>) */
+.ws-hero-title { font-size: clamp(40px, 6.4vw, 104px); text-wrap: balance; }
+.ws-preview { position: sticky; top: 0; z-index: 50; background: #fdf0d8; color: #6b4600; text-align: center; font-size: 14px; padding: 10px 16px; }

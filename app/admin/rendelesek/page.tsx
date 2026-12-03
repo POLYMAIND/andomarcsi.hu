@@ -24,6 +24,7 @@ const KINDS: { key: '' | OrderKind; label: string }[] = [
   { key: 'subscription', label: 'Előfizetés' },
   { key: 'mentor', label: 'Mentorprogram' },
   { key: 'kostolo', label: 'Claude-kóstoló' },
+  { key: 'workshop', label: 'Workshop' },
 ];
 const bpDay = (d: string | Date) => new Date(d).toLocaleDateString('sv-SE', { timeZone: TZ });
 const validDay = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : '');
@@ -79,7 +80,7 @@ export default async function OrdersPage({ searchParams }: Props) {
         <div className="stack" style={gap('6px')}>
           <span className="eyebrow">Bevétel</span>
           <h1 className="h2" style={{ margin: 0 }}>Rendelések</h1>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Minden sikeres fizetés a Stripe-ból: kurzus, előfizetés, mentorprogram, Claude-kóstoló.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Minden sikeres fizetés a Stripe-ból: kurzus, előfizetés, mentorprogram, workshopok.</p>
         </div>
         <div className="ord-head-act">
           <form action={refreshOrders} className="ord-refresh">

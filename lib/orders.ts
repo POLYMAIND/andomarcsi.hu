@@ -8,12 +8,13 @@ import { createAdminClient } from '@/lib/supabase/server';
 // Egyszeri fizetés: Checkout Session (mode: payment) – kurzus, csomag, mentorprogram, Claude-kóstoló.
 // Előfizetés: a Stripe számlái (invoice, status: paid) – az első és minden havi terhelés.
 
-export type OrderKind = 'course' | 'subscription' | 'mentor' | 'kostolo' | 'other';
+export type OrderKind = 'course' | 'subscription' | 'mentor' | 'kostolo' | 'workshop' | 'other';
 export const ORDER_KIND_LABEL: Record<OrderKind, string> = {
   course: 'Kurzus',
   subscription: 'Előfizetés',
   mentor: 'Mentorprogram',
   kostolo: 'Claude-kóstoló',
+  workshop: 'Workshop',
   other: 'Egyéb',
 };
 
@@ -76,7 +77,7 @@ async function fetchOrders(): Promise<Order[]> {
   for (const cs of sessions) {
     if (cs.mode !== 'payment' || cs.payment_status !== 'paid' || !(cs.amount_total && cs.amount_total > 0)) continue;
     const plan = cs.metadata?.plan;
-    const kind: OrderKind = plan === 'mentor' ? 'mentor' : plan === 'kostolo' ? 'kostolo' : plan === 'course' || cs.metadata?.course_id ? 'course' : 'other';
+    const kind: OrderKind = plan === 'mentor' ? 'mentor' : plan === 'kostolo' ? 'kostolo' : plan === 'workshop' ? 'workshop' : plan === 'course' || cs.metadata?.course_id ? 'course' : 'other';
     const pi = typeof cs.payment_intent === 'object' ? cs.payment_intent : null;
     const charge = pi && typeof pi.latest_charge === 'object' ? pi.latest_charge : null;
     const d = cs.customer_details;
@@ -87,7 +88,7 @@ async function fetchOrders(): Promise<Order[]> {
       name: d?.name ?? '',
       email: d?.email ?? cs.customer_email ?? '',
       company: d?.business_name ?? '',
-      item: kind === 'course' ? courseTitle.get(cs.metadata?.course_id ?? '') ?? 'Kurzus' : kind === 'mentor' ? 'Mentorprogram – 10 online óra' : kind === 'kostolo' ? 'Claude-kóstoló – részvételi díj' : 'Egyszeri fizetés',
+      item: kind === 'course' ? courseTitle.get(cs.metadata?.course_id ?? '') ?? 'Kurzus' : kind === 'mentor' ? 'Mentorprogram – 10 online óra' : kind === 'kostolo' ? 'Claude-kóstoló – részvételi díj' : kind === 'workshop' ? `${cs.metadata?.workshop_name || 'Workshop'} – részvételi díj` : 'Egyszeri fizetés',
       amount: Math.round(cs.amount_total / 100),
       refunded: Math.round((charge?.amount_refunded ?? 0) / 100),
       ...inv(cs.id),

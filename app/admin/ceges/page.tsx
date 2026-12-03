@@ -4,7 +4,7 @@ import { formatDate } from '@/lib/format';
 import { ConfirmButton } from '@/components/ConfirmButton';
 import { deleteEntry, toggleHandled } from './actions';
 import { programLabel } from '@/lib/ceges';
-import { WORKSHOP_PROGRAMS_IN } from '@/lib/workshops';
+import { WORKSHOP_CODE_PROGRAMS_IN, WORKSHOP_DB_PREFIX } from '@/lib/workshops';
 
 export const metadata: Metadata = { title: 'Vállalati jelentkezések' };
 
@@ -12,7 +12,7 @@ type Row = { id: string; program: string; name: string; company: string; email: 
 
 export default async function CompanyInquiriesPage() {
   const { supabase } = await requireAdmin();
-  const { data } = await supabase.from('company_inquiries').select('id, program, name, company, email, team_size, message, created_at, handled_at').not('program', 'in', WORKSHOP_PROGRAMS_IN).order('created_at', { ascending: false }).returns<Row[]>();
+  const { data } = await supabase.from('company_inquiries').select('id, program, name, company, email, team_size, message, created_at, handled_at').not('program', 'in', WORKSHOP_CODE_PROGRAMS_IN).not('program', 'like', `${WORKSHOP_DB_PREFIX}%`).order('created_at', { ascending: false }).returns<Row[]>();
   const rows = data ?? [];
   return (
     <div className="page">

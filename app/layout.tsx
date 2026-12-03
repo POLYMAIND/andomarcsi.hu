@@ -29,7 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <SiteFooter />
           </div>
         </HideOnAdmin>
-        <CookieConsent />
+        <HideOnAdmin>
+          <CookieConsent />
+        </HideOnAdmin>
         <AuthHashRedirect />
       </body>
     </html>

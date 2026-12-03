@@ -6,7 +6,7 @@ import { requireAdmin } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
 import { ACADEMY_PRICES } from '@/lib/polyakademia';
 import { parseKostoloEntry } from '@/lib/kostolo';
-import { WORKSHOP_PROGRAMS, WORKSHOPS, workshopByProgram } from '@/lib/workshops';
+import { isWorkshopProgram, loadWorkshops } from '@/lib/workshops';
 import { formatDate, formatHuf, formatMoney } from '@/lib/format';
 import { courseStatus, soonLabel, withStartAll, type Course, type Lesson } from '@/lib/types';
 
@@ -91,8 +91,10 @@ export default async function AdminPage() {
     supabase.from('free_resources').select('id, title'),
   ]);
   // A workshopok (pl. Claude-kóstoló) jelentkezései ugyanabban a táblában vannak, mint a vállalati ajánlatkérések – itt szétválnak.
-  const workshop = (inquiries ?? []).filter((e) => WORKSHOP_PROGRAMS.includes(e.program));
-  const companies = (inquiries ?? []).filter((e) => !WORKSHOP_PROGRAMS.includes(e.program));
+  const workshop = (inquiries ?? []).filter((e) => isWorkshopProgram(e.program));
+  const companies = (inquiries ?? []).filter((e) => !isWorkshopProgram(e.program));
+  const WORKSHOPS = await loadWorkshops({ drafts: true });
+  const workshopByProgram = (p: string) => WORKSHOPS.find((w) => w.program === p);
 
   const courses = withStartAll(rawCourses);
   const now = Date.now();

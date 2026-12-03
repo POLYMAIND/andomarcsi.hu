@@ -7,6 +7,7 @@ import { COMPANY } from '@/lib/company';
 import { SITE_URL } from '@/lib/config';
 import { sendEmail } from '@/lib/email';
 import { KOSTOLO } from '@/lib/kostolo';
+import { loadWorkshop } from '@/lib/workshops';
 
 // Idempotens: a webhook és a sikeres-fizetés oldal is meghívhatja ugyanarra a sessionre.
 export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
@@ -38,6 +39,42 @@ export async function fulfillCheckoutSession(session: Stripe.Checkout.Session) {
             to: row.email,
             subject: `${KOSTOLO.name}: megvan a helyed`,
             text: `Szia ${row.name}!\n\nMegérkezett a fizetésed (${amount}), a helyed végleges a ${KOSTOLO.name}n. A számlát külön e-mailben kapod.\n\nMikor: ${KOSTOLO.dateLabel}, ${KOSTOLO.timeLabel} (érkezés ${KOSTOLO.arrival}-től)\nHol: ${KOSTOLO.venue}, ${KOSTOLO.venueAddress}\n\nAmit hozz magaddal: laptop töltővel, fizetős Claude-fiók (a Pro elég), három dokumentum a cégedről (árlista, bemutatkozó szöveg, pár korábbi poszt), és egy feladat, ami minden héten viszi az idődet.\n\nA részvétel nem mondható le, de a helyed átruházható: ha mégsem tudsz jönni, küldhetsz magad helyett valakit, csak írd meg előtte a nevét és az e-mail címét.\n\nHa kérdésed van, erre a levélre válaszolva elérsz.\n\nAndor Marcsi\n${COMPANY.email}`,
+          });
+        }
+      }
+    }
+    await invoiceForCheckout(session);
+    return;
+  }
+  // Az adminban meghirdetett workshopok: ugyanúgy, mint a Claude-kóstolónál – fizetés rögzítése, hely foglalása, levelek, számla.
+  if (session.metadata?.plan === 'workshop') {
+    if (session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') return;
+    const id = session.metadata.inquiry_id;
+    const w = session.metadata.workshop_id ? await loadWorkshop({ id: session.metadata.workshop_id }, { drafts: true }) : null;
+    if (id && w) {
+      const { data: row } = await admin.from('company_inquiries').select('name, company, email, message').eq('id', id).eq('program', w.program).maybeSingle();
+      if (row) {
+        const amount = `${Math.round((session.amount_total ?? 0) / 100).toLocaleString('hu-HU')} Ft`;
+        const paidLine = `[FIZETVE ${amount} · ${new Date().toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest' })} · ${session.id}]`;
+        const details = row.message.replace(/^\[Fizetésre indult\]\n?/, '');
+        // A „handled_at IS NULL” feltétel a zár: a webhook és a sikeres-fizetés oldal közül csak az első rögzít és küld levelet.
+        const { data: first } = await admin
+          .from('company_inquiries')
+          .update({ message: `${paidLine}\n${details}`, handled_at: new Date().toISOString() })
+          .eq('id', id)
+          .is('handled_at', null)
+          .select('id');
+        if (first?.length) {
+          const bring = w.bring.split('\n').map((l) => l.trim()).filter(Boolean);
+          await sendEmail({
+            to: COMPANY.email,
+            subject: `${w.name} – befizetett hely: ${row.name}${row.company ? ` · ${row.company}` : ''}`,
+            text: `Új, befizetett helyfoglalás (${w.name}, ${w.dateLabel}).\n\nNév: ${row.name}\nCég: ${row.company || '—'}\nE-mail: ${row.email}\nFizetve: ${amount}\n\n${details || '—'}\n\nA hely automatikusan foglaltra váltott, a számla kiállítása elindult.\nAdmin: ${SITE_URL}/admin/workshop/${w.slug}`,
+          });
+          await sendEmail({
+            to: row.email,
+            subject: `${w.name}: megvan a helyed`,
+            text: `Szia ${row.name}!\n\nMegérkezett a fizetésed (${amount}), a helyed végleges a(z) ${w.name} workshopon. A számlát külön e-mailben kapod.\n\nMikor: ${w.dateLabel}, ${w.timeLabel}${w.arrival ? `, érkezés: ${w.arrival}` : ''}\nHol: ${w.venue}${w.venueAddress ? `, ${w.venueAddress}` : ''}\n${bring.length ? `\nAmit hozz magaddal:\n${bring.map((b) => `– ${b}`).join('\n')}\n` : ''}\nA részvétel nem mondható le, de a helyed átruházható: ha mégsem tudsz jönni, küldhetsz magad helyett valakit, csak írd meg előtte a nevét és az e-mail címét.\n\nHa kérdésed van, erre a levélre válaszolva elérsz.\n\nAndor Marcsi\n${COMPANY.email}`,
           });
         }
       }

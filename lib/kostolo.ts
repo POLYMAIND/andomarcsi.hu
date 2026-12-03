@@ -21,6 +21,7 @@ export const KOSTOLO = {
   earlyUntil: '2026-12-31T22:59:59.000Z',
   earlyUntilLabel: 'december 31-ig',
   seats: 12,
+  minSeats: 5, // ennyi befizetett hellyel indul (az adminban addig narancs a jelölés)
   // Fotók a „Helyszín és menü” blokkhoz (public/kostolo/…). Amíg üres, az oldal jelölt helykitöltőt mutat.
   venuePhoto: '/kostolo/helyszin.webp',
   venueOutsidePhoto: '/kostolo/helyszin-kivul.webp',
@@ -59,6 +60,7 @@ export function parseKostoloEntry(message: string, handledAt: string | null): Ko
     else if (l.startsWith('Claude-fiók: ')) (f.account = l.slice(13)), (inTask = false);
     else if (l.startsWith('Étkezési igény: ')) (f.diet = l.slice(16)), (inTask = false);
     else if (l.startsWith('Heti nyűg: ')) (f.task = l.slice(11)), (inTask = true);
+    else if (l.startsWith('Megjegyzés: ')) (f.task = l.slice(12)), (inTask = true);
     else if (inTask) f.task += `\n${l}`;
   }
   return { status, amount, ...f };

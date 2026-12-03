@@ -1,4 +1,4 @@
-import { WORKSHOP_PROGRAMS_IN } from '@/lib/workshops';
+import { WORKSHOP_CODE_PROGRAMS_IN, WORKSHOP_DB_PREFIX } from '@/lib/workshops';
 import { createClient } from '@/lib/supabase/server';
 import { AdminNavLinks, type AdminNavGroup } from './AdminNavLinks';
 
@@ -7,7 +7,7 @@ export async function AdminNav() {
   const supabase = await createClient();
   const [{ count: mentorOpen }, { count: companyOpen }] = await Promise.all([
     supabase.from('mentor_applications').select('id', { count: 'exact', head: true }).is('handled_at', null),
-    supabase.from('company_inquiries').select('id', { count: 'exact', head: true }).is('handled_at', null).not('program', 'in', WORKSHOP_PROGRAMS_IN),
+    supabase.from('company_inquiries').select('id', { count: 'exact', head: true }).is('handled_at', null).not('program', 'in', WORKSHOP_CODE_PROGRAMS_IN).not('program', 'like', `${WORKSHOP_DB_PREFIX}%`),
   ]);
 
   const groups: AdminNavGroup[] = [
