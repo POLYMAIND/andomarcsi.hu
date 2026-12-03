@@ -444,23 +444,28 @@ async function livePocketOf(slug: string): Promise<string | null> {
   if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
   try {
     return await findLivePocket(slug);
-  } catch {
+  } catch (e) {
+    console.error('[kurzus] zsebkurzus-keresés', slug, e);
     return null;
   }
 }
 
+// A zsebkurzus a tanfolyam nevéből képzett „zseb-<slug>”, vagy a tanfolyamhoz kötött első fizetős zsebcsomag.
 async function findLivePocket(slug: string): Promise<string | null> {
   const admin = createAdminClient();
-  const { data: parent } = await admin.from('courses').select('id').eq('slug', slug).eq('published', false).maybeSingle();
-  if (!parent) return null;
-  // A zsebkurzus a tanfolyam nevéből képzett „zseb-<slug>” (vagy a tanfolyamhoz kötött zsebcsomag).
-  const { data: pockets } = await admin
+  const { data: parent, error } = await admin.from('courses').select('id, published').eq('slug', slug).maybeSingle();
+  if (error) throw error;
+  if (!parent || parent.published) return null;
+  const { data: named } = await admin.from('courses').select('slug').eq('slug', `zseb-${slug}`).eq('published', true).maybeSingle();
+  if (named) return named.slug as string;
+  const { data: bound } = await admin
     .from('courses')
-    .select('slug, pocket_for, sort_order')
+    .select('slug')
+    .eq('pocket_for', parent.id)
     .eq('published', true)
     .gt('price_huf', 0)
-    .or(`slug.eq.zseb-${slug},pocket_for.eq.${parent.id}`)
-    .order('sort_order');
-  const list = (pockets ?? []) as { slug: string }[];
-  return (list.find((p) => p.slug === `zseb-${slug}`) ?? list[0])?.slug ?? null;
+    .order('sort_order')
+    .limit(1)
+    .maybeSingle();
+  return (bound?.slug as string | undefined) ?? null;
 }
