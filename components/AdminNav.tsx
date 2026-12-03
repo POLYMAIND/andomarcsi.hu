@@ -15,6 +15,7 @@ export async function AdminNav() {
     {
       label: 'Bevétel',
       links: [
+        { href: '/admin/celok', label: 'Célok', icon: 'target' },
         { href: '/admin/vasarlok', label: 'Vásárlók', icon: 'buyers' },
         { href: '/admin/elofizetok', label: 'Előfizetők', icon: 'subs' },
         { href: '/admin/szamlak', label: 'Számlák', icon: 'invoice' },
@@ -25,7 +26,7 @@ export async function AdminNav() {
       label: 'Érdeklődők',
       links: [
         { href: '/admin/mentor', label: 'Mentorprogram', icon: 'mentor', badge: mentorOpen ?? 0 },
-        { href: '/admin/ceges', label: 'Vállalati oktatás', icon: 'company', badge: companyOpen ?? 0 },
+        { href: '/admin/ceges', label: 'Vállalati sales', icon: 'company', badge: companyOpen ?? 0 },
         { href: '/admin/workshop', label: 'Workshop', icon: 'workshop' },
         { href: '/admin/hirlevel', label: 'Hírlevél', icon: 'mail' },
         { href: '/admin/letoltesek', label: 'Ingyenes anyagok', icon: 'download' },

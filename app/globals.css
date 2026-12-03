@@ -1517,3 +1517,24 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 .ws-diets { background: var(--paper); border-radius: 14px; padding: 14px 18px; font-size: 14px; }
 .ws-diets ul { margin: 6px 0 0; padding-left: 18px; }
 .adm-chip.k-workshop { background: var(--sale); color: #fff; }
+
+/* ── Célok (/admin/celok) */
+.cel-bar { position: relative; height: 10px; overflow: visible; }
+.cel-bar i { position: absolute; left: 0; top: 0; }
+.cel-bar i.cel-goal { background: oklch(0.90 0.05 68); }
+.cel-bar i.cel-actual { background: var(--ink); }
+.cel-bar .cel-need { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--sale); border-radius: 1px; }
+.cel-month.on { outline: 2px solid var(--amber); }
+.cel-table th.num, .cel-table td.num { text-align: right; white-space: nowrap; }
+.cel-input { width: 88px; padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
+.cel-table td.cel-ok { color: #2f7a4a; font-weight: 600; }
+.cel-table td.cel-low { color: var(--sale); }
+
+/* ── Vállalati sales (/admin/ceges) */
+.deal.s-won, .deal.s-delivered { border-left: 4px solid oklch(0.70 0.12 165); }
+.deal.s-lost { opacity: .7; }
+.deal.s-new { border-left: 4px solid var(--amber); }
+.deal-msg { margin: 0; font-size: 14px; white-space: pre-line; }
+.deal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.deal-grid label, .deal-notes { display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.deal-grid .input, .deal-grid .select, .deal-notes .textarea { padding: 9px 12px; font-size: 14px; text-transform: none; letter-spacing: 0; }
