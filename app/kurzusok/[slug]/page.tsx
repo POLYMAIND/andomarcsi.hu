@@ -453,14 +453,14 @@ async function findLivePocket(slug: string): Promise<string | null> {
   const admin = createAdminClient();
   const { data: parent } = await admin.from('courses').select('id').eq('slug', slug).eq('published', false).maybeSingle();
   if (!parent) return null;
-  const { data: pocket } = await admin
+  // A zsebkurzus a tanfolyam nevéből képzett „zseb-<slug>” (vagy a tanfolyamhoz kötött zsebcsomag).
+  const { data: pockets } = await admin
     .from('courses')
-    .select('slug')
-    .eq('pocket_for', parent.id)
+    .select('slug, pocket_for, sort_order')
     .eq('published', true)
     .gt('price_huf', 0)
-    .order('sort_order')
-    .limit(1)
-    .maybeSingle();
-  return (pocket?.slug as string | undefined) ?? null;
+    .or(`slug.eq.zseb-${slug},pocket_for.eq.${parent.id}`)
+    .order('sort_order');
+  const list = (pockets ?? []) as { slug: string }[];
+  return (list.find((p) => p.slug === `zseb-${slug}`) ?? list[0])?.slug ?? null;
 }

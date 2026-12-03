@@ -1552,3 +1552,39 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 /* Adminban meghirdetett workshop nyilvános oldala (/workshop/<slug>) */
 .ws-hero-title { font-size: clamp(40px, 6.4vw, 104px); text-wrap: balance; }
 .ws-preview { position: sticky; top: 0; z-index: 50; background: #fdf0d8; color: #6b4600; text-align: center; font-size: 14px; padding: 10px 16px; }
+
+/* ── Admin: értékes érdeklődők pipeline-ja (LeadBoard) ── */
+.lb-board { display: grid; grid-template-columns: repeat(5, minmax(200px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 6px; align-items: start; }
+.lb-col { background: var(--paper); border-radius: 18px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 120px; }
+.lb-col-head { display: flex; flex-direction: column; gap: 2px; padding: 2px 4px 6px; border-bottom: 2px solid var(--line); }
+.lb-col-head b { font-size: 14px; }
+.lb-col-head .mono { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+.lb-col.s-uj .lb-col-head { border-color: #e8892b; }
+.lb-col.s-kapcsolat .lb-col-head { border-color: #8a7fd0; }
+.lb-col.s-ajanlat .lb-col-head { border-color: var(--amber); }
+.lb-col.s-nyert .lb-col-head { border-color: #2f9e55; }
+.lb-col.s-elveszett { opacity: .75; }
+.lb-empty { margin: 0; font-size: 13px; color: var(--muted); padding: 4px; }
+.lb-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; min-width: 0; }
+.lb-card.due { border-color: #e8892b; box-shadow: 0 0 0 1px #e8892b inset; }
+.lb-card-top { display: flex; flex-direction: column; gap: 2px; }
+.lb-card-top strong { font-size: 15px; }
+.lb-date { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.lb-co { color: var(--ink-2); }
+.lb-co .pill { padding: 2px 8px; font-size: 11px; }
+.lb-contact { display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.lb-contact a { text-decoration: underline; text-decoration-color: var(--line); }
+.lb-detail summary, .lb-edit summary { cursor: pointer; color: var(--ink-2); }
+.lb-detail p, .lb-detail-one { margin: 4px 0 0; white-space: pre-line; color: var(--ink-3); }
+.lb-detail-one { margin: 0; }
+.lb-facts { display: flex; flex-wrap: wrap; gap: 6px 12px; font-family: var(--mono); font-size: 12px; }
+.lb-facts .faint { color: var(--muted); }
+.lb-overdue { color: #b5541a; font-weight: 600; }
+.lb-note { margin: 0; padding: 8px 10px; background: #fbf6e9; border-radius: 10px; white-space: pre-line; color: var(--ink-2); max-height: 7.5em; overflow: hidden; }
+.lb-move { display: flex; gap: 6px; }
+.lb-move select { flex: 1; min-width: 0; border: 1.5px solid #d9d5dd; border-radius: 10px; padding: 6px 8px; font: inherit; background: #fff; }
+.lb-edit { border-top: 1px dashed var(--line); padding-top: 8px; }
+.lb-edit[open] summary { margin-bottom: 8px; }
+.lb-edit .input { padding: 8px 10px; font-size: 14px; border-radius: 10px; }
+.lb-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.lb-due-stat { background: #fdebd7; }
