@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { AlapozoExtras } from '@/components/AlapozoExtras';
 import { FOUNDATION_EXTRAS_INTRO, loadRelatedExtras } from '@/lib/related';
 import { BuyBox } from '@/components/BuyBox';
@@ -54,7 +54,16 @@ export default async function CoursePage({ params, searchParams }: Props) {
   const { supabase, user, profile } = await getCurrentUser();
   const { data: rawCourse } = await supabase.from('courses').select('*').eq('slug', slug).maybeSingle<Course>();
   const course = rawCourse ? withStart(rawCourse) : null;
-  if (!course) notFound();
+  if (!course) {
+    // Még nem közzétett tanfolyam (pl. külső oldalról, a polymaind.hu PolySuliból linkelve): ha van élő zsebkurzusa, oda visz.
+    // A keresési rész (utm_…) megmarad.
+    const pocket = await livePocketOf(slug);
+    if (pocket) {
+      const qs = new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString();
+      redirect(`/kurzusok/${pocket}${qs ? `?${qs}` : ''}`);
+    }
+    notFound();
+  }
 
   const isBundle = (course.bundle_course_ids ?? []).length > 0;
   const [{ data: lessons }, access, { data: bundleItems }, { data: bundlesWithThis }] = await Promise.all([
@@ -429,4 +438,29 @@ export default async function CoursePage({ params, searchParams }: Props) {
     </div>
     </>
   );
+}
+
+async function livePocketOf(slug: string): Promise<string | null> {
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
+  try {
+    return await findLivePocket(slug);
+  } catch {
+    return null;
+  }
+}
+
+async function findLivePocket(slug: string): Promise<string | null> {
+  const admin = createAdminClient();
+  const { data: parent } = await admin.from('courses').select('id').eq('slug', slug).eq('published', false).maybeSingle();
+  if (!parent) return null;
+  const { data: pocket } = await admin
+    .from('courses')
+    .select('slug')
+    .eq('pocket_for', parent.id)
+    .eq('published', true)
+    .gt('price_huf', 0)
+    .order('sort_order')
+    .limit(1)
+    .maybeSingle();
+  return (pocket?.slug as string | undefined) ?? null;
 }
