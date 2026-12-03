@@ -73,7 +73,7 @@ async function subscriberLead(p: WaitlistEvent | { event: 'ping'; source: string
       return sendPolyosLead('feliratkozok', {
         name: p.name ?? '',
         email: p.email,
-        source: `andormarcsi.hu · ingyenes anyag · ${p.resource.title}`,
+        source: `andormarcsi.hu · ingyenes anyag · ${p.resource.title}${p.source.includes('@') ? ` · via ${p.source.split('@')[1]}` : ''}`,
         note: `Ingyenes anyag: ${p.resource.title}${p.newsletter ? '\nHírlevélre is feliratkozott.' : ''}`,
       });
     case 'course.free_enroll':

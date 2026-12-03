@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getCurrentUser } from '@/lib/auth';
 import { createAdminClient } from '@/lib/supabase/server';
 import { forwardToPolyos } from '@/lib/waitlist';
+import { utmTag } from '@/lib/utm';
 import { FORM_ELAPSED_FIELD, tooFastElapsed } from '@/lib/honeypot';
 import { LEAD_MAGNETS, courseLeadCookie, courseLeadKey, downloadPath, leadCookieName, signLead } from '@/lib/lead-magnets';
 
@@ -41,7 +42,9 @@ export async function POST(request: NextRequest) {
   if (!EMAIL.test(email) || email.length > 200) return NextResponse.json({ error: 'Kérlek, adj meg egy érvényes e-mail címet.' }, { status: 400 });
   if (body.consent !== true) return NextResponse.json({ error: 'A letöltéshez pipáld be a hozzájárulást.' }, { status: 400 });
 
-  const source = `lead:${key}`;
+  // Forrás: lead:<anyag>, külső linkről érkezve @<utm_source>-szal (pl. lead:ingyenes-heti-terv@polymaind).
+  const utm = utmTag(body.utm);
+  const source = `lead:${key}${utm ? `@${utm}` : ''}`;
   const { user } = await getCurrentUser();
   const consentAt = new Date().toISOString();
   const { data: inserted, error } = await createAdminClient()

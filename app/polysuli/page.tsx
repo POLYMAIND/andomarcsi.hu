@@ -5,6 +5,7 @@ import { CourseCover } from '@/components/CourseCover';
 import { PsHeroVideo } from '@/components/PsHeroVideo';
 import { TrailBall } from '@/components/kkv/TrailBall';
 import { FaqList } from '@/components/FaqList';
+import { HashAlias } from '@/components/HashAlias';
 import { JsonLd } from '@/components/JsonLd';
 import { PriceTag } from '@/components/PriceTag';
 import { ScrollFadeNav } from '@/components/ScrollFadeNav';
@@ -310,6 +311,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
       </section>
       {/* ── A lap alján: lenyitható oktatási piramis ── */}
       <AcademyPyramid pyramid={pyramid} />
+      <HashAlias />
 
       <TrailBall selector=".ps h1, .ps h2" fromMotion={false} color="lime" />
       <JsonLd data={graph(ORGANIZATION, faqPage(FAQ))} />

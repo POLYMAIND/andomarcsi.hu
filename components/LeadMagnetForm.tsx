@@ -24,7 +24,8 @@ export function LeadMagnetForm({ magnet, course, button = 'Kérem a segédletet'
     const res = await fetch('/api/lead', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...(course ? { course } : { magnet }), email, consent, [FORM_ELAPSED_FIELD]: elapsed }),
+      // utm_source: honnan jött (pl. a polymaind.hu PolySuli-oldaláról) – a feliratkozó forrásához kerül.
+      body: JSON.stringify({ ...(course ? { course } : { magnet }), email, consent, utm: new URLSearchParams(location.search).get('utm_source') ?? '', [FORM_ELAPSED_FIELD]: elapsed }),
     }).catch(() => null);
     const data = res ? await res.json().catch(() => ({})) : {};
     if (res?.ok && course) {
