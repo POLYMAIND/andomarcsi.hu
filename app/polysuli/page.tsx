@@ -14,6 +14,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { COMPANY } from '@/lib/company';
 import { SUBSCRIPTION } from '@/lib/config';
 import { courseAccessible, getCatalog, getUserAccess } from '@/lib/data';
+import { publicResources } from '@/lib/resources';
 import { formatHuf, priceLabel } from '@/lib/format';
 import { ACADEMY, ACADEMY_PRICES, ACADEMY_TOPICS, FOUNDATION_SLUG, SKILL_MODULE_SLUG, byPackageOrder, isAcademyLevel, type AcademyLevel } from '@/lib/polyakademia';
 import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
@@ -112,7 +113,7 @@ function topicRows(courses: Course[], packages: Course[]): TopicRow[] {
 export default async function PolySuliPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const { supabase, user, profile } = await getCurrentUser();
-  const [catalog, access] = await Promise.all([getCatalog(supabase), getUserAccess(supabase, user?.id)]);
+  const [catalog, access, pdfs] = await Promise.all([getCatalog(supabase), getUserAccess(supabase, user?.id), publicResources()]);
   const byId = new Map(catalog.courses.map((c) => [c.id, c]));
   const academy = catalog.courses.filter((c) => isAcademyLevel(c.academy_level));
   // Az első nagy csomag: Claude alapozó vállalkozásoknak (a Skill modul helyett).
@@ -196,6 +197,24 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
             <Link href="/kurzusok" className="ps-underline">Minden anyag a tudástárban →</Link>
           </span>
         </div>
+        {/* Letölthető PDF-ek (Admin › Ingyenes anyagok): e-mail-címért, a teljes lista a /ingyenes oldalon */}
+        {pdfs.length > 0 && (
+          <div className="ps-pdfs">
+            <div className="row between" style={{ alignItems: 'baseline' }}>
+              <span className="ps-pill mint">Letölthető PDF-ek · 0 Ft</span>
+              <Link href="/ingyenes" className="ps-underline">Minden ingyenes anyag →</Link>
+            </div>
+            <div className="ps-pdf-grid">
+              {pdfs.slice(0, 8).map((r) => (
+                <Link key={r.id} href={`/ingyenes/${r.slug}`} className="ps-pdf">
+                  <b>{r.title}</b>
+                  {r.description && <span>{r.description.split('\n')[0]}</span>}
+                  <span className="ps-pdf-cta">Kérem ingyen →</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ── Kinek szól ── */}

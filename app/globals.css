@@ -1588,3 +1588,13 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 .lb-edit .input { padding: 8px 10px; font-size: 14px; border-radius: 10px; }
 .lb-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
 .lb-due-stat { background: #fdebd7; }
+
+/* PolySuli: letölthető PDF-ek sáv az anyagmátrix alatt */
+.ps-pdfs { margin-top: 28px; display: flex; flex-direction: column; gap: 14px; }
+.ps-pdfs .ps-pill.mint { background: #d9f2e4; color: #1f6b43; }
+.ps-pdf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.ps-pdf { background: #fff; border-radius: 18px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); transition: transform .15s, border-color .15s; }
+.ps-pdf:hover { transform: translateY(-2px); border-color: var(--ink); color: var(--ink); }
+.ps-pdf b { font-size: 16px; line-height: 1.25; }
+.ps-pdf span { font-size: 14px; color: var(--ink-3); }
+.ps-pdf .ps-pdf-cta { margin-top: auto; padding-top: 6px; font-weight: 700; color: var(--ink); }

@@ -10,8 +10,6 @@ const nextConfig: NextConfig = {
     return [
       { source: '/polyakademia', destination: '/polysuli', permanent: true },
       { source: '/claude-tanfolyamok', destination: '/polysuli', permanent: true },
-      // Az ingyenes anyagok a PolySuli „Anyagok témánként” táblájában vannak; a külön lista megszűnt.
-      { source: '/ingyenes', destination: '/polysuli#anyagok', permanent: false },
     ];
   },
   async headers() {
