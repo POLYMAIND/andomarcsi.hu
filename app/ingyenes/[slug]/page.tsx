@@ -40,6 +40,10 @@ export default async function FreeResourcePage({ params, searchParams }: Props) 
           <div className="eyebrow">Ingyenes anyag</div>
           <h1 className="h2">{resource.title}</h1>
           {resource.description.split('\n').filter(Boolean).map((p, i) => <p key={i} className="lead">{p}</p>)}
+          {resource.image_url && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={resource.image_url} alt={resource.title} width={1200} height={900} style={{ width: '100%', height: 'auto', borderRadius: 24 }} />
+          )}
         </section>
         <aside id="letoltes" className="card stack" style={{ '--gap': '12px' } as React.CSSProperties}>
           {link ? (
