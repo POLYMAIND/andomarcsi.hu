@@ -4,10 +4,10 @@ import { createAdminClient } from '@/lib/supabase/server';
 
 // Ingyenes letölthető anyagok. A file_url-t NEM adjuk ki a nyilvános listában:
 // csak az kapja meg, aki megadta az e-mail címét (lásd /api/download és /ingyenes/[slug]).
-export type FreeResource = { id: string; slug: string; title: string; description: string; sort_order: number };
+export type FreeResource = { id: string; slug: string; title: string; description: string; sort_order: number; image_url: string };
 export type FreeResourceAdmin = FreeResource & { file_url: string; published: boolean; created_at: string };
 
-const PUBLIC_COLS = 'id, slug, title, description, sort_order';
+const PUBLIC_COLS = 'id, slug, title, description, sort_order, image_url';
 
 export async function publicResources(): Promise<FreeResource[]> {
   await connection();
