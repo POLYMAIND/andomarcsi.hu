@@ -1618,3 +1618,18 @@ a.adm-bar-top:hover .adm-bar-name { text-decoration: underline; }
 .deal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
 .deal-grid label, .deal-notes { display: flex; flex-direction: column; gap: 4px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .deal-grid .input, .deal-grid .select, .deal-notes .textarea { padding: 9px 12px; font-size: 14px; text-transform: none; letter-spacing: 0; }
+
+/* PolySuli fejezetmenü: kiemelt, pattogó „Ingyenes anyagok” gomb */
+.ps .ps-toc { padding-top: 10px; }
+.ps .ps-toc a.ps-toc-cta { background: var(--lime); border-color: var(--ink); color: var(--ink); font-weight: 600; animation: ps-hop 2.6s ease-in-out infinite; }
+.ps .ps-toc a.ps-toc-cta:hover, .ps .ps-toc a.ps-toc-cta:focus-visible { background: var(--ink); color: var(--lime); animation-play-state: paused; }
+@keyframes ps-hop {
+  0%, 52%, 100% { transform: translateY(0); }
+  10% { transform: translateY(-6px); }
+  20% { transform: translateY(0); }
+  28% { transform: translateY(-3px); }
+  36% { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) { .ps .ps-toc a.ps-toc-cta { animation: none; } }
+.ing-card { transition: transform .15s; }
+.ing-card:hover { transform: translateY(-3px); color: var(--ink); }

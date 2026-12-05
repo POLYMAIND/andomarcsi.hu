@@ -156,7 +156,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
     </div>
     <div className="page ps">
 
-      <ScrollFadeNav items={TOC} />
+      <ScrollFadeNav items={TOC} cta={{ href: '/ingyenes', text: 'Ingyenes anyagok ↗' }} />
 
       {/* ── Anyagok témánként: mátrix ── */}
       <section id="anyagok" className="ps-section ps-anchor">

@@ -1,9 +1,11 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 // Vízszintesen görgethető fejezetmenü: a szélén elhalványul, ha arra még van tartalom (jelzi, hogy görgethető).
-export function ScrollFadeNav({ items, className = 'ps-toc', label = 'Fejezetek' }: { items: readonly (readonly [string, string])[]; className?: string; label?: string }) {
+// `cta`: egy kiemelt, másik oldalra vivő gomb a sor elején (pl. Ingyenes anyagok).
+export function ScrollFadeNav({ items, className = 'ps-toc', label = 'Fejezetek', cta }: { items: readonly (readonly [string, string])[]; className?: string; label?: string; cta?: { href: string; text: string } }) {
   const ref = useRef<HTMLElement>(null);
   const [edges, setEdges] = useState({ left: false, right: false });
 
@@ -26,6 +28,7 @@ export function ScrollFadeNav({ items, className = 'ps-toc', label = 'Fejezetek'
 
   return (
     <nav ref={ref} className={className} aria-label={label} data-fade-left={edges.left || undefined} data-fade-right={edges.right || undefined}>
+      {cta && <Link href={cta.href} className="ps-toc-cta">{cta.text}</Link>}
       {items.map(([href, text]) => <a key={href} href={href}>{text}</a>)}
     </nav>
   );

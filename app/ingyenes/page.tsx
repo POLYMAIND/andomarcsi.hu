@@ -1,39 +1,78 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CourseCover } from '@/components/CourseCover';
 import { SiteNav } from '@/components/SiteNav';
+import { getCurrentUser } from '@/lib/auth';
+import { getCatalog } from '@/lib/data';
 import { publicResources } from '@/lib/resources';
+import { soonLabel } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: 'Ingyenes anyagok',
-  description: 'Ingyenesen letölthető sablonok, checklistek és útmutatók Canvához, AI-eszközökhöz és tartalomkészítéshez.',
+  description: 'Ingyenes Claude-útmutatók, sablonok és letölthető PDF-ek vállalkozóknak – csak az e-mail-címed kell hozzá.',
   alternates: { canonical: '/ingyenes' },
 };
 
+const gap = (g: string) => ({ '--gap': g }) as React.CSSProperties;
+const shortTitle = (t: string) => t.replace(/^Ingyenes: /, '');
+
+// Minden ingyenes anyag egy helyen: a 0 Ft-os anyagok (kurzusoldalon olvashatók) és a letölthető PDF-ek (Admin › Ingyenes anyagok).
 export default async function FreeResourcesPage() {
-  const list = await publicResources();
+  const { supabase } = await getCurrentUser();
+  const [catalog, pdfs] = await Promise.all([getCatalog(supabase), publicResources()]);
+  const free = [...catalog.pockets, ...catalog.courses]
+    .filter((c) => c.price_huf === 0)
+    .sort((a, b) => Number(!!a.coming_soon) - Number(!!b.coming_soon) || a.sort_order - b.sort_order);
+
   return (
     <div className="page">
       <SiteNav />
-      <section className="card stack" style={{ '--gap': '20px' } as React.CSSProperties}>
-        <div className="eyebrow">Ingyenes anyagok</div>
-        <h1 className="h1">Töltsd le, használd.</h1>
-        <p className="lead">Sablonok, checklistek és rövid útmutatók – add meg az e-mail címed, és már töltheted is.</p>
+      <section className="card stack" style={gap('20px')}>
+        <div className="eyebrow">Ingyenes anyagok · 0 Ft</div>
+        <h1 className="h1">Kóstolj bele ingyen.</h1>
+        <p className="lead">Útmutatók, sablonok és kérdéssorok, amiket mi is használunk ügyfélmunkán. Add meg az e-mail-címed, és már olvashatod vagy töltheted is.</p>
+        <p className="muted" style={{ margin: 0 }}>
+          {free.length} ingyenes anyag{pdfs.length ? ` és ${pdfs.length} letölthető PDF` : ''} · Ha bejön, a <Link href="/polysuli" style={{ textDecoration: 'underline' }}>PolySuliban</Link> találod a folytatást.
+        </p>
       </section>
-      <section className="grid" style={{ '--min': '280px', '--gap': '16px' } as React.CSSProperties}>
-        {list.map((r) => (
-          <Link key={r.id} href={`/ingyenes/${r.slug}`} className="card stack" style={{ '--gap': '12px', padding: 32 } as React.CSSProperties}>
-            {r.image_url && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={r.image_url} alt="" width={1200} height={900} loading="lazy" style={{ width: '100%', height: 'auto', borderRadius: 16 }} />
-            )}
-            <span className="pill ok" style={{ alignSelf: 'flex-start' }}>Ingyenes</span>
-            <strong className="h3">{r.title}</strong>
-            {r.description && <span className="muted" style={{ fontSize: 15 }}>{r.description.split('\n')[0]}</span>}
-            <span style={{ fontWeight: 700 }}>Letöltöm →</span>
-          </Link>
-        ))}
-        {list.length === 0 && <div className="card muted">Hamarosan érkeznek az első ingyenes anyagok.</div>}
-      </section>
+
+      {free.length > 0 && (
+        <section className="stack" style={gap('16px')}>
+          <h2 className="h2" style={{ margin: '8px 0 0' }}>Ingyenes anyagok</h2>
+          <div className="grid" style={{ '--min': '280px', '--gap': '16px' } as React.CSSProperties}>
+            {free.map((c) => (
+              <Link key={c.id} href={`/kurzusok/${c.slug}`} className="card stack ing-card" style={{ ...gap('12px'), padding: 20 }}>
+                <CourseCover course={c} />
+                <strong className="h3">{shortTitle(c.title)}</strong>
+                {c.subtitle && <span className="muted" style={{ fontSize: 15 }}>{c.subtitle}</span>}
+                {c.coming_soon ? (
+                  <span className="pill" style={{ alignSelf: 'flex-start' }}>{soonLabel(c)}</span>
+                ) : (
+                  <span style={{ fontWeight: 700, marginTop: 'auto' }}>Kérem ingyen →</span>
+                )}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {pdfs.length > 0 && (
+        <section className="stack" style={gap('16px')}>
+          <h2 className="h2" style={{ margin: '8px 0 0' }}>Letölthető PDF-ek</h2>
+          <div className="grid" style={{ '--min': '280px', '--gap': '16px' } as React.CSSProperties}>
+            {pdfs.map((r) => (
+              <Link key={r.id} href={`/ingyenes/${r.slug}`} className="card stack ing-card" style={{ ...gap('12px'), padding: 32 }}>
+                <span className="pill ok" style={{ alignSelf: 'flex-start' }}>PDF · ingyenes</span>
+                <strong className="h3">{r.title}</strong>
+                {r.description && <span className="muted" style={{ fontSize: 15 }}>{r.description.split('\n')[0]}</span>}
+                <span style={{ fontWeight: 700, marginTop: 'auto' }}>Letöltöm →</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {free.length === 0 && pdfs.length === 0 && <div className="card muted">Hamarosan érkeznek az első ingyenes anyagok.</div>}
     </div>
   );
 }
