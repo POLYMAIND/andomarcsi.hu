@@ -22,6 +22,10 @@ export default async function FreeResourcesPage() {
       <section className="grid" style={{ '--min': '280px', '--gap': '16px' } as React.CSSProperties}>
         {list.map((r) => (
           <Link key={r.id} href={`/ingyenes/${r.slug}`} className="card stack" style={{ '--gap': '12px', padding: 32 } as React.CSSProperties}>
+            {r.image_url && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={r.image_url} alt="" width={1200} height={900} loading="lazy" style={{ width: '100%', height: 'auto', borderRadius: 16 }} />
+            )}
             <span className="pill ok" style={{ alignSelf: 'flex-start' }}>Ingyenes</span>
             <strong className="h3">{r.title}</strong>
             {r.description && <span className="muted" style={{ fontSize: 15 }}>{r.description.split('\n')[0]}</span>}
