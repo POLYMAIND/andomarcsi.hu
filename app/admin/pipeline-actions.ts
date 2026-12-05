@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth';
 import { isPipelineKind, isStage, PIPELINE_TABLES } from '@/lib/pipeline';
 
-const PATH = { mentor: '/admin/mentor', ceges: '/admin/ceges' } as const;
+const PATH = { mentor: '/admin/mentor' } as const;
 
 // Szakaszváltás. A handled_at a menü számlálójához kell: csak az „Új” szakasz számít elintézetlennek.
 export async function moveLead(formData: FormData) {
