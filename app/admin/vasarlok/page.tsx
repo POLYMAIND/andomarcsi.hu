@@ -94,14 +94,14 @@ export default async function BuyersPage({ searchParams }: Props) {
         <div className="stack" style={gap('6px')}>
           <span className="eyebrow">Bevétel</span>
           <h1 className="h2" style={{ margin: 0 }}>Vásárlók</h1>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Kurzusvásárlások, kézi hozzáférések és ingyenes beiratkozások. Az előfizetéseket az <Link href="/admin/elofizetok">Előfizetők</Link> oldal mutatja.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Kurzusvásárlások, workshop-jegyek, mentorprogram, kézi hozzáférések és ingyenes beiratkozások. Az előfizetéseket az <Link href="/admin/elofizetok">Előfizetők</Link> oldal mutatja.</p>
         </div>
         <a className="btn light" href={`/admin/vasarlok/export${qs ? `?${qs}` : ''}`}>CSV letöltése</a>
       </header>
 
       <section className="adm-kpis">
         <div className="adm-kpi">
-          <span className="label">Kurzusbevétel · összesen</span>
+          <span className="label">Bevétel · összesen</span>
           <span className="value">{formatMoney(revenue)}</span>
           <span className="adm-kpi-sub">E hónapban: {formatMoney(revMonth)}</span>
         </div>
@@ -176,14 +176,14 @@ export default async function BuyersPage({ searchParams }: Props) {
                       {p.name && <span className="muted">{p.email}</span>}
                     </td>
                     <td className="vb-course">
-                      <Link href={`/kurzusok/${p.slug}`}>{p.course}</Link>
+                      <Link href={p.href}>{p.course}</Link>
                       {p.fromBundle && <span className="muted">a csomag része: {p.fromBundle}</span>}
                     </td>
                     <td><span className={`vb-src s-${p.source}`}>{SOURCE_LABEL[p.source]}</span></td>
                     <td className="num vb-amt">{p.amount_huf ? formatMoney(p.amount_huf) : <span className="muted">—</span>}</td>
                     <td className="vb-inv">{p.invoice ?? (isPaid(p) ? <Link href="/admin/szamlak" className="vb-warn">nincs számla →</Link> : <span className="muted">—</span>)}</td>
                     <td className="vb-act">
-                      {!p.fromBundle && (
+                      {!p.fromBundle && p.kind === 'course' && (
                         <form action={revokeAccess}>
                           <input type="hidden" name="id" value={p.id} />
                           <input type="hidden" name="qs" value={qs} />
