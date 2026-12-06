@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminCourseTable } from '@/components/AdminCourseTable';
 import { SalesChart, type SalesDay } from '@/components/SalesChart';
+import { paidLine } from '@/lib/paid-line';
 import { requireAdmin } from '@/lib/auth';
 import { SUBSCRIPTION } from '@/lib/config';
 import { ACADEMY_PRICES } from '@/lib/polyakademia';
@@ -28,7 +29,7 @@ const bpDay = (d: Date | string) => new Date(d).toLocaleDateString('sv-SE', { ti
 // Napi eladások az utolsó `n` napra (a grafikon az utolsó 7/30/90 napot és az előző ugyanannyit mutatja).
 // Kurzuseladás: Stripe-os beiratkozások; előfizetés: a havi tagság sikeres terhelései (minden terhelésről számla-sor készül).
 type Pay = { created_at: string; amount_huf: number };
-function dailySales(paid: Pay[], subPays: Pay[], n = 180): SalesDay[] {
+function dailySales(paid: Pay[], subPays: Pay[], live: Pay[], n = 180): SalesDay[] {
   const today = bpDay(new Date());
   const base = new Date(`${today}T12:00:00Z`).getTime();
   const days: SalesDay[] = Array.from({ length: n }, (_, i) => ({
@@ -37,6 +38,8 @@ function dailySales(paid: Pay[], subPays: Pay[], n = 180): SalesDay[] {
     orders: 0,
     subRevenue: 0,
     subPayments: 0,
+    liveRevenue: 0,
+    liveOrders: 0,
   }));
   const idx = new Map(days.map((d, i) => [d.date, i]));
   for (const e of paid) {
@@ -50,6 +53,12 @@ function dailySales(paid: Pay[], subPays: Pay[], n = 180): SalesDay[] {
     if (i == null || !(e.amount_huf > 0)) continue;
     days[i].subRevenue += e.amount_huf;
     days[i].subPayments += 1;
+  }
+  for (const e of live) {
+    const i = idx.get(bpDay(e.created_at));
+    if (i == null || !(e.amount_huf > 0)) continue;
+    days[i].liveRevenue += e.amount_huf;
+    days[i].liveOrders += 1;
   }
   return days;
 }
@@ -104,8 +113,13 @@ export default async function AdminPage() {
   const enr = (enrollments ?? []) as unknown as Enr[];
   const paid = enr.filter((e) => e.source === 'stripe' && e.amount_huf > 0);
   const mentorPaid = (mentors ?? []).filter((m) => m.business.startsWith('[FIZETVE'));
+  // Workshop-jegyek és mentorprogram: a fizetés összege a jelentkezés első sorában ([FIZETVE … Ft …]).
+  const livePaid: Pay[] = [
+    ...workshop.map((e) => ({ created_at: e.created_at, amount_huf: paidLine(e.message)?.amount ?? 0 })),
+    ...(mentors ?? []).map((e) => ({ created_at: e.created_at, amount_huf: paidLine(e.business)?.amount ?? 0 })),
+  ].filter((e) => e.amount_huf > 0);
 
-  // ── Bevétel: e hónap vs. előző hónap (kurzus + előfizetés + mentorprogram), budapesti naptári hónap szerint
+  // ── Bevétel: e hónap vs. előző hónap (kurzus + előfizetés + workshop + mentorprogram), budapesti naptári hónap szerint
   const ym = (d: string | Date) => bpDay(d).slice(0, 7);
   const thisM = ym(new Date());
   const prevDate = new Date(`${thisM}-15T12:00:00Z`);
@@ -114,7 +128,7 @@ export default async function AdminPage() {
   const monthRev = (m: string) =>
     paid.filter((e) => ym(e.created_at) === m).reduce((s, e) => s + e.amount_huf, 0) +
     (subInvoices ?? []).filter((e) => ym(e.created_at) === m).reduce((s, e) => s + e.amount_huf, 0) +
-    mentorPaid.filter((e) => ym(e.created_at) === m).length * ACADEMY_PRICES.mentor;
+    livePaid.filter((e) => ym(e.created_at) === m).reduce((s, e) => s + e.amount_huf, 0);
   const revThis = monthRev(thisM);
   const revPrev = monthRev(prevM);
   const revDelta = pct(revThis, revPrev);
@@ -266,7 +280,7 @@ export default async function AdminPage() {
         </div>
       </section>
 
-      <div className="adm-sales"><SalesChart days={dailySales(paid, subInvoices ?? [])} /></div>
+      <div className="adm-sales"><SalesChart days={dailySales(paid, subInvoices ?? [], livePaid)} /></div>
 
       <div className="adm-two">
         <section className="card stack" style={gap('14px')}>

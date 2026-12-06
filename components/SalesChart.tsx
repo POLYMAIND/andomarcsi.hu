@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-// date: 'YYYY-MM-DD' (Budapest); revenue/orders: kurzuseladás; subRevenue/subPayments: előfizetési terhelések
-export type SalesDay = { date: string; revenue: number; orders: number; subRevenue: number; subPayments: number };
+// date: 'YYYY-MM-DD' (Budapest); revenue/orders: kurzuseladás; subRevenue/subPayments: előfizetési terhelések;
+// liveRevenue/liveOrders: workshop-jegyek és mentorprogram
+export type SalesDay = { date: string; revenue: number; orders: number; subRevenue: number; subPayments: number; liveRevenue: number; liveOrders: number };
 
-const sum = (d: SalesDay) => d.revenue + d.subRevenue;
+const sum = (d: SalesDay) => d.revenue + d.subRevenue + d.liveRevenue;
 
 const PERIODS = [7, 30, 90] as const;
 const PAD = { top: 16, right: 14, bottom: 28, left: 52 };
@@ -26,7 +27,7 @@ function niceScale(v: number) {
   return { max: step * 4, ticks: [0, 1, 2, 3, 4].map((k) => k * step) };
 }
 
-// Napi bevétel (kurzus + előfizetés, Shopify-szerű): a választott időszak vonala, mögötte szaggatottan az előző azonos hosszú időszak.
+// Napi bevétel (kurzus + workshop/mentor + előfizetés, Shopify-szerű): a választott időszak vonala, mögötte szaggatottan az előző azonos hosszú időszak.
 export function SalesChart({ days }: { days: SalesDay[] }) {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]>(30);
   const [hover, setHover] = useState<number | null>(null);
@@ -43,17 +44,19 @@ export function SalesChart({ days }: { days: SalesDay[] }) {
   }, []);
   const H = W < 500 ? 200 : 240;
 
-  const { cur, prev, total, prevTotal, courseTotal, subTotal, orders, subPayments, max, ticks } = useMemo(() => {
+  const { cur, prev, total, prevTotal, courseTotal, subTotal, liveTotal, liveOrders, orders, subPayments, max, ticks } = useMemo(() => {
     const cur = days.slice(-period);
     const prev = days.slice(-2 * period, -period);
     const total = cur.reduce((s, d) => s + sum(d), 0);
     const prevTotal = prev.reduce((s, d) => s + sum(d), 0);
     const courseTotal = cur.reduce((s, d) => s + d.revenue, 0);
     const subTotal = cur.reduce((s, d) => s + d.subRevenue, 0);
+    const liveTotal = cur.reduce((s, d) => s + d.liveRevenue, 0);
+    const liveOrders = cur.reduce((s, d) => s + d.liveOrders, 0);
     const orders = cur.reduce((s, d) => s + d.orders, 0);
     const subPayments = cur.reduce((s, d) => s + d.subPayments, 0);
     const { max, ticks } = niceScale(Math.max(...cur.map(sum), ...prev.map(sum)));
-    return { cur, prev, total, prevTotal, courseTotal, subTotal, orders, subPayments, max, ticks };
+    return { cur, prev, total, prevTotal, courseTotal, subTotal, liveTotal, liveOrders, orders, subPayments, max, ticks };
   }, [days, period]);
 
   const iw = W - PAD.left - PAD.right;
@@ -89,7 +92,7 @@ export function SalesChart({ days }: { days: SalesDay[] }) {
             )}
           </div>
           <span className="muted" style={{ fontSize: 13 }}>
-            Kurzus: {huf(courseTotal)} ({orders} rendelés{orders ? `, átlag ${huf(courseTotal / orders)}` : ''}) · Előfizetés: {huf(subTotal)} ({subPayments} terhelés) · előző {period} nap: {huf(prevTotal)}
+            Kurzus: {huf(courseTotal)} ({orders} rendelés{orders ? `, átlag ${huf(courseTotal / orders)}` : ''}) · Workshop és mentor: {huf(liveTotal)} ({liveOrders} db) · Előfizetés: {huf(subTotal)} ({subPayments} terhelés) · előző {period} nap: {huf(prevTotal)}
           </span>
         </div>
         <div className="sales-tabs" role="tablist" aria-label="Időszak">
@@ -108,7 +111,7 @@ export function SalesChart({ days }: { days: SalesDay[] }) {
           height={H}
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label={`Napi bevétel (kurzus + előfizetés) az utolsó ${period} napban, összesen ${huf(total)}`}
+          aria-label={`Napi bevétel (kurzus, workshop, mentor, előfizetés) az utolsó ${period} napban, összesen ${huf(total)}`}
           onPointerMove={onMove}
           onPointerLeave={() => setHover(null)}
         >
@@ -142,6 +145,7 @@ export function SalesChart({ days }: { days: SalesDay[] }) {
             <b>{weekday(h.date)} · {dayLabel(h.date)}</b>
             <span>{huf(sum(h))}</span>
             <span>kurzus: {huf(h.revenue)} · {h.orders} rendelés</span>
+            <span>workshop, mentor: {huf(h.liveRevenue)} · {h.liveOrders} db</span>
             <span>előfizetés: {huf(h.subRevenue)} · {h.subPayments} terhelés</span>
             {hp && <span className="muted">előző időszak ({dayLabel(hp.date)}): {huf(sum(hp))}</span>}
           </div>
@@ -156,18 +160,19 @@ export function SalesChart({ days }: { days: SalesDay[] }) {
       <details>
         <summary className="muted" style={{ fontSize: 13, cursor: 'pointer' }}>Napi bontás táblázatban</summary>
         <table className="table" style={{ marginTop: 8 }}>
-          <thead><tr><th>Nap</th><th>Rendelés</th><th style={{ textAlign: 'right' }}>Kurzus</th><th style={{ textAlign: 'right' }}>Előfizetés</th><th style={{ textAlign: 'right' }}>Összesen</th></tr></thead>
+          <thead><tr><th>Nap</th><th>Rendelés</th><th style={{ textAlign: 'right' }}>Kurzus</th><th style={{ textAlign: 'right' }}>Workshop, mentor</th><th style={{ textAlign: 'right' }}>Előfizetés</th><th style={{ textAlign: 'right' }}>Összesen</th></tr></thead>
           <tbody>
-            {[...cur].reverse().filter((d) => d.orders + d.subPayments > 0).map((d) => (
+            {[...cur].reverse().filter((d) => d.orders + d.subPayments + d.liveOrders > 0).map((d) => (
               <tr key={d.date}>
                 <td>{weekday(d.date)} · {dayLabel(d.date)}</td>
-                <td>{d.orders + d.subPayments}</td>
+                <td>{d.orders + d.subPayments + d.liveOrders}</td>
                 <td style={{ textAlign: 'right' }}>{huf(d.revenue)}</td>
+                <td style={{ textAlign: 'right' }}>{huf(d.liveRevenue)}</td>
                 <td style={{ textAlign: 'right' }}>{huf(d.subRevenue)}</td>
                 <td style={{ textAlign: 'right' }}>{huf(sum(d))}</td>
               </tr>
             ))}
-            {!cur.some((d) => d.orders + d.subPayments > 0) && <tr><td colSpan={5} className="muted">Ebben az időszakban nem volt bevétel.</td></tr>}
+            {!cur.some((d) => d.orders + d.subPayments + d.liveOrders > 0) && <tr><td colSpan={6} className="muted">Ebben az időszakban nem volt bevétel.</td></tr>}
           </tbody>
         </table>
       </details>

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { paidLine } from '@/lib/paid-line';
 import { isWorkshopProgram, loadWorkshops } from '@/lib/workshops';
 
 export type Purchase = {
@@ -56,12 +57,6 @@ export async function loadPurchases(supabase: SupabaseClient): Promise<Purchase[
     };
   }).concat(await loadOtherPurchases(supabase, invoiceOf))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
-}
-
-// „[FIZETVE 29 900 Ft · 2026. 12. 05. · cs_live_…]” – a fizetés első sora a jelentkezés szövegében (lib/fulfillment.ts).
-function paidLine(text: string): { amount: number; session: string | null } | null {
-  const m = (text ?? '').match(/^\[FIZETVE ([^·]+?) Ft\b[^\]]*?(cs_(?:live|test)_[A-Za-z0-9]+)?\]/);
-  return m ? { amount: Number(m[1].replace(/\D/g, '')) || 0, session: m[2] ?? null } : null;
 }
 
 // Workshop-jegyek (company_inquiries, program = workshop) és mentorprogram (mentor_applications): ezeket a Stripe-on
