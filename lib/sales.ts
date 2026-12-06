@@ -59,5 +59,59 @@ export const taxCap = (year: number): TaxRegime =>
 // Becsült éves adó egy éves bevételre: tételes adó 12 hónapra + különadó a keret feletti részre.
 export const yearTax = (t: TaxRegime, revenue: number) => {
   const over = Math.max(0, revenue - t.cap);
-  return { fixed: t.monthly * 12, over, extra: Math.round(over * t.overRate), total: t.monthly * 12 + Math.round(over * t.overRate) };
+  const extra = Math.round(over * t.overRate);
+  return { fixed: t.monthly * 12, over, extra, total: t.monthly * 12 + extra };
 };
+
+export const emptyTarget = (month: string): SalesTarget => ({ month, subscribers: 0, workshop_seats: 0, alapozo: 0, skill: 0, company_trainings: 0, company_blocks: 0, mentors: 0 });
+export const targetRevenue = (t: SalesTarget) => TARGET_FIELDS.reduce((s, f) => s + (t[f.key] ?? 0) * f.price, 0);
+
+// ── Tényszámok: a Stripe-rendelésekből (lib/orders.ts) és a megnyert vállalati ügyletekből.
+export type OrderLike = { kind: string; created: string; item: string; amount: number; refunded: number };
+export type DealLike = { program: string; stage: string; deal_value_huf: number | null; won_at: string | null };
+export type MonthActual = { revenue: number; other: number; counts: Record<TargetKey, number>; byKey: Record<TargetKey, number> };
+
+const TZ = 'Europe/Budapest';
+// 'YYYY-MM' budapesti idő szerint (a szerver UTC-ben fut).
+export const bpMonth = (iso: string | Date) => new Date(iso).toLocaleDateString('sv-SE', { timeZone: TZ }).slice(0, 7);
+export const monthsOfYear = (year: number) => Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
+export const monthName = (ym: string) => new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('hu-HU', { month: 'long', timeZone: 'UTC' });
+
+const zero = (): Record<TargetKey, number> => ({ subscribers: 0, workshop_seats: 0, alapozo: 0, skill: 0, company_trainings: 0, company_blocks: 0, mentors: 0 });
+
+// Melyik célsorba számít egy rendelés. A kurzusok közül az „alapozó” külön sor, minden más kurzus a skill-anyagokhoz megy.
+export function orderKey(o: OrderLike): TargetKey | null {
+  if (o.kind === 'subscription') return 'subscribers';
+  if (o.kind === 'kostolo' || o.kind === 'workshop') return 'workshop_seats';
+  if (o.kind === 'mentor') return 'mentors';
+  if (o.kind === 'course') return /alapoz/i.test(o.item) ? 'alapozo' : 'skill';
+  return null;
+}
+
+// Egy hónap ('YYYY-MM') tényszámai. A teljesen visszatérített rendelés nem számít darabnak.
+export function monthActual(ym: string, orders: OrderLike[], deals: DealLike[]): MonthActual {
+  const counts = zero();
+  const byKey = zero();
+  let other = 0;
+  for (const o of orders) {
+    if (bpMonth(o.created) !== ym) continue;
+    const net = o.amount - o.refunded;
+    const key = orderKey(o);
+    if (!key) {
+      other += net;
+      continue;
+    }
+    byKey[key] += net;
+    if (net > 0) counts[key] += 1;
+  }
+  for (const d of deals) {
+    if (!isWon(d.stage) || !d.won_at || bpMonth(d.won_at) !== ym) continue;
+    const key: TargetKey = d.program === 'bevezetes' ? 'company_blocks' : 'company_trainings';
+    counts[key] += 1;
+    byKey[key] += dealValue(d);
+  }
+  const revenue = other + TARGET_FIELDS.reduce((s, f) => s + byKey[f.key], 0);
+  return { revenue, other, counts, byKey };
+}
+
+export const pct = (actual: number, target: number) => (target > 0 ? Math.round((actual / target) * 100) : null);
