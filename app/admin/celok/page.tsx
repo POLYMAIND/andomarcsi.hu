@@ -13,6 +13,11 @@ import { saveTarget } from './actions';
 export const metadata: Metadata = { title: 'Célok' };
 
 type Props = { searchParams: Promise<Record<string, string | undefined>> };
+// „Január”, illetve az előző év decemberénél „December 2026”.
+const monthLabel = (ym: string, withYear = false) => {
+  const n = monthName(ym);
+  return `${n.charAt(0).toUpperCase()}${n.slice(1)}${withYear ? ` ${ym.slice(0, 4)}` : ''}`;
+};
 const gap = (g: string) => ({ '--gap': g }) as React.CSSProperties;
 
 // Havi célok és tények: a cél a sales_targets darabszámaiból × ár, a tény a Stripe-rendelésekből
@@ -24,26 +29,29 @@ export default async function TargetsPage({ searchParams }: Props) {
   const year = /^\d{4}$/.test(sp.ev ?? '') ? Number(sp.ev) : Math.max(thisYear, 2027);
 
   const [{ data: targetRows, error: targetError }, { data: dealRows }, { orders, error: ordersError }] = await Promise.all([
-    supabase.from('sales_targets').select('*').gte('month', `${year}-01-01`).lte('month', `${year}-12-01`).returns<SalesTarget[]>(),
+    supabase.from('sales_targets').select('*').gte('month', `${year - 1}-12-01`).lte('month', `${year}-12-01`).returns<SalesTarget[]>(),
     supabase.from('company_inquiries').select('program, stage, deal_value_huf, won_at').not('won_at', 'is', null).returns<DealLike[]>(),
     loadOrders(),
   ]);
 
-  const months = monthsOfYear(year);
+  // Az előző év decembere „bemelegítő” hónapként az év elején látszik (nem számít az éves célba és a kata-keretbe).
+  const prelude = `${year - 1}-12`;
+  const months = [prelude, ...monthsOfYear(year)];
   const nowYm = bpMonth(new Date());
   const targetOf = new Map((targetRows ?? []).map((t) => [String(t.month).slice(0, 7), t]));
   const rows = months.map((ym) => {
     const target = targetOf.get(ym) ?? emptyTarget(`${ym}-01`);
     const actual = monthActual(ym, orders, dealRows ?? []);
-    return { ym, target, goal: targetRevenue(target), actual, past: ym < nowYm, current: ym === nowYm };
+    return { ym, target, goal: targetRevenue(target), actual, past: ym < nowYm, current: ym === nowYm, prelude: ym === prelude };
   });
 
-  const yearGoal = rows.reduce((s, r) => s + r.goal, 0);
-  const yearActual = rows.reduce((s, r) => s + r.actual.revenue, 0);
-  const elapsed = rows.filter((r) => r.past || r.current);
+  const yearRows = rows.filter((r) => !r.prelude);
+  const yearGoal = yearRows.reduce((s, r) => s + r.goal, 0);
+  const yearActual = yearRows.reduce((s, r) => s + r.actual.revenue, 0);
+  const elapsed = yearRows.filter((r) => r.past || r.current);
   const goalSoFar = elapsed.reduce((s, r) => s + r.goal, 0);
   const actualSoFar = elapsed.reduce((s, r) => s + r.actual.revenue, 0);
-  const closed = rows.filter((r) => r.past);
+  const closed = yearRows.filter((r) => r.past);
   const avgClosed = closed.length ? Math.round(closed.reduce((s, r) => s + r.actual.revenue, 0) / closed.length) : null;
   const capLeft = SALES_LEVELS.kataCap - yearActual;
   const cur = rows.find((r) => r.current);
@@ -66,16 +74,16 @@ export default async function TargetsPage({ searchParams }: Props) {
         </div>
       </header>
 
-      {sp.ok && <div className="notice ok">Elmentve: {monthName(sp.ok)}.</div>}
+      {sp.ok && <div className="notice ok">Elmentve: {monthLabel(sp.ok, !sp.ok.startsWith(String(year)))}.</div>}
       {sp.hiba && <div className="notice err">Nem sikerült menteni. Próbáld újra.</div>}
       {targetError && <div className="notice err">A célok táblája nem olvasható ({targetError.message}). Lefutott a 20261202210000-ás migráció?</div>}
       {ordersError && <div className="notice err">A Stripe-rendelések most nem tölthetők be, ezért a tények hiányosak: {ordersError}</div>}
 
       <section className="adm-kpis">
         <div className="adm-kpi">
-          <span className="label">{cur ? `${monthName(cur.ym)} · tény / cél` : 'Éves cél'}</span>
+          <span className="label">{cur ? `${monthLabel(cur.ym, cur.prelude)} · tény / cél` : 'Éves cél'}</span>
           <span className="value">{cur ? formatMoney(cur.actual.revenue) : formatMoney(yearGoal)}</span>
-          <span className="adm-kpi-sub">{cur ? `Cél: ${formatMoney(cur.goal)} · ${pct(cur.actual.revenue, cur.goal) ?? '–'}%` : `${months.length} hónap összesen`}</span>
+          <span className="adm-kpi-sub">{cur ? `Cél: ${formatMoney(cur.goal)} · ${pct(cur.actual.revenue, cur.goal) ?? '–'}%` : `${yearRows.length} hónap összesen${rows[0].goal ? ` · + ${monthLabel(prelude)}: ${formatMoney(rows[0].goal)}` : ''}`}</span>
         </div>
         <div className="adm-kpi">
           <span className="label">Eddig az évben</span>
@@ -103,7 +111,7 @@ export default async function TargetsPage({ searchParams }: Props) {
           {rows.map((r) => (
             <li key={r.ym}>
               <a href={`#h-${r.ym}`} className="adm-bar-top">
-                <span className="adm-bar-name" style={{ fontWeight: r.current ? 700 : 400, textTransform: 'capitalize' }}>{monthName(r.ym)}</span>
+                <span className="adm-bar-name" style={{ fontWeight: r.current ? 700 : 400 }}>{monthLabel(r.ym, r.prelude)}{r.prelude && <span className="muted adm-small"> · bemelegítés</span>}</span>
                 <span className="adm-bar-val">
                   {r.past || r.current ? formatMoney(r.actual.revenue) : '–'} <span className="muted">/ {formatMoney(r.goal)}{(r.past || r.current) && r.goal ? ` · ${pct(r.actual.revenue, r.goal)}%` : ''}</span>
                 </span>
@@ -126,9 +134,10 @@ export default async function TargetsPage({ searchParams }: Props) {
         {rows.map((r) => (
           <form key={r.ym} action={saveTarget} id={`h-${r.ym}`} className={`card stack cel-month${r.current ? ' on' : ''}`} style={gap('12px')}>
             <input type="hidden" name="month" value={r.ym} />
+            <input type="hidden" name="ev" value={year} />
             <div className="row between">
-              <h3 className="h3" style={{ margin: 0, textTransform: 'capitalize' }}>
-                {monthName(r.ym)} <span className="muted adm-small">· cél {formatMoney(r.goal)}{r.past || r.current ? ` · tény ${formatMoney(r.actual.revenue)}` : ''}</span>
+              <h3 className="h3" style={{ margin: 0 }}>
+                {monthLabel(r.ym, r.prelude)} <span className="muted adm-small">· cél {formatMoney(r.goal)}{r.past || r.current ? ` · tény ${formatMoney(r.actual.revenue)}` : ''}</span>
               </h3>
               <SubmitButton className="btn light sm">Mentés</SubmitButton>
             </div>
@@ -159,6 +168,7 @@ export default async function TargetsPage({ searchParams }: Props) {
               </table>
             </div>
             <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
+              {r.prelude && <>Bemelegítő hónap: ugyanúgy mérjük, de nem számít bele a {year}-es éves célba és a kata-keretbe. </>}
               Az előfizetésnél a cél az aktív tagok száma; a tény az adott hónapban beérkezett havidíjak száma. Az ár a cél bevétel számításához kell, a tény a valós fizetett összeg.
             </p>
           </form>

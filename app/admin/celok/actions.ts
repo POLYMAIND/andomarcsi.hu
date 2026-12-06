@@ -16,8 +16,10 @@ export async function saveTarget(formData: FormData) {
       return [f.key, Number.isFinite(n) && n > 0 ? Math.min(n, 100000) : 0];
     }),
   ) as Record<(typeof TARGET_FIELDS)[number]['key'], number>;
+  const ev = String(formData.get('ev') ?? '');
+  const year = /^\d{4}$/.test(ev) ? ev : ym.slice(0, 4);
   const row = { month: `${ym}-01`, updated_at: new Date().toISOString(), ...counts };
   const { error } = await supabase.from('sales_targets').upsert(row, { onConflict: 'month' });
   revalidatePath('/admin/celok');
-  redirect(`/admin/celok?ev=${ym.slice(0, 4)}&${error ? 'hiba=mentes' : `ok=${ym}`}#h-${ym}`);
+  redirect(`/admin/celok?ev=${year}&${error ? 'hiba=mentes' : `ok=${ym}`}#h-${ym}`);
 }
