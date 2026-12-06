@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bpMonth, dealValue, emptyTarget, isOpen, isStage, isWon, monthActual, orderKey, pct, targetRevenue } from './sales.ts';
+import { bpMonth, dealValue, emptyTarget, isOpen, isStage, isWon, monthActual, orderKey, pct, targetRevenue, taxCap, yearTax } from './sales.ts';
 
 test('cél bevétel a darabszámokból', () => {
   const t = { ...emptyTarget('2027-01-01'), subscribers: 5, workshop_seats: 8, alapozo: 3, skill: 6, company_trainings: 1 };
@@ -58,4 +58,12 @@ test('havi tény: rendelések, visszatérítés, megnyert ügyletek', () => {
 test('teljesülés százalékban', () => {
   assert.equal(pct(600, 1000), 60);
   assert.equal(pct(5, 0), null);
+});
+
+test('yearTax: kata 2027 – tételes adó és 40% a 22 millió felett', () => {
+  const t = taxCap(2027);
+  assert.deepEqual(yearTax(t, 18_974_430), { fixed: 1_200_000, over: 0, extra: 0, total: 1_200_000 });
+  assert.equal(yearTax(t, 23_000_000).extra, 400_000);
+  assert.equal(taxCap(2026).label, 'AAM');
+  assert.equal(yearTax(taxCap(2026), 25_000_000).total, 0);
 });

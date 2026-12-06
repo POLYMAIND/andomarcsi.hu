@@ -5,7 +5,7 @@ import { formatMoney } from '@/lib/format';
 import { loadOrders } from '@/lib/orders';
 import { SubmitButton } from '@/components/SubmitButton';
 import {
-  SALES_LEVELS, TARGET_FIELDS, bpMonth, emptyTarget, monthActual, monthName, monthsOfYear, pct, targetRevenue,
+  SALES_LEVELS, TARGET_FIELDS, bpMonth, taxCap, yearTax, emptyTarget, monthActual, monthName, monthsOfYear, pct, targetRevenue,
   type DealLike, type SalesTarget,
 } from '@/lib/sales';
 import { saveTarget } from './actions';
@@ -53,7 +53,9 @@ export default async function TargetsPage({ searchParams }: Props) {
   const actualSoFar = elapsed.reduce((s, r) => s + r.actual.revenue, 0);
   const closed = yearRows.filter((r) => r.past);
   const avgClosed = closed.length ? Math.round(closed.reduce((s, r) => s + r.actual.revenue, 0) / closed.length) : null;
-  const capLeft = SALES_LEVELS.kataCap - yearActual;
+  const tax = taxCap(year);
+  const capLeft = tax.cap - yearActual;
+  const taxPlan = yearTax(tax, Math.max(yearGoal, yearActual));
   const cur = rows.find((r) => r.current);
   const maxBar = Math.max(SALES_LEVELS.needed, ...rows.map((r) => Math.max(r.goal, r.actual.revenue)), 1);
 
@@ -95,11 +97,23 @@ export default async function TargetsPage({ searchParams }: Props) {
           <span className="value">{avgClosed === null ? '–' : formatMoney(avgClosed)}</span>
           <span className="adm-kpi-sub">Szükséges: {formatMoney(SALES_LEVELS.needed)} · túlélő szint: {formatMoney(SALES_LEVELS.survival)}</span>
         </div>
-        <div className="adm-kpi">
-          <span className="label">Kata-keretből hátravan</span>
-          <span className="value">{formatMoney(Math.max(0, capLeft))}</span>
-          <span className="adm-kpi-sub">{capLeft < 0 ? 'Túllépted a 22 milliós keretet – szólj a könyvelőnek!' : `A ${formatMoney(SALES_LEVELS.kataCap)} éves keretből · éves cél: ${formatMoney(yearGoal)}`}</span>
-        </div>
+        {tax.monthly > 0 ? (
+          <div className="adm-kpi">
+            <span className="label">Adóvonzat · {tax.label.toLowerCase()} {year}</span>
+            <span className="value">{formatMoney(taxPlan.total)}</span>
+            <span className="adm-kpi-sub">
+              Az éves célra: tételes adó 12 × {formatMoney(tax.monthly)}
+              {taxPlan.over > 0 ? ` + ${Math.round(tax.overRate * 100)}% különadó a ${tax.cap / 1_000_000} millió feletti ${formatMoney(taxPlan.over)} után = ${formatMoney(taxPlan.extra)}` : ''}
+              {' · '}keretből hátravan: {formatMoney(Math.max(0, capLeft))}{capLeft < 0 ? ' (túllépve!)' : ''}
+            </span>
+          </div>
+        ) : (
+          <div className="adm-kpi">
+            <span className="label">{tax.label}-keretből hátravan</span>
+            <span className="value">{formatMoney(Math.max(0, capLeft))}</span>
+            <span className="adm-kpi-sub">{capLeft < 0 ? `Túllépted a ${tax.cap / 1_000_000} milliós ${tax.label}-keretet – szólj a könyvelőnek!` : `A ${formatMoney(tax.cap)} éves ${tax.label}-keretből · éves cél: ${formatMoney(yearGoal)}`}</span>
+          </div>
+        )}
       </section>
 
       <section className="card stack" style={gap('14px')}>
@@ -168,7 +182,7 @@ export default async function TargetsPage({ searchParams }: Props) {
               </table>
             </div>
             <p className="muted" style={{ margin: 0, fontSize: 12.5 }}>
-              {r.prelude && <>Bemelegítő hónap: ugyanúgy mérjük, de nem számít bele a {year}-es éves célba és a kata-keretbe. </>}
+              {r.prelude && <>Bemelegítő hónap: ugyanúgy mérjük, de nem számít bele a {year}-es éves célba és a {tax.label}-keretbe ({r.ym.slice(0, 4)}-ban még {taxCap(year - 1).label}). </>}
               Az előfizetésnél a cél az aktív tagok száma; a tény az adott hónapban beérkezett havidíjak száma. Az ár a cél bevétel számításához kell, a tény a valós fizetett összeg.
             </p>
           </form>
