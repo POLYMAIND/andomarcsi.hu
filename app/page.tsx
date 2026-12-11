@@ -13,7 +13,7 @@ import { createClient } from '@/lib/supabase/server';
 export const metadata: Metadata = {
   title: { absolute: 'Claude kisvállalkozásoknak – online képzés | Andor Marcsi' },
   description:
-    'Kevesebb rutinmunka, több ügyfél: Claude kisvállalkozásoknak, programozás nélkül. 77 videólecke, hetente 2 új, letölthető skillek és útmutatók, AI-segéd – havi 14 990 Ft.',
+    'Kevesebb rutinmunka, több ügyfél: Claude kisvállalkozásoknak, programozás nélkül. 77 videólecke, hetente 2 új, kész skillek, AI-segéd – havi 14 990 Ft.',
   alternates: { canonical: '/' },
   openGraph: {
     title: 'Kevesebb rutinmunka, több ügyfél – Claude KKV-knak',

@@ -21,9 +21,13 @@ const TITLE = 'Claude alapozó vállalkozásoknak – egy egész csapat a zsebed
 const DESCRIPTION =
   'Videókurzus vállalkozásoknak a nulláról: a végére a Claude ismeri a cégedet, és 17 kész skill dolgozik helyetted – szövegíró, posztoló, elemző, pénzügyes, irodavezető, recepciós.';
 
+// Keresőbe: rövidebb cím (sablonnal ≤ 60 karakter) és leírás (≤ 155); a megosztási (OG) szöveg a hosszabb marad.
+const SEO_TITLE = 'Claude alapozó vállalkozásoknak';
+const SEO_DESCRIPTION = 'Videókurzus vállalkozásoknak a nulláról: a végére a Claude ismeri a cégedet, és 17 kész skill dolgozik helyetted, a szövegírótól a pénzügyesig.';
+
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SEO_TITLE,
+  description: SEO_DESCRIPTION,
   alternates: { canonical: PATH },
   openGraph: { title: TITLE, description: DESCRIPTION, url: PATH, siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website', images: ['/opengraph-image.png'] },
 };
