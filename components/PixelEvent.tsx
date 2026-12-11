@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { fbqTrack } from '@/lib/pixel';
+import { fbqTrack, gtagEvent } from '@/lib/pixel';
 
 // Oldalon belüli Meta-esemény (pl. ViewContent, Purchase). `once` kulccsal böngészőnként egyszer küldi (pl. vásárlás).
 export function PixelEvent({ event, params, eventId, once }: { event: string; params?: Record<string, unknown>; eventId?: string; once?: string }) {
@@ -17,6 +17,16 @@ export function PixelEvent({ event, params, eventId, once }: { event: string; pa
       } catch {}
     }
     fbqTrack(event, params, eventId);
+    // A vásárlás a GA4-ben is jelenjen meg (bevétel, kulcsesemény); a tranzakcióazonosító a Stripe-munkamenet.
+    if (event === 'Purchase' || event === 'Subscribe') {
+      const ids = Array.isArray(params?.content_ids) ? (params.content_ids as string[]) : [];
+      gtagEvent('purchase', {
+        transaction_id: eventId,
+        value: params?.value,
+        currency: params?.currency,
+        items: ids.map((id) => ({ item_id: id, item_name: id })),
+      });
+    }
   }, [event, params, eventId, once]);
   return null;
 }
