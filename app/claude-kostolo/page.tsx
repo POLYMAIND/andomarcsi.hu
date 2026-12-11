@@ -13,9 +13,13 @@ import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
 const TITLE = 'Claude-kóstoló – élő Claude-alapozó vállalkozóknak, pizzával';
 const DESCRIPTION = `Élő, 4 órás Claude-workshop vállalkozóknak (helyszín: ${KOSTOLO.venue}): 6 fogás, 4 lecke. Délre beállított Claude-dal mész haza – cégkártya, saját projekt, 3 működő skill. ${KOSTOLO.dateLabel}, ${KOSTOLO.seats} hely. Early bird ár ${KOSTOLO.earlyUntilLabel}: ${kostoloHuf(KOSTOLO.earlyPriceHuf)}, utána ${kostoloHuf(KOSTOLO.fullPriceHuf)}, menüsorral.`;
 
+// Keresőbe: rövidebb cím (sablonnal ≤ 60 karakter) és leírás (≤ 155); a megosztási (OG) szöveg a hosszabb marad.
+const SEO_TITLE = 'Claude-kóstoló: élő workshop pizzával';
+const SEO_DESCRIPTION = `Élő, 4 órás Claude-workshop vállalkozóknak pizzával (${KOSTOLO.venue}). Délre beállított Claude-dal mész haza. ${KOSTOLO.dateLabel}, ${KOSTOLO.seats} hely.`;
+
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SEO_TITLE,
+  description: SEO_DESCRIPTION,
   alternates: { canonical: '/claude-kostolo' },
   openGraph: { title: TITLE, description: DESCRIPTION, url: '/claude-kostolo', siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website' },
 };

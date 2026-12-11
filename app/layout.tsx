@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthHashRedirect } from '@/components/AuthHashRedirect';
-import { CookieConsent } from '@/components/CookieConsent';
+import { CookieConsent, GaAdminGuard } from '@/components/CookieConsent';
 import { HideOnAdmin } from '@/components/HideOnAdmin';
 import { SiteFooter } from '@/components/SiteNav';
 import { SITE_URL } from '@/lib/config';
@@ -32,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <HideOnAdmin>
           <CookieConsent />
         </HideOnAdmin>
+        <GaAdminGuard />
         <AuthHashRedirect />
       </body>
     </html>

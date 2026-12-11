@@ -24,9 +24,13 @@ const TITLE = 'PolySuli – kész AI-skillek vállalkozóknak';
 const DESCRIPTION =
   'Online skill-anyagok vállalkozóknak, akik nem akarnak promptmérnökök lenni: kész Claude-skillek, amik a te márkádban, a te hangodon dolgoznak. 990 Ft-os zsebcsomagtól a mentorprogramig.';
 
+// Keresőbe: rövidebb cím (sablonnal ≤ 60 karakter) és leírás (≤ 155); a megosztási (OG) szöveg a hosszabb marad.
+const SEO_TITLE = TITLE;
+const SEO_DESCRIPTION = 'Kész Claude-skillek vállalkozóknak, akik nem akarnak promptmérnökök lenni: a te márkádban, a te hangodon. 990 Ft-os zsebcsomagtól a mentorprogramig.';
+
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SEO_TITLE,
+  description: SEO_DESCRIPTION,
   alternates: { canonical: ACADEMY.path },
   openGraph: { title: TITLE, description: DESCRIPTION, url: ACADEMY.path, siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website' },
 };

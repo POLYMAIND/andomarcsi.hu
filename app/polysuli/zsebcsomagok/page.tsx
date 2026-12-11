@@ -15,9 +15,13 @@ const PATH = `${ACADEMY.path}/zsebcsomagok`;
 const TITLE = `Zsebcsomagok – kész Claude-skillek ${formatHuf(ACADEMY_PRICES.pocket)}-ért`;
 const DESCRIPTION = `Minden PolySuli zsebcsomag egy helyen: egy kész skill vagy prompt-pack egyoldalas útmutatóval, ${formatHuf(ACADEMY_PRICES.pocket)}-ért. Azonnal letöltheted, és bármikor újra eléred.`;
 
+// Keresőbe: rövidebb cím (sablonnal ≤ 60 karakter) és leírás (≤ 155); a megosztási (OG) szöveg a hosszabb marad.
+const SEO_TITLE = `Zsebcsomagok – Claude-skillek ${formatHuf(ACADEMY_PRICES.pocket)}-ért`;
+const SEO_DESCRIPTION = DESCRIPTION;
+
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SEO_TITLE,
+  description: SEO_DESCRIPTION,
   alternates: { canonical: PATH },
   openGraph: { title: TITLE, description: DESCRIPTION, url: PATH, siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website' },
 };

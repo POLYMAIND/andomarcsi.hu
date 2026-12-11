@@ -11,9 +11,13 @@ const TITLE = 'Vállalati Claude-oktatás – biztonságosan, mérhetően';
 const DESCRIPTION =
   'Gyakorlati Claude-képzés céges csapatoknak a saját folyamataitokon: adatbiztonsági szabályok, közös promptkönyvtár, beállított céges projektek és előtte–utána mérés. Online vagy nálatok.';
 
+// Keresőbe: rövidebb cím (sablonnal ≤ 60 karakter) és leírás (≤ 155); a megosztási (OG) szöveg a hosszabb marad.
+const SEO_TITLE = 'Vállalati Claude-oktatás csapatoknak';
+const SEO_DESCRIPTION = 'Gyakorlati Claude-képzés céges csapatoknak a saját folyamataitokon: adatbiztonsági szabályok, közös promptkönyvtár, előtte–utána mérés. Online vagy nálatok.';
+
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SEO_TITLE,
+  description: SEO_DESCRIPTION,
   alternates: { canonical: '/vallalati-oktatas' },
   openGraph: { title: TITLE, description: DESCRIPTION, url: '/vallalati-oktatas', siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website' },
 };

@@ -7,6 +7,13 @@ import type { Course } from '@/lib/types';
 
 export type Faq = { q: string; a: string };
 
+// Kurzusoldalak, amelyeknek egy önálló landing a fő oldaluk (ugyanaz a tartalom → oda mutat a canonical, és nincs a sitemapben).
+export const COURSE_CANONICAL: Record<string, string> = { 'claude-alapozo': '/claude-alapozo' };
+
+// A layout címsablonja „%s · andormarcsi.hu”; ha így 60 karakternél hosszabb lenne, utótag nélkül adjuk.
+const TITLE_SUFFIX = ' · andormarcsi.hu';
+export const seoTitle = (t: string) => (t.length + TITLE_SUFFIX.length > 60 ? { absolute: t } : t);
+
 // Kezdőlap – minden válasz első mondata önmagában is idézhető.
 export const HOME_FAQ: Faq[] = [
   { q: 'Kell hozzá bármilyen előismeret?', a: 'Nem, a kurzusok teljesen kezdőknek készültek. Ha be tudsz kapcsolni egy laptopot és megtalálod rajta a böngészőt, a többit megmutatom.' },

@@ -13,9 +13,13 @@ import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
 
 const TITLE = 'Mentorprogram – 10 online óra Claude-automatizációval';
 const DESCRIPTION = 'Személyes online mentorprogram vállalkozóknak: 10 óra egy vagy két választott témakörben (folyamattérkép, ütemezett feladatok, hírlevél-automatizáció és más). Megtanulod, hogyan építsd meg magad.';
+// Keresőbe: rövidebb cím (sablonnal ≤ 60 karakter) és leírás (≤ 155); a megosztási (OG) szöveg a hosszabb marad.
+const SEO_TITLE = 'Claude-mentorprogram – 10 online óra';
+const SEO_DESCRIPTION = 'Személyes online mentorprogram vállalkozóknak: 10 óra egy vagy két választott témakörben, a folyamattérképtől a hírlevél-automatizációig.';
+
 export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
+  title: SEO_TITLE,
+  description: SEO_DESCRIPTION,
   alternates: { canonical: '/mentorprogram' },
   openGraph: { title: TITLE, description: DESCRIPTION, url: '/mentorprogram', siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website' },
 };

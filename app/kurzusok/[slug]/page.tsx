@@ -25,7 +25,7 @@ import { PROMO_VIDEO } from '@/components/ClaudeAlapozoSection';
 import { existsSync } from 'fs';
 import path from 'path';
 import { guideOutline, parseGuide } from '@/lib/guide';
-import { courseFaq, courseHeading, courseSchema, faqPage, graph, ORGANIZATION } from '@/lib/seo';
+import { courseFaq, courseHeading, courseSchema, faqPage, graph, ORGANIZATION, COURSE_CANONICAL, seoTitle } from '@/lib/seo';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 import { courseLeadCookie, courseLeadKey, verifyLead } from '@/lib/lead-magnets';
 import { ACADEMY, byPackageOrder, FOUNDATION_SLUG, packageKind } from '@/lib/polyakademia';
@@ -42,9 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return {};
   const description = (data.teaser || data.subtitle || '').slice(0, 160);
   return {
-    title: courseHeading(data),
+    title: seoTitle(courseHeading(data)),
     description,
-    alternates: { canonical: `/kurzusok/${slug}` },
+    alternates: { canonical: COURSE_CANONICAL[slug] ?? `/kurzusok/${slug}` },
     openGraph: { title: courseHeading(data), description, url: `/kurzusok/${slug}`, siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website', images: ['/opengraph-image.png'] },
   };
 }

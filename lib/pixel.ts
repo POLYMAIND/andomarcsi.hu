@@ -11,6 +11,21 @@ function consentGranted() {
   }
 }
 
+// GA4-esemény (pl. purchase). Ugyanúgy csak hozzájárulás után, és vár a gtag betöltésére.
+export function gtagEvent(event: string, params?: Record<string, unknown>) {
+  if (typeof window === 'undefined' || !consentGranted()) return;
+  let tries = 0;
+  const send = () => {
+    const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
+    if (gtag) {
+      gtag('event', event, params ?? {});
+      return;
+    }
+    if (++tries < 40) setTimeout(send, 250);
+  };
+  send();
+}
+
 // Esemény küldése. Ha a pixel még nem töltött be (afterInteractive), pár másodpercig vár rá.
 export function fbqTrack(event: string, params?: Record<string, unknown>, eventId?: string) {
   if (typeof window === 'undefined' || !consentGranted()) return;

@@ -9,7 +9,7 @@ import { ACADEMY, byPackageOrder } from '@/lib/polyakademia';
 import type { Course } from '@/lib/types';
 
 export const metadata: Metadata = {
-  title: 'Tudástár – Canva, Claude és AI videókurzusok',
+  title: 'Tudástár – Canva, Claude, AI videókurzusok',
   description: 'Az összes kurzus egy helyen: Canva Kalauz, Claude- és AI-kurzusok, ingyenes anyagok és zsebcsomagok. Előre felvett videók, saját tempóban, magyarul.',
   alternates: { canonical: '/kurzusok' },
   openGraph: { title: 'Tudástár – Canva, Claude és AI videókurzusok', url: '/kurzusok', images: ['/opengraph-image.png'] },

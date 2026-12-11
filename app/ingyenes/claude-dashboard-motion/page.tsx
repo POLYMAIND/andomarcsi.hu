@@ -3,9 +3,9 @@ import { LeadMagnetForm } from '@/components/LeadMagnetForm';
 import { SiteNav } from '@/components/SiteNav';
 
 export const metadata: Metadata = {
-  title: 'Ingyenes segédlet: Claude Dashboard + Claude Motion',
+  title: 'Claude Dashboard és Motion – ingyenes PDF',
   description:
-    'Táblázatból élő dashboard és animált videó, egyetlen Claude-beszélgetésben, programozás és vágóprogram nélkül. Ingyenes, 8 oldalas PDF-segédlet bemásolható promptokkal.',
+    'Táblázatból élő dashboard és animált videó egyetlen Claude-beszélgetésben, kód és vágóprogram nélkül. Ingyenes, 8 oldalas PDF bemásolható promptokkal.',
   alternates: { canonical: '/ingyenes/claude-dashboard-motion' },
 };
 

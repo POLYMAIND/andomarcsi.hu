@@ -1,4 +1,8 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+
+// A 404-oldal ne az alapértelmezett (régi) főcímet kapja (a noindexet a Next.js magától teszi rá).
+export const metadata: Metadata = { title: 'Az oldal nem található' };
 
 export default function NotFound() {
   return (
