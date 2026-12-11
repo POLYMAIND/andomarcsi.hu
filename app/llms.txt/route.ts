@@ -33,6 +33,11 @@ ${HOME_FAQ.map((f) => `- ${f.q} ${f.a}`).join('\n')}
 - [PolySuli – kész AI-skillek vállalkozóknak](${SITE_URL}/polysuli)
 - [PolySuli zsebcsomagok – kész Claude-skillek 990 Ft-ért](${SITE_URL}/polysuli/zsebcsomagok)
 - [Videós tudástár](${SITE_URL}/kurzusok)
+- [Claude alapozó vállalkozásoknak](${SITE_URL}/claude-alapozo)
+- [Claude-kóstoló – élő workshop](${SITE_URL}/claude-kostolo)
+- [Vállalati oktatás](${SITE_URL}/vallalati-oktatas)
+- [Mentorprogram](${SITE_URL}/mentorprogram)
+- [Ingyenes anyagok](${SITE_URL}/ingyenes)
 - [Impresszum](${SITE_URL}/impresszum)
 `;
   return new Response(text, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });

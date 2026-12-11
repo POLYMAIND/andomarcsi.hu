@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Fill, LegalPage } from '@/components/Legal';
 import { COMPANY } from '@/lib/company';
 
-export const metadata: Metadata = { title: 'Impresszum' };
+export const metadata: Metadata = { title: 'Impresszum', alternates: { canonical: '/impresszum' } };
 
 export default function ImpressumPage() {
   return (

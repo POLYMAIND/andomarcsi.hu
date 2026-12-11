@@ -26,9 +26,9 @@ export function KkvMobile() {
       {/* 01 · nyitókép */}
       <section className="kkvm-sec kkvm-hero">
         <p className="kkvm-eyebrow">CLAUDE KKV-KNAK · ANDOR MARCSI</p>
-        <h1 className="kkvm-h1">
+        <p className="kkvm-h1">
           Kevesebb rutinmunka, <span className="kkvm-accent">több ügyfél.</span>
-        </h1>
+        </p>
         <div className="kkvm-head">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/marcsi-fej.webp" alt="Andor Marcsi" width={260} height={409} />

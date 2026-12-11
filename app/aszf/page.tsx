@@ -6,7 +6,7 @@ import { ACADEMY_PRICES } from '@/lib/polyakademia';
 import { SUBSCRIPTION } from '@/lib/config';
 import { formatHuf } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'Általános Szerződési Feltételek' };
+export const metadata: Metadata = { title: 'Általános Szerződési Feltételek', alternates: { canonical: '/aszf' } };
 
 export default function TermsPage() {
   return (

@@ -13,3 +13,14 @@ export async function publicCourses() {
     return [];
   }
 }
+
+// Zsebcsomagok és ingyenes útmutatók (pocket_for kitöltve) – a sitemaphez.
+export async function publicPockets() {
+  await connection();
+  if (!supabaseConfigured()) return [];
+  try {
+    return (await getCatalog(await createClient())).pockets;
+  } catch {
+    return [];
+  }
+}

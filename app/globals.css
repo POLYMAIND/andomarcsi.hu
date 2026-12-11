@@ -764,7 +764,7 @@ a.lesson-hero:hover .lesson-hero-play { transform: translate(-50%, -50%) scale(1
 .kkvm-sec { padding: 56px 20px; display: flex; flex-direction: column; gap: 20px; }
 .kkvm-eyebrow { margin: 0; font: 500 11px/1.4 'DM Mono', monospace; letter-spacing: .16em; color: var(--k-mute); }
 .kkvm-eyebrow.ink, .kkvm-p.ink, .kkvm-h2.ink { color: var(--k-ink); }
-.kkvm-h1 { margin: 0; font: 700 clamp(40px, 12vw, 56px)/1 Poppins, Arial, sans-serif; letter-spacing: -0.045em; }
+.kkvm-h1 { margin: 0; font: 700 clamp(40px, 12vw, 56px)/1 Poppins, Arial, sans-serif; letter-spacing: -0.045em; text-wrap: balance; }
 .kkvm-h2 { margin: 0; font: 700 clamp(30px, 9vw, 40px)/1.05 Poppins, Arial, sans-serif; letter-spacing: -0.04em; }
 .kkvm-mega { margin: 0; white-space: nowrap; font: 700 clamp(60px, 19vw, 120px)/.92 Poppins, Arial, sans-serif; letter-spacing: -0.06em; color: var(--k-ink); }
 .kkvm-mega.light { color: #fff; }

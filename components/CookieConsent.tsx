@@ -100,6 +100,18 @@ function PixelPageViews() {
   return null;
 }
 
+// Az admin felület ne kerüljön a GA-ba. Az admin oldalon a CookieConsent nem renderelődik, de ha valaki a nyilvános
+// oldalról kliensoldalon navigál át, a már betöltött GA (bővített mérés) az admin oldalakat is rögzítené.
+// A ga-disable-<ID> jelzőt a GA minden találat előtt megnézi; renderelés közben állítjuk, hogy a URL-váltás
+// (history.pushState) előtt már érvényes legyen. A layoutban a HideOnAdmin-on kívül kell lennie.
+export function GaAdminGuard() {
+  const path = usePathname();
+  if (typeof window !== 'undefined') {
+    (window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = path === '/admin' || path.startsWith('/admin/');
+  }
+  return null;
+}
+
 // Lábléc link: a sütisáv újranyitása (hozzájárulás módosítása / visszavonása).
 export function CookieSettingsLink() {
   return (

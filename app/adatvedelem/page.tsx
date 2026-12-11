@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { Fill, LegalPage } from '@/components/Legal';
 import { COMPANY, PROCESSORS } from '@/lib/company';
 
-export const metadata: Metadata = { title: 'Adatkezelési tájékoztató' };
+export const metadata: Metadata = { title: 'Adatkezelési tájékoztató', alternates: { canonical: '/adatvedelem' } };
 
 const ACTIVITIES = [
   {

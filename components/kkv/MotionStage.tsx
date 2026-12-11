@@ -22,7 +22,7 @@ export function MotionStage({ v, endRef }: { v: any; endRef: Ref<HTMLSpanElement
         <p style={{ position: "absolute", left: "120px", top: "226px", margin: "0", fontFamily: "'DM Mono', monospace", fontSize: "14px", letterSpacing: "0.14em", color: "#c8c4cf" }}>
           {"CLAUDE KKV-KNAK · ANDOR MARCSI"}
         </p>
-        <h1 style={{ position: "absolute", left: "116px", top: "258px", margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "108px", lineHeight: "0.95", letterSpacing: "-0.05em", color: "#ffffff" }}>
+        <p style={{ position: "absolute", left: "116px", top: "258px", margin: "0", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "108px", lineHeight: "0.95", letterSpacing: "-0.05em", color: "#ffffff" }}>
           <span style={{ display: "block" }}>
             {"Kevesebb"}
           </span>
@@ -32,7 +32,7 @@ export function MotionStage({ v, endRef }: { v: any; endRef: Ref<HTMLSpanElement
           <span style={{ display: "block", marginTop: "6px", fontFamily: "Poppins, Arial, sans-serif", fontWeight: "800", fontSize: "76px", letterSpacing: "-0.045em", color: "#f4a582" }}>
             {"több ügyfél."}
           </span>
-        </h1>
+        </p>
         <div style={{ position: "absolute", left: "122px", top: "616px", fontFamily: "'DM Mono', monospace", fontSize: "14px", letterSpacing: "0.14em", color: "#ffffff" }}>
           {"> IDŐT SPÓROLÓ RUTINOK BETÖLTÉSE · "}{v.pct}{"%"}
           <span className="mo-caret" style={{ display: "inline-block", width: "10px", height: "16px", marginLeft: "8px", verticalAlign: "-2px", background: "#e47a52" }}>

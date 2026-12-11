@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
     return [
       { source: '/polyakademia', destination: '/polysuli', permanent: true },
       { source: '/claude-tanfolyamok', destination: '/polysuli', permanent: true },
+      // Megszűnt (nem publikus) anyagoldalak, amelyek még a Google indexében vannak
+      { source: '/kurzusok/bonusz-ai-munkakornyezet', destination: '/kurzusok/skill-modul', permanent: true },
+      { source: '/kurzusok/bonusz-heti-rutin', destination: '/kurzusok/skill-modul', permanent: true },
+      { source: '/kurzusok/bonusz-tartalomtervezes', destination: '/kurzusok/skill-modul', permanent: true },
+      { source: '/kurzusok/rendszerben-mukodo-vallalkozas', destination: '/kurzusok/claude-elso-automatizacio', permanent: true },
+      // A régi (Shopify-os) andormarcsi.hu blogcikkei
+      { source: '/blogs/:path*', destination: '/', permanent: true },
     ];
   },
   async headers() {
