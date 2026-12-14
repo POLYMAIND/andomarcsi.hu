@@ -7,6 +7,8 @@ import { getCurrentUser } from '@/lib/auth';
 import { courseAccessible, getCatalog, getUserAccess } from '@/lib/data';
 import { ACADEMY, byPackageOrder } from '@/lib/polyakademia';
 import type { Course } from '@/lib/types';
+import { JsonLd } from '@/components/JsonLd';
+import { COURSE_CANONICAL, ORGANIZATION, collectionPage, graph } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Tudástár – Canva, Claude, AI videókurzusok',
@@ -33,6 +35,7 @@ export default async function CoursesPage({ searchParams }: { searchParams: Prom
 
   return (
     <div className="page">
+      <JsonLd data={graph(ORGANIZATION, collectionPage('Tudástár – Canva, Claude, AI videókurzusok', '/kurzusok', [...liveCourses, ...livePockets].map((c) => ({ name: c.title, path: COURSE_CANONICAL[c.slug] ?? `/kurzusok/${c.slug}` }))))} />
       <SiteNav />
       {sp.hiba === 'nyilatkozat' && <div className="notice err">A vásárláshoz el kell fogadnod az ÁSZF-et és a nyilatkozatot.</div>}
       {available.length > 0 && (
