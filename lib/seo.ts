@@ -159,3 +159,14 @@ export const ORGANIZATION = {
 };
 
 export const graph = (...nodes: object[]) => ({ '@context': 'https://schema.org', '@graph': nodes });
+
+// Meta description: a Google kb. 155 karakter után vág, ezért szóhatáron rövidítünk.
+export const metaDescription = (t: string, max = 155) => (t.length <= max ? t : t.slice(0, t.lastIndexOf(' ', max - 1)).replace(/[\s,;:–-]+$/, '') + '…');
+
+// Listaoldal (Tudástár, Ingyenes anyagok) sémája: CollectionPage + ItemList.
+export const collectionPage = (name: string, path: string, items: { name: string; path: string }[]) => ({
+  '@type': 'CollectionPage',
+  name,
+  url: `${SITE_URL}${path}`,
+  mainEntity: { '@type': 'ItemList', itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, url: `${SITE_URL}${it.path}` })) },
+});

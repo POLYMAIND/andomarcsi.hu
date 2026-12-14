@@ -5,6 +5,9 @@ import { SiteNav } from '@/components/SiteNav';
 import { getCurrentUser } from '@/lib/auth';
 import { FORM_TS_FIELD } from '@/lib/honeypot';
 import { downloadLink, publicResource } from '@/lib/resources';
+import { JsonLd } from '@/components/JsonLd';
+import { ORGANIZATION, graph, metaDescription } from '@/lib/seo';
+import { SITE_URL } from '@/lib/config';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
@@ -12,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const r = await publicResource(slug);
   if (!r) return {};
-  const description = r.description.slice(0, 160);
+  const description = metaDescription(r.description);
   return { title: r.title, description, alternates: { canonical: `/ingyenes/${slug}` } };
 }
 
@@ -31,6 +34,7 @@ export default async function FreeResourcePage({ params, searchParams }: Props) 
 
   return (
     <div className="page">
+      <JsonLd data={graph(ORGANIZATION, { '@type': 'DigitalDocument', name: resource.title, description: resource.description, url: `${SITE_URL}/ingyenes/${slug}`, isAccessibleForFree: true, inLanguage: 'hu', ...(resource.image_url ? { image: resource.image_url } : {}) })} />
       <SiteNav />
       <div className="row between" style={{ padding: '0 8px' }}>
         <Link href="/polysuli#anyagok" className="tag">← PolySuli anyagok</Link>
