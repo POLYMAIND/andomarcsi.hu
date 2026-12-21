@@ -5,6 +5,7 @@ import { SiteNav } from '@/components/SiteNav';
 import { getCurrentUser } from '@/lib/auth';
 import { FORM_TS_FIELD } from '@/lib/honeypot';
 import { downloadLink, publicResource } from '@/lib/resources';
+import { metaDesc } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | undefined>> };
 
@@ -12,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const r = await publicResource(slug);
   if (!r) return {};
-  const description = r.description.slice(0, 160);
+  const description = metaDesc(r.description);
   return { title: r.title, description, alternates: { canonical: `/ingyenes/${slug}` } };
 }
 
