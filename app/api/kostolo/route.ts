@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { gaCheckoutMeta } from '@/lib/ga';
 import { SITE_URL } from '@/lib/config';
 import { COMPANY } from '@/lib/company';
 import { sendEmail } from '@/lib/email';
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
           },
         },
       ],
-      metadata: { plan: 'kostolo', kostolo_inquiry_id: row.id, early_bird: price.early ? '1' : '0', consent_aszf_at: consentAt },
+      metadata: { plan: 'kostolo', kostolo_inquiry_id: row.id, early_bird: price.early ? '1' : '0', consent_aszf_at: consentAt, ...gaCheckoutMeta(request.cookies) },
       custom_text: { submit: { message: 'A fizetés után e-mailben küldöm a visszaigazolást és a számlát. A helyed a fizetéssel végleges.' } },
       success_url: `${SITE_URL}/fizetes/sikeres?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE_URL}/claude-kostolo?jelentkezes=megszakitva#jelentkezes`,

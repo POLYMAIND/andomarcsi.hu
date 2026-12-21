@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { gaCheckoutMeta } from '@/lib/ga';
 import { getCurrentUser } from '@/lib/auth';
 import { SITE_URL } from '@/lib/config';
 import { FORM_TS_FIELD, tooFastSince } from '@/lib/honeypot';
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
           },
         },
       ],
-      metadata: { plan: 'mentor', mentor_application_id: row.id, ...(user ? { user_id: user.id } : {}), consent_aszf_at: consentAt, consent_service_at: consentAt },
+      metadata: { plan: 'mentor', mentor_application_id: row.id, ...(user ? { user_id: user.id } : {}), consent_aszf_at: consentAt, consent_service_at: consentAt, ...gaCheckoutMeta(request.cookies) },
       custom_text: { submit: { message: 'A fizetés után e-mailben keresni foglak, és egyeztetjük az online órák időpontjait.' } },
       success_url: `${SITE_URL}/fizetes/sikeres?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE_URL}/mentorprogram?mentor=megszakitva#mentor`,

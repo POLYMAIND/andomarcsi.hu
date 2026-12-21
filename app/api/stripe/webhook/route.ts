@@ -5,6 +5,8 @@ import { invoiceForSubscription } from '@/lib/billingo';
 import { fulfillCheckoutSession, syncSubscription } from '@/lib/fulfillment';
 import { ORDERS_TAG } from '@/lib/orders';
 import { stripe } from '@/lib/stripe';
+import { sendGaPurchase } from '@/lib/ga';
+import { createAdminClient } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
   const signature = request.headers.get('stripe-signature');
@@ -22,6 +24,7 @@ export async function POST(request: NextRequest) {
     case 'checkout.session.completed':
     case 'checkout.session.async_payment_succeeded':
       await fulfillCheckoutSession(event.data.object);
+      await gaPurchase(event.data.object);
       break;
     case 'customer.subscription.created':
     case 'customer.subscription.updated':
@@ -38,4 +41,15 @@ export async function POST(request: NextRequest) {
     revalidateTag(ORDERS_TAG, { expire: 0 });
   }
   return NextResponse.json({ received: true });
+}
+
+// GA4 purchase szerveroldalon (lib/ga.ts) – a késleltetett fizetésnél (pl. átutalás) csak a sikeres terheléskor.
+async function gaPurchase(session: Stripe.Checkout.Session) {
+  try {
+    const courseId = session.metadata?.course_id;
+    const { data } = courseId ? await createAdminClient().from('courses').select('slug').eq('id', courseId).maybeSingle() : { data: null };
+    await sendGaPurchase(session, data?.slug ?? null);
+  } catch (err) {
+    console.error('GA4 purchase hiba:', (err as Error).message);
+  }
 }

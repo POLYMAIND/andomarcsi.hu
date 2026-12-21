@@ -6,6 +6,8 @@ import { getCurrentUser } from '@/lib/auth';
 import { getCatalog } from '@/lib/data';
 import { publicResources } from '@/lib/resources';
 import { soonLabel } from '@/lib/types';
+import { JsonLd } from '@/components/JsonLd';
+import { ORGANIZATION, collectionPage, graph } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Ingyenes anyagok',
@@ -26,6 +28,7 @@ export default async function FreeResourcesPage() {
 
   return (
     <div className="page">
+      <JsonLd data={graph(ORGANIZATION, collectionPage('Ingyenes anyagok', '/ingyenes', [...free.filter((c) => !c.coming_soon).map((c) => ({ name: shortTitle(c.title), path: `/kurzusok/${c.slug}` })), ...pdfs.map((r) => ({ name: r.title, path: `/ingyenes/${r.slug}` }))]))} />
       <SiteNav />
       <section className="card stack" style={gap('20px')}>
         <div className="eyebrow">Ingyenes anyagok · 0 Ft</div>

@@ -10,6 +10,7 @@ import { KOSTOLO } from '@/lib/kostolo';
 import { loadWorkshop } from '@/lib/workshops';
 import { createAdminClient } from '@/lib/supabase/server';
 import { withStart } from '@/lib/types';
+import { gaItemId, gaServerHandles } from '@/lib/ga';
 
 export const metadata: Metadata = { title: 'Sikeres fizetés', robots: { index: false, follow: false } };
 
@@ -27,6 +28,8 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
   let pocket = false;
   let purchaseValue = 0;
   let purchaseCurrency = 'HUF';
+  let gaItem = 'vasarlas';
+  let gaInBrowser = true; // a GA4 purchase-t a webhook küldi, ha a pénztár indításakor megvolt a _ga süti (lib/ga.ts)
   let guestMail: string | null = null; // vendégvásárlás: erre a címre készült / ehhez került a fiók
 
   if (session_id && /^cs_[A-Za-z0-9_]+$/.test(session_id)) {
@@ -55,6 +58,8 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
           preorder = !!data && withStart(data).coming_soon;
           pocket = !!data?.pocket_for;
         }
+        gaItem = gaItemId(session, courseSlug);
+        gaInBrowser = !gaServerHandles(session);
       }
     } catch {
       ok = false;
@@ -69,7 +74,8 @@ export default async function SuccessPage({ searchParams }: { searchParams: Prom
           <>
             <PixelEvent
               event={isSub ? 'Subscribe' : 'Purchase'}
-              params={{ value: purchaseValue, currency: purchaseCurrency, content_ids: courseSlug ? [courseSlug] : [], content_type: 'product' }}
+              params={{ value: purchaseValue, currency: purchaseCurrency, content_ids: [gaItem], content_type: 'product' }}
+              gaPurchase={gaInBrowser}
               eventId={session_id}
               once={session_id}
             />

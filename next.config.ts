@@ -8,15 +8,16 @@ const nextConfig: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: '6mb' } },
   async redirects() {
     return [
-      { source: '/polyakademia', destination: '/polysuli', permanent: true },
-      { source: '/claude-tanfolyamok', destination: '/polysuli', permanent: true },
+      { source: '/polyakademia', destination: '/polysuli', statusCode: 301 },
+      { source: '/claude-tanfolyamok', destination: '/polysuli', statusCode: 301 },
       // Megszűnt (nem publikus) anyagoldalak, amelyek még a Google indexében vannak
-      { source: '/kurzusok/bonusz-ai-munkakornyezet', destination: '/kurzusok/skill-modul', permanent: true },
-      { source: '/kurzusok/bonusz-heti-rutin', destination: '/kurzusok/skill-modul', permanent: true },
-      { source: '/kurzusok/bonusz-tartalomtervezes', destination: '/kurzusok/skill-modul', permanent: true },
-      { source: '/kurzusok/rendszerben-mukodo-vallalkozas', destination: '/kurzusok/claude-elso-automatizacio', permanent: true },
+      { source: '/kurzusok/bonusz-ai-munkakornyezet', destination: '/kurzusok/skill-modul', statusCode: 301 },
+      { source: '/kurzusok/bonusz-heti-rutin', destination: '/kurzusok/skill-modul', statusCode: 301 },
+      { source: '/kurzusok/bonusz-tartalomtervezes', destination: '/kurzusok/skill-modul', statusCode: 301 },
+      { source: '/kurzusok/rendszerben-mukodo-vallalkozas', destination: '/kurzusok/claude-elso-automatizacio', statusCode: 301 },
+      { source: '/rendszerben-mukodo-vallalkozas', destination: '/kurzusok/claude-elso-automatizacio', statusCode: 301 },
       // A régi (Shopify-os) andormarcsi.hu blogcikkei
-      { source: '/blogs/:path*', destination: '/', permanent: true },
+      { source: '/blogs/:path*', destination: '/', statusCode: 301 },
     ];
   },
   async headers() {
@@ -28,6 +29,12 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         ],
+      },
+      // Leckeoldalak (/kurzusok/<kurzus>/<lecke>): a noindex fejlécben is, mert a Next a <meta robots>-t
+      // streamelve a <body>-ba teszi, és a Google így nem mindig veszi észre. Ettől esnek ki a zárolt leckék az indexből.
+      {
+        source: '/kurzusok/:slug/:lessonId',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
       },
     ];
   },
