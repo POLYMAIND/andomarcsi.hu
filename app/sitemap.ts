@@ -24,10 +24,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority,
   });
   return [
-    page('/', 1, 'weekly'),
-    page('/polysuli', 0.9, 'weekly'),
-    page('/polysuli/zsebcsomagok', 0.8, 'weekly'),
-    page('/claude-alapozo', 0.8, 'weekly'),
+    page('/', 1, 'weekly', coursesDate),
+    page('/polysuli', 0.9, 'weekly', coursesDate),
+    page('/polysuli/zsebcsomagok', 0.8, 'weekly', newest(pockets.map(courseDate))),
+    page('/claude-alapozo', 0.8, 'weekly', newest(courses.filter((c) => COURSE_CANONICAL[c.slug]).map(courseDate))),
     page('/kurzusok', 0.9, 'weekly', coursesDate),
     page('/vallalati-oktatas', 0.8, 'monthly'),
     page('/claude-kostolo', 0.8, 'weekly'),

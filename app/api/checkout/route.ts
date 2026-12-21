@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { gaCheckoutMeta } from '@/lib/ga';
 import type Stripe from 'stripe';
 import { getCurrentUser } from '@/lib/auth';
 import { SITE_URL, SUBSCRIPTION } from '@/lib/config';
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
   }
   const consentAt = new Date().toISOString();
 
-  if (!user) return guestCourseCheckout(courseId, consentAt);
+  if (!user) return guestCourseCheckout(courseId, consentAt, request);
 
   const customer = profile?.stripe_customer_id ?? undefined;
   const common: Stripe.Checkout.SessionCreateParams = {
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
               },
             },
       ],
-      metadata: { user_id: user.id, plan: 'subscription', consent_aszf_at: consentAt, consent_digital_at: consentAt },
+      metadata: { user_id: user.id, plan: 'subscription', consent_aszf_at: consentAt, consent_digital_at: consentAt, ...gaCheckoutMeta(request.cookies) },
       subscription_data: { metadata: { user_id: user.id } },
       success_url: `${SITE_URL}/fizetes/sikeres?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE_URL}/elofizetes?megszakitva=1`,
@@ -107,7 +108,7 @@ export async function POST(request: NextRequest) {
           },
         },
       ],
-      metadata: { user_id: user.id, course_id: course.id, plan: 'course', consent_aszf_at: consentAt, consent_digital_at: consentAt },
+      metadata: { user_id: user.id, course_id: course.id, plan: 'course', consent_aszf_at: consentAt, consent_digital_at: consentAt, ...gaCheckoutMeta(request.cookies) },
       success_url: `${SITE_URL}/fizetes/sikeres?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE_URL}/kurzusok/${course.slug}?megszakitva=1`,
     });
@@ -118,7 +119,7 @@ export async function POST(request: NextRequest) {
 
 // Belépés nélküli kurzusvásárlás: a Stripe kéri be az e-mail-címet, a fiók a fizetés után készül el
 // (lib/guest-checkout.ts). Ha a cím már regisztrált, a kurzus ahhoz a fiókhoz kerül.
-async function guestCourseCheckout(courseId: string, consentAt: string) {
+async function guestCourseCheckout(courseId: string, consentAt: string, request: NextRequest) {
   const { data: rawCourse } = await createAdminClient().from('courses').select('*').eq('id', courseId).eq('published', true).maybeSingle<Course>();
   const course = rawCourse ? withStart(rawCourse) : null;
   if (!course) return NextResponse.json({ error: 'Ismeretlen kurzus' }, { status: 404 });
@@ -149,7 +150,7 @@ async function guestCourseCheckout(courseId: string, consentAt: string) {
         },
       },
     ],
-    metadata: { guest: '1', course_id: course.id, plan: 'course', consent_aszf_at: consentAt, consent_digital_at: consentAt },
+    metadata: { guest: '1', course_id: course.id, plan: 'course', consent_aszf_at: consentAt, consent_digital_at: consentAt, ...gaCheckoutMeta(request.cookies) },
     custom_text: { submit: { message: 'A fizetés után ezen az e-mail-címen jön létre a fiókod, és ide küldjük a belépő linket.' } },
     success_url: `${SITE_URL}/fizetes/sikeres?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/kurzusok/${course.slug}?megszakitva=1`,
