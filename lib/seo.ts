@@ -14,6 +14,9 @@ export const COURSE_CANONICAL: Record<string, string> = { 'claude-alapozo': '/cl
 const TITLE_SUFFIX = ' · andormarcsi.hu';
 export const seoTitle = (t: string) => (t.length + TITLE_SUFFIX.length > 60 ? { absolute: t } : t);
 
+// Meta description: legfeljebb 155 karakter, szóhatáron vágva (a Google kb. 155–160 karakternél vág).
+export const metaDesc = (s: string) => (s.length <= 155 ? s : s.slice(0, 154).replace(/\s+\S*$/, '').replace(/[,;:–-]$/, '') + '…');
+
 // Kezdőlap – minden válasz első mondata önmagában is idézhető.
 export const HOME_FAQ: Faq[] = [
   { q: 'Kell hozzá bármilyen előismeret?', a: 'Nem, a kurzusok teljesen kezdőknek készültek. Ha be tudsz kapcsolni egy laptopot és megtalálod rajta a böngészőt, a többit megmutatom.' },

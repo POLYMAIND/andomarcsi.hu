@@ -14,13 +14,13 @@ export async function publicCourses() {
   }
 }
 
-// Zsebcsomagok és ingyenes útmutatók (pocket_for kitöltve) – a sitemaphez.
-export async function publicPockets() {
+// A teljes katalógus (kurzusok, zsebcsomagok, leckestatisztika) – a sitemaphez. Supabase nélkül null.
+export async function publicCatalog() {
   await connection();
-  if (!supabaseConfigured()) return [];
+  if (!supabaseConfigured()) return null;
   try {
-    return (await getCatalog(await createClient())).pockets;
+    return await getCatalog(await createClient());
   } catch {
-    return [];
+    return null;
   }
 }
