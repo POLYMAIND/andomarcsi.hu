@@ -30,7 +30,9 @@ function MotionScroller({ className, W, H, MAX, compute, Stage, fitWidth = false
       const wrap = wrapRef.current;
       const stage = stageRef.current;
       if (!wrap || !stage || wrap.offsetParent === null) return; // ez a példány most rejtve van
-      const vh = window.innerHeight;
+      // Az alsó menüsáv (mobil) ne takarjon ki semmit a színpadból.
+      const bar = document.querySelector<HTMLElement>('.m-tabbar')?.offsetHeight ?? 0;
+      const vh = window.innerHeight - bar;
       const vw = document.documentElement.clientWidth;
       // Álló nézet: kitölti a szélességet; ha a látható rész alacsonyabb, a jelenet függőlegesen sűrűsödik (ky),
       // és csak nagyon alacsony ablaknál kicsinyít (contain).

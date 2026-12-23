@@ -5,6 +5,8 @@ import type { ModuleLesson } from '@/components/CanvaKalauzSection';
 import { ClaudeAlapozoSection, PROMO_VIDEO } from '@/components/ClaudeAlapozoSection';
 import { JsonLd } from '@/components/JsonLd';
 import { KkvHome } from '@/components/kkv/KkvHome';
+import { MobileTabBar } from '@/components/MobileTabBar';
+import { getCurrentUser, supabaseConfigured } from '@/lib/auth';
 import { getCatalog } from '@/lib/data';
 import { FOUNDATION_SLUG } from '@/lib/polyakademia';
 import { graph, ORGANIZATION, PERSON } from '@/lib/seo';
@@ -56,6 +58,7 @@ async function loadFoundation(): Promise<{ course: Awaited<ReturnType<typeof get
 
 export default async function Home() {
   const { course: foundation, lessons: foundationLessons } = await loadFoundation();
+  const { user } = supabaseConfigured() ? await getCurrentUser() : { user: null };
   // A promóvideó csak akkor jelenik meg, ha a fájl tényleg fent van (public/video).
   const hasPromo = existsSync(path.join(process.cwd(), 'public', PROMO_VIDEO.src));
 
@@ -68,6 +71,7 @@ export default async function Home() {
 
       {/* Új főoldal: görgetős motion (asztali) / appszerű nézet (mobil) */}
       <KkvHome />
+      <MobileTabBar loggedIn={!!user} />
 
       <div className="page kkv-after">
         {/* KIEMELT: CLAUDE ALAPOZÓ VÁLLALKOZÁSOKNAK – videó, 4 rész, ár, mit kapsz */}
