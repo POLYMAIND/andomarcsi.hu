@@ -100,7 +100,7 @@ export function SiteFooter() {
           <Link href={ACADEMY.path}>{ACADEMY.menu} – Claude-tanfolyamok</Link>
           <Link href="/kurzusok">Tudástár</Link>
           <Link href="/mentorprogram">Mentorprogram</Link>
-          <Link href="/vallalati-oktatas">Vállalati oktatás</Link>
+          <Link href="/vallalati-oktatas">Vállalati AI-képzés</Link>
           {SUBSCRIPTION.enabled && <Link href="/elofizetes">Előfizetés</Link>}
           <a href={`mailto:${COMPANY.email}`}>Kapcsolat</a>
           <Link href="/aszf">ÁSZF</Link>

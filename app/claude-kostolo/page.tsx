@@ -437,6 +437,7 @@ export default async function ClaudeKostoloPage({ searchParams }: { searchParams
         <div className="vo-wrap vo-footer-in">
           <Link href="/" className="vo-logo">andormarcsi<span>.</span></Link>
           <nav aria-label="Lábléc">
+            <Link href="/vallalati-oktatas">Vállalati AI-képzés</Link>
             <Link href="/aszf">ÁSZF</Link>
             <Link href="/adatvedelem">Adatvédelem</Link>
             <Link href="/impresszum">Impresszum</Link>

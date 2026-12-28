@@ -311,6 +311,7 @@ export default async function PolySuliPage({ searchParams }: { searchParams: Pro
         <div>
           <span className="mono ps-label">És ha inkább megcsináltatnád?</span>
           <p><b>Teljesen érthető.</b> Erre van az ügynökségem, a Polymaind: céges képzés, automatizációs audit, kész tartalom és hirdetés. Ott nem tanítunk, hanem csináljuk.</p>
+          <p>Az egész csapatot tanítanád be? Nézd meg a <Link href="/vallalati-oktatas" className="ps-underline">vállalati AI-képzést</Link>.</p>
         </div>
         <a href={`mailto:${COMPANY.email}?subject=${encodeURIComponent('Polymaind – megcsináltatnám')}`} className="btn">Írok a Polymaindnak →</a>
       </section>

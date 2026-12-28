@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/polysuli/zsebcsomagok', 0.8, 'weekly', newest(pockets.map(courseDate))),
     page('/claude-alapozo', 0.8, 'weekly', newest(courses.filter((c) => COURSE_CANONICAL[c.slug]).map(courseDate))),
     page('/kurzusok', 0.9, 'weekly', coursesDate),
-    page('/vallalati-oktatas', 0.8, 'monthly'),
+    page('/vallalati-oktatas', 0.9, 'monthly', '2026-12-28'), // az oldal tartalmának utolsó érdemi módosítása
     page('/claude-kostolo', 0.8, 'weekly'),
     page('/mentorprogram', 0.7, 'monthly'),
     page('/ingyenes', 0.7, 'weekly', freeDate),

@@ -139,10 +139,11 @@ export const PERSON = {
   '@id': PERSON_ID,
   name: 'Andor Marcsi',
   alternateName: 'Tőke-Andor Mária',
-  jobTitle: 'Vállalkozó, digitáliseszköz-oktató',
+  jobTitle: 'Marketing- és AI-szakértő, vállalati AI-oktató',
   image: `${SITE_URL}/marcsi.png`,
   url: `${SITE_URL}/`,
-  knowsAbout: ['Canva', 'Claude', 'AI képgenerálás', 'Social media hirdetés', 'PolyOS'],
+  sameAs: ['https://www.instagram.com/andormarcsi/'],
+  knowsAbout: ['Vállalati AI-képzés', 'AI-bevezetés cégeknél', 'Canva', 'Claude', 'AI képgenerálás', 'Social media hirdetés', 'PolyOS'],
 };
 
 export const ORGANIZATION = {
@@ -157,6 +158,42 @@ export const ORGANIZATION = {
   image: `${SITE_URL}/opengraph-image.png`,
   inLanguage: 'hu',
 };
+
+// Vállalati oktatás: a szolgáltatás a két programmal és áraival + morzsamenü. Az árak az oldalon látható ajánlatokból jönnek.
+export function companyTrainingSchema(description: string, offers: { id: string; name: string; text: string; priceHuf: number; hourly: boolean }[]) {
+  const url = `${SITE_URL}/vallalati-oktatas`;
+  return [
+    {
+      '@type': 'Service',
+      '@id': `${url}#service`,
+      name: 'Vállalati AI-képzés Claude-dal',
+      alternateName: ['Céges AI-képzés', 'Vállalati Claude-oktatás'],
+      serviceType: 'Vállalati AI-képzés',
+      description,
+      url,
+      image: `${SITE_URL}/ceges/vallalati-ai-kepzes.jpg`,
+      provider: { '@id': ORG_ID },
+      areaServed: { '@type': 'Country', name: 'Magyarország' },
+      audience: { '@type': 'BusinessAudience', audienceType: 'Cégek, céges csapatok' },
+      offers: offers.map((o) => ({
+        '@type': 'Offer',
+        name: o.name,
+        description: o.text,
+        url: `${url}#programok`,
+        price: String(o.priceHuf),
+        priceCurrency: 'HUF',
+        ...(o.hourly ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: String(o.priceHuf), priceCurrency: 'HUF', unitCode: 'HUR', unitText: 'óra' } } : {}),
+      })),
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Kezdőlap', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: 'Vállalati AI-képzés', item: url },
+      ],
+    },
+  ];
+}
 
 export const graph = (...nodes: object[]) => ({ '@context': 'https://schema.org', '@graph': nodes });
 

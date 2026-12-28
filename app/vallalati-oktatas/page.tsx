@@ -5,22 +5,35 @@ import { TrailBall } from '@/components/kkv/TrailBall';
 import { COMPANY_PROGRAMS, TEAM_SIZES } from '@/lib/ceges';
 import { COMPANY, COMPANY_LEGAL_LINE } from '@/lib/company';
 import { FORM_TS_FIELD } from '@/lib/honeypot';
-import { faqPage, graph, ORGANIZATION, type Faq } from '@/lib/seo';
+import { companyTrainingSchema, faqPage, graph, ORGANIZATION, PERSON, type Faq } from '@/lib/seo';
 
-const TITLE = 'Vállalati Claude-oktatás – biztonságosan, mérhetően';
+const TITLE = 'Vállalati AI-képzés: beklódosítjuk a céged';
 const DESCRIPTION =
-  'Gyakorlati Claude-képzés céges csapatoknak a saját folyamataitokon: adatbiztonsági szabályok, közös promptkönyvtár, beállított céges projektek és előtte–utána mérés. Online vagy nálatok.';
+  'Gyakorlati Claude-oktatás céges csapatoknak, a saját feladataitokon. Belső AI-szabályzat, közös promptkönyvtár, beállított céges projektek. Online vagy nálatok.';
 
-// Keresőbe: rövidebb cím (sablonnal ≤ 60 karakter) és leírás (≤ 155); a megosztási (OG) szöveg a hosszabb marad.
-const SEO_TITLE = 'Vállalati Claude-oktatás csapatoknak';
-const SEO_DESCRIPTION = 'Gyakorlati Claude-képzés céges csapatoknak a saját folyamataitokon: adatbiztonsági szabályok, közös promptkönyvtár, előtte–utána mérés. Online vagy nálatok.';
+// Keresőbe: cím ≤ 60, leírás ≤ 155 karakter. Fő kifejezés: „vállalati AI-képzés”, „AI-képzés cégeknek”, „Claude-oktatás”.
+const SEO_TITLE = 'Vállalati AI-képzés cégeknek Claude-dal | Andor Marcsi';
+const SEO_DESCRIPTION = 'AI-képzés céges csapatoknak a saját feladataitokon, Claude-dal. 1 napos workshop 1–15 főnek 245 000 Ft-ért vagy teljes bevezetés, online vagy nálatok.';
+
+const OG_IMAGE = { url: '/ceges/vallalati-ai-kepzes.jpg', width: 1200, height: 630, alt: 'Vállalati AI-képzés Claude-dal – Andor Marcsi' };
 
 export const metadata: Metadata = {
-  title: SEO_TITLE,
+  title: { absolute: SEO_TITLE },
   description: SEO_DESCRIPTION,
   alternates: { canonical: '/vallalati-oktatas' },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: '/vallalati-oktatas', siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website' },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: '/vallalati-oktatas', siteName: 'andormarcsi.hu', locale: 'hu_HU', type: 'website', images: [OG_IMAGE] },
+  twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [OG_IMAGE.url] },
 };
+
+// Munkakörönkénti példák: erre keresnek a cégek (marketing, értékesítés, HR…), és ebből derül ki, mire jó a képzés.
+const ROLES = [
+  ['Marketing', 'Posztok, hírlevelek és kampányszövegek a cég saját hangján, egy közös márkaleírásból.'],
+  ['Értékesítés', 'Ajánlatok előkészítése, megbeszélések összefoglalása, utánkövető e-mailek.'],
+  ['Ügyfélszolgálat', 'Választervezetek a gyakori kérdésekre. Küldés előtt mindig ember nézi át.'],
+  ['HR', 'Álláshirdetések, betanítási anyagok, belső tájékoztatók.'],
+  ['Pénzügy és adminisztráció', 'Táblázatok értelmezése, riportok szövege, szerződések kivonatolása.'],
+  ['Vezetés', 'Döntés-előkészítés, hosszú anyagok kivonata, belső szabályzatok.'],
+] as const;
 
 const QUESTIONS = [
   ['Adatbiztonság', 'Hová kerülnek az adataink?', 'Átnézzük, milyen céges fiókot és beállításokat használjatok, mit szabad és mit nem szabad bemásolni, és hogyan kezeljétek az ügyfél- és személyes adatokat. A végén belső AI-használati szabályzatot kaptok.'],
@@ -44,6 +57,8 @@ const OFFERS = [
     name: 'Céges workshop',
     facts: ['1 nap · 8 óra intenzív', '1–15 fő', 'online vagy nálatok'],
     price: '245 000 Ft',
+    priceHuf: 245000,
+    hourly: false,
     priceNote: 'bruttó · egy nap, létszámtól függetlenül (1–15 fő)',
     text: '8 órás intenzív nap az egész csapatnak egyszerre: biztonságos használat, alap munkamódszer – és a nap végére mindenki megold egy saját, valódi feladatot Claude-dal.',
     items: ['Adatkezelési alapszabályok', 'Gyakorlás a saját anyagaitokon', 'Mindenki a saját feladatával megy haza'],
@@ -55,6 +70,8 @@ const OFFERS = [
     name: 'Bevezetési program',
     facts: ['4 órás blokkokban', 'heti 1–2 alkalom', 'felméréssel kezdve'],
     price: '30 000 Ft / óra',
+    priceHuf: 30000,
+    hourly: true,
     priceNote: 'bruttó · egy 4 órás blokk 120 000 Ft',
     text: 'A képzés mellett felépítjük azt is, amitől a csapat tényleg használni fogja. 4 órás blokkokban, heti 1–2 alkalommal haladunk – annyi blokkot foglaltok, amennyire a csapatnak szüksége van.',
     items: ['Felmérés és mérési alap', 'Kész belső AI-szabályzat', 'Közös promptkönyvtár', 'Beállított céges Claude-projektek', 'Utánkövetés és mérés'],
@@ -72,6 +89,9 @@ const OUTCOMES = [
 
 const FAQ: Faq[] = [
   { q: 'Kell hozzá informatikus vagy technikai előtudás?', a: 'Nem. A képzést úgy építjük fel, hogy az is boldoguljon, aki eddig csak e-mailt írt. A beállításoknál, ahol kell, bevonjuk a rendszergazdát is.' },
+  { q: 'Miért pont Claude, és nem ChatGPT vagy Copilot?', a: 'Azért, mert a Polymaindnál mi is ezzel dolgozunk nap mint nap, és azt tanítom, amit élesben használok. A képzés Claude-ra épül, de amit a feladatok leírásáról, az ellenőrzésről és az adatkezelésről tanultok, azt más AI-eszköznél is használni fogjátok.' },
+  { q: 'Tanul a Claude a céges adatainkból?', a: 'A céges csomagoknál (Team, Enterprise) az Anthropic alapból nem használja modelltanításra, amit beírtok. A személyes fiókoknál ez a beállításoktól függ, ezért az első lépések egyike, hogy rendbe tesszük, ki milyen fiókból dolgozik.' },
+  { q: 'Kötelező AI-képzést tartani a munkatársaknak?', a: 'Az EU AI-rendeletének (AI Act) 4. cikke az AI-t használó cégektől is vár lépéseket a munkatársak AI-jártasságának fejlesztésére. Vizsgát vagy tanúsítványt nem ír elő. A képzés és a belső AI-szabályzat jó alap ehhez, de jogi tanácsadást nem helyettesít.' },
   { q: 'Milyen Claude-előfizetés kell hozzá?', a: 'A felmérésen a csapat mérete és az adatkezelési igények alapján javaslunk csomagot és beállításokat.' },
   { q: 'Mennyibe kerül a céges workshop?', a: 'Egy nap, 8 óra intenzív képzés bruttó 245 000 Ft – létszámtól függetlenül, 1–15 fős csapatnak. Online vagy nálatok.' },
   { q: 'Online vagy személyesen?', a: 'Mindkettő működik: az órák lehetnek online vagy nálatok.' },
@@ -113,12 +133,13 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
 
         <div className="vo-hero-stage">
           <h1 className="vo-hero-title">
-            <span>Claude a</span>
+            <span className="vo-hero-kicker">Vállalati AI-képzés</span>{' '}
+            <span>Claude a</span>{' '}
             <span>csapatodban.</span>
           </h1>
           <figure className="vo-hero-photo">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/ceges/marcsi-sokkezu.webp" alt="Andor Marcsi a földön ülve, sok kézzel: telefon, laptop, kávé, tablet, könyv és egy üres lap – egyszerre minden" width={900} height={1041} />
+            <img src="/ceges/marcsi-sokkezu.webp" alt="Andor Marcsi a földön ülve, sok kézzel: telefon, laptop, kávé, tablet, könyv és egy üres lap – egyszerre minden" width={900} height={1041} fetchPriority="high" />
             {/* A feje fölé tartott lapra írt kérdés (HTML, hogy minden méretben éles maradjon) */}
             <figcaption className="vo-sign">Mit adjunk át <span>Claude-nak?</span></figcaption>
           </figure>
@@ -139,13 +160,32 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
         </p>
         <div className="vo-intro-row">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/ceges/marcsi-szek.webp" alt="Andor Marcsi egy széken ül, újságot olvas" className="vo-intro-img vo-rv" width={759} height={1050} />
+          <img src="/ceges/marcsi-szek.webp" alt="Andor Marcsi, a vállalati AI-képzés oktatója egy széken ül, újságot olvas" className="vo-intro-img vo-rv" width={759} height={1050} loading="lazy" />
           <div className="vo-intro-text vo-rv">
             <p>A Polymaind a saját ügynökségem: nap mint nap ügyfeleknek építünk Claude-dal tartalmat, kampányt és automatizációt. Amit ott élesben bevált, azt hozom el hozzátok.</p>
             <p>Nem elméletet adok le, hanem a ti feladataitokon mutatom meg, mit érdemes átadni a gépnek, és mit nem: ajánlat, ügyfélkommunikáció, riport, belső dokumentáció.</p>
             <p>Marketinges háttérrel, a legfrissebb tudással, valós céges környezetben tesztelve – olyan nyelven, amit a csapat minden tagja ért.</p>
             <a href="#programok" className="vo-btn outline dark">Programok</a>
           </div>
+        </div>
+      </section>
+
+      {/* ── BEKLÓDOSÍTJUK A CÉGED: mire jó, munkakörönként ── */}
+      <section id="mire-jo" className="vo-section vo-white">
+        <div className="vo-wrap">
+          <div className="vo-head">
+            <span className="vo-mono">AI-képzés cégeknek, munkakörökre szabva</span>
+            <h2 className="vo-h2">Beklódosítjuk <span className="vo-acc">a céged.</span></h2>
+            <p className="vo-text">AI-eszközt ma már bárki elő tud fizetni. A legtöbb cég ott akad el, hogy ki, mire és milyen szabályok szerint használja. A képzésen ezt rakjuk össze veletek, a saját munkátokon.</p>
+          </div>
+          <ul className="vo-steps vo-roles">
+            {ROLES.map(([t, d]) => (
+              <li key={t} className="vo-step vo-rv">
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -174,7 +214,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
         <div className="vo-wrap">
           <div className="vo-head">
             <span className="vo-mono">Hogyan dolgozunk</span>
-            <h2 className="vo-h2">Felméréstől a mindennapi használatig.</h2>
+            <h2 className="vo-h2">AI-bevezetés a felméréstől a napi használatig.</h2>
           </div>
           <ol className="vo-steps">
             {STEPS.map(([t, d], i) => (
@@ -193,7 +233,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
         <div className="vo-wrap">
           <div className="vo-head center">
             <span className="vo-mono">Két út, a csapatotokhoz igazítva</span>
-            <h2 className="vo-h2">Programok.</h2>
+            <h2 className="vo-h2">Céges AI-képzések és árak.</h2>
           </div>
           <div className="vo-plans two">
             {OFFERS.map((o) => (
@@ -247,7 +287,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
       <section id="gyik" className="vo-section vo-wrap vo-narrow">
         <div className="vo-head">
           <span className="vo-mono">GYIK</span>
-          <h2 className="vo-h2">Gyakori kérdések.</h2>
+          <h2 className="vo-h2">Gyakori kérdések a céges AI-képzésről.</h2>
         </div>
         <div className="vo-faq">
           {FAQ.map((f) => (
@@ -257,6 +297,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
             </details>
           ))}
         </div>
+        <p className="vo-text vo-more">Egyedül vállalkozol, vagy előbb te próbálnád ki? Nézd meg a <Link href="/claude-kostolo">Claude-kóstoló workshopot</Link>, a <Link href="/mentorprogram">Claude-mentorprogramot</Link> vagy a <Link href="/polysuli">PolySuli online anyagait</Link>.</p>
       </section>
 
       {/* ── AJÁNLATKÉRÉS ── */}
@@ -325,7 +366,7 @@ export default async function CompanyTrainingPage({ searchParams }: { searchPara
       </footer>
 
       <TrailBall selector=".vo h1, .vo h2" fromMotion={false} color="coral" />
-      <JsonLd data={graph(ORGANIZATION, faqPage(FAQ))} />
+      <JsonLd data={graph(ORGANIZATION, PERSON, ...companyTrainingSchema(SEO_DESCRIPTION, OFFERS), faqPage(FAQ))} />
     </div>
   );
 }

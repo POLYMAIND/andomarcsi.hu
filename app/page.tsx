@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { ModuleLesson } from '@/components/CanvaKalauzSection';
@@ -74,6 +75,14 @@ export default async function Home() {
       <MobileTabBar loggedIn={!!user} />
 
       <div className="page kkv-after">
+        {/* CÉGEKNEK: a vállalati AI-képzés a fő irány, ezért ez az első blokk */}
+        <section id="cegeknek" className="card dark stack" style={{ '--gap': '18px' } as React.CSSProperties}>
+          <div className="eyebrow">Cégeknek</div>
+          <h2 className="h2">Beklódosítjuk a céged.</h2>
+          <p className="lead" style={{ maxWidth: 720 }}>Vállalati AI-képzés a csapatod saját feladatain, Claude-dal. Egynapos workshop 1–15 főnek, vagy teljes bevezetés szabályzattal és közös promptkönyvtárral. Online vagy nálatok.</p>
+          <div><Link href="/vallalati-oktatas" className="btn amber">Vállalati AI-képzés részletei</Link></div>
+        </section>
+
         {/* KIEMELT: CLAUDE ALAPOZÓ VÁLLALKOZÁSOKNAK – videó, 4 rész, ár, mit kapsz */}
         <ClaudeAlapozoSection course={foundation} lessons={foundationLessons} promo={hasPromo} />
 
