@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { gaCheckoutMeta } from '@/lib/ga';
 import { getCurrentUser } from '@/lib/auth';
+import { COMPANY_BILLING_FIELDS } from '@/lib/company-billing';
 import { SITE_URL } from '@/lib/config';
 import { FORM_TS_FIELD, tooFastSince } from '@/lib/honeypot';
 import { MENTOR_TOPICS } from '@/lib/polyakademia';
@@ -71,7 +72,7 @@ export async function POST(request: NextRequest) {
       customer_creation: 'always',
       invoice_creation: { enabled: true },
       billing_address_collection: 'required',
-      tax_id_collection: { enabled: true },
+      custom_fields: COMPANY_BILLING_FIELDS,
       allow_promotion_codes: true,
       line_items: [
         {

@@ -1,3 +1,4 @@
+import { companyBillingFrom } from '@/lib/company-billing';
 import { unstable_cache } from 'next/cache';
 import type Stripe from 'stripe';
 import { stripe } from '@/lib/stripe';
@@ -87,7 +88,7 @@ async function fetchOrders(): Promise<Order[]> {
       created: new Date(cs.created * 1000).toISOString(),
       name: d?.name ?? '',
       email: d?.email ?? cs.customer_email ?? '',
-      company: d?.business_name ?? '',
+      company: companyBillingFrom(cs).company ?? d?.business_name ?? '',
       item: kind === 'course' ? courseTitle.get(cs.metadata?.course_id ?? '') ?? 'Kurzus' : kind === 'mentor' ? 'Mentorprogram – 10 online óra' : kind === 'kostolo' ? 'Claude-kóstoló – részvételi díj' : kind === 'workshop' ? `${cs.metadata?.workshop_name || 'Workshop'} – részvételi díj` : 'Egyszeri fizetés',
       amount: Math.round(cs.amount_total / 100),
       refunded: Math.round((charge?.amount_refunded ?? 0) / 100),
