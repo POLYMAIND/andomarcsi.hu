@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { gaCheckoutMeta } from '@/lib/ga';
 import type Stripe from 'stripe';
 import { getCurrentUser } from '@/lib/auth';
+import { COMPANY_BILLING_FIELDS } from '@/lib/company-billing';
 import { SITE_URL, SUBSCRIPTION } from '@/lib/config';
 import { formatHuf } from '@/lib/format';
 import { hufToStripe, stripe } from '@/lib/stripe';
@@ -39,7 +40,7 @@ export async function POST(request: NextRequest) {
     locale: 'hu',
     allow_promotion_codes: true,
     billing_address_collection: 'required',
-    tax_id_collection: { enabled: true },
+    custom_fields: COMPANY_BILLING_FIELDS,
   };
 
   let session: Stripe.Checkout.Session;
@@ -134,7 +135,7 @@ async function guestCourseCheckout(courseId: string, consentAt: string, request:
     locale: 'hu',
     allow_promotion_codes: true,
     billing_address_collection: 'required',
-    tax_id_collection: { enabled: true },
+    custom_fields: COMPANY_BILLING_FIELDS,
     customer_creation: 'always',
     invoice_creation: { enabled: true },
     line_items: [

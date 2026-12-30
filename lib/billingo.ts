@@ -2,6 +2,8 @@
 // Beállítás (Vercel): BILLINGO_API_KEY (Billingo → Beállítások → API), opcionálisan BILLINGO_BLOCK_ID (számlatömb).
 // Alanyi adómentes (AAM) számla, bankkártyás (online) fizetés, „fizetve” állapotban, e-számlaként, e-mailben kiküldve.
 import type Stripe from 'stripe';
+import { companyBillingFrom } from '@/lib/company-billing';
+import { stripe } from '@/lib/stripe';
 import { createAdminClient } from '@/lib/supabase/server';
 import { KOSTOLO } from '@/lib/kostolo';
 
@@ -48,6 +50,7 @@ export function customerFromStripe(d: {
   email?: string | null;
   address?: Stripe.Address | null;
   tax_ids?: { type: string; value: string | null }[] | null;
+  huTaxNumber?: string | null; // a saját mezőben megadott magyar adószám (lib/company-billing.ts) – ez az elsődleges
 }): BillingCustomer {
   const a = d.address;
   return {
@@ -57,7 +60,7 @@ export function customerFromStripe(d: {
     postCode: a?.postal_code || '',
     city: a?.city || '',
     address: [a?.line1, a?.line2].filter(Boolean).join(', '),
-    taxNumber: d.tax_ids?.find((t) => t.value)?.value ?? null,
+    taxNumber: d.huTaxNumber ?? d.tax_ids?.find((t) => t.value)?.value ?? null,
   };
 }
 
@@ -166,11 +169,12 @@ export async function invoiceForCheckout(session: Stripe.Checkout.Session, opts?
   const admin = createAdminClient();
   const { data: course } = courseId ? await admin.from('courses').select('title').eq('id', courseId).maybeSingle() : { data: null };
   const d = session.customer_details;
+  const billing = companyBillingFrom(session);
   await issueInvoice({
     stripeRef: session.id,
     kind: 'checkout',
     userId: opts?.userId ?? session.metadata?.user_id ?? session.client_reference_id ?? null,
-    customer: customerFromStripe({ name: d?.business_name || d?.name, email: d?.email ?? session.customer_email, address: d?.address, tax_ids: d?.tax_ids }),
+    customer: customerFromStripe({ name: billing.company || d?.business_name || d?.name, huTaxNumber: billing.taxNumber, email: d?.email ?? session.customer_email, address: d?.address, tax_ids: d?.tax_ids }),
     amountHuf: Math.round((session.amount_total ?? 0) / 100),
     description: session.metadata?.plan === 'workshop'
       ? `${session.metadata.workshop_name || 'Élő workshop'} – élő workshop részvételi díja (szolgáltatás)`
@@ -188,6 +192,11 @@ export async function invoiceForSubscription(inv: Stripe.Invoice, opts?: { retry
   const admin = createAdminClient();
   const customerId = typeof inv.customer === 'string' ? inv.customer : inv.customer?.id;
   const { data: profile } = customerId ? await admin.from('profiles').select('id').eq('stripe_customer_id', customerId).maybeSingle() : { data: null };
+  // A céges adatokat az előfizetés indításakor kértük be: a Checkout sessionből olvassuk vissza, a megújításoknál is.
+  const sub = inv.parent?.subscription_details?.subscription;
+  const subId = typeof sub === 'string' ? sub : sub?.id;
+  const session = subId ? (await stripe().checkout.sessions.list({ subscription: subId, limit: 1 })).data[0] : undefined;
+  const billing = companyBillingFrom(session ?? {});
   const line = inv.lines?.data?.[0];
   const period = line?.period
     ? ` (${new Date(line.period.start * 1000).toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest' })} – ${new Date(line.period.end * 1000).toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest' })})`
@@ -196,7 +205,7 @@ export async function invoiceForSubscription(inv: Stripe.Invoice, opts?: { retry
     stripeRef: inv.id,
     kind: 'subscription',
     userId: profile?.id ?? null,
-    customer: customerFromStripe({ name: inv.customer_name, email: inv.customer_email, address: inv.customer_address, tax_ids: inv.customer_tax_ids }),
+    customer: customerFromStripe({ name: billing.company || inv.customer_name, huTaxNumber: billing.taxNumber, email: inv.customer_email, address: inv.customer_address, tax_ids: inv.customer_tax_ids }),
     amountHuf: Math.round(inv.amount_paid / 100),
     description: `Tudástár-tagság – havi előfizetés${period}`,
   }, opts);
