@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/auth';
 import { formatMoney } from '@/lib/format';
 import { SeatBar } from '@/components/SeatBar';
-import { parseKostoloEntry } from '@/lib/kostolo';
+import { isSeated, parseKostoloEntry } from '@/lib/kostolo';
 import { loadWorkshops, seatTone, workshopPrice, type Workshop } from '@/lib/workshops';
 
 export const metadata: Metadata = { title: 'Workshopok' };
@@ -21,8 +21,8 @@ export default async function WorkshopsPage() {
 
   const stats = (w: Workshop) => {
     const rows = (data ?? []).filter((r) => r.program === w.program).map((r) => ({ email: r.email, ...parseKostoloEntry(r.message, r.handled_at) }));
-    const seated = rows.filter((r) => r.status === 'paid' || r.status === 'confirmed');
-    const seatedEmails = new Set(seated.map((r) => r.email));
+    const seated = rows.filter((r) => isSeated(r.status));
+    const seatedEmails = new Set(seated.filter((r) => r.status !== 'gift').map((r) => r.email));
     const daysLeft = Math.ceil((Date.parse(w.startsAt) - now) / DAY);
     return {
       seated: seated.length,

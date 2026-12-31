@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { budapestLocalToIso, slugify } from '@/lib/format';
-import { loadWorkshop, RESERVED_SLUGS, WORKSHOP_DB_PREFIX } from '@/lib/workshops';
+import { giftHead, parseKostoloEntry, withEntryDetails } from '@/lib/kostolo';
+import { loadWorkshop, workshopSeatsTaken, RESERVED_SLUGS, WORKSHOP_DB_PREFIX } from '@/lib/workshops';
 
 // A program mező mondja meg, melyik workshophoz tartozik a jelentkezés (és azt is ellenőrzi, hogy workshop-jelentkezés-e).
 const target = async (formData: FormData) => {
@@ -33,7 +34,59 @@ export async function deleteEntry(formData: FormData) {
   revalidatePath(w.path);
 }
 
+// Ajándékhely felvétele (id nélkül), vagy egy résztvevő adatainak szerkesztése. Levelet és számlát egyik sem küld.
+export async function saveParticipant(formData: FormData) {
+  const { supabase } = await requireAdmin();
+  const w = await loadWorkshop({ program: s(formData, 'program') }, { drafts: true });
+  if (!w) throw new Error('Ismeretlen workshop');
+  const id = s(formData, 'id');
+  const back = (msg: string): never => redirect(`/admin/workshop/${w.slug}/resztvevo/${id || 'uj'}?hiba=${encodeURIComponent(msg)}`);
+
+  const name = s(formData, 'name').slice(0, 120);
+  const company = s(formData, 'company').slice(0, 160);
+  const email = s(formData, 'email').toLowerCase().slice(0, 200);
+  const details = {
+    phone: s(formData, 'phone').slice(0, 40),
+    account: s(formData, 'account').slice(0, 80),
+    diet: s(formData, 'diet').replace(/\s+/g, ' ').slice(0, 300),
+    task: s(formData, 'task').replace(/\r\n/g, '\n').slice(0, 2000),
+  };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back('Az e-mail-cím formátuma hibás.');
+
+  if (id) {
+    const { data: row } = await supabase.from('company_inquiries').select('message, handled_at').eq('id', id).eq('program', w.program).maybeSingle();
+    if (!row) return back('Ez a résztvevő már nincs meg.');
+    const gift = parseKostoloEntry(row.message, row.handled_at).status.startsWith('gift');
+    // Aki még fizethet, azt nem írjuk felül: közben a fizetés rögzítése ugyanezt a szöveget módosíthatja.
+    if (!gift && !row.handled_at) back('Csak foglalt hely adatai szerkeszthetők.');
+    if (!gift && (!name || !email)) back('A név és az e-mail-cím kötelező.');
+    const { error } = await supabase
+      .from('company_inquiries')
+      .update({ name: name || GIFT_NAME, company, email, message: withEntryDetails(row.message, details) })
+      .eq('id', id)
+      .eq('program', w.program);
+    if (error) back(`Nem sikerült menteni: ${error.message}`);
+  } else {
+    if ((await workshopSeatsTaken(w.program)) >= w.seats) back('Nincs több szabad hely.');
+    const now = new Date();
+    const { error } = await supabase.from('company_inquiries').insert({
+      program: w.program,
+      name: name || GIFT_NAME,
+      company,
+      email,
+      message: withEntryDetails(giftHead(now), details),
+      source: 'kezi',
+      handled_at: now.toISOString(),
+    });
+    if (error) back(`Nem sikerült menteni: ${error.message}`);
+  }
+  revalidatePath('/admin', 'layout');
+  revalidatePath(w.path);
+  redirect(`/admin/workshop/${w.slug}?mentve=${id ? 'resztvevo' : 'ajandek'}`);
+}
+
 // ── Workshop meghirdetése / szerkesztése (az admin űrlapról)
+const GIFT_NAME = 'Ajándékhely (név később)';
 const s = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const n = (f: FormData, k: string) => {
   const v = parseInt(s(f, k).replace(/\s/g, ''), 10);

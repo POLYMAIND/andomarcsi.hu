@@ -221,7 +221,7 @@ export default async function AdminPage() {
     ...workshop.slice(0, 10).map((e) => {
       const k = parseKostoloEntry(e.message, e.handled_at);
       const w = workshopByProgram(e.program);
-      const what = `${k.status === 'paid' ? 'helyet foglalt' : k.status === 'waitlist' ? 'várólistára került' : k.status === 'confirmed' ? 'helyet kapott' : 'jelentkezett, de nem fizetett'} · ${w?.name ?? 'workshop'}`;
+      const what = `${k.status === 'paid' ? 'helyet foglalt' : k.status === 'waitlist' ? 'várólistára került' : k.status === 'gift' ? 'ajándékhelyet kapott' : k.status === 'gift_released' ? 'ajándékhelye visszavonva' : k.status === 'confirmed' ? 'helyet kapott' : 'jelentkezett, de nem fizetett'} · ${w?.name ?? 'workshop'}`;
       return { at: e.created_at, kind: 'workshop' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what, amount: k.status === 'paid' ? (k.amount ?? undefined) : undefined, href: w ? `/admin/workshop/${w.slug}` : '/admin/workshop' };
     }),
     ...companies.slice(0, 10).map((e) => ({ at: e.created_at, kind: 'ceges' as const, who: e.company ? `${e.name} · ${e.company}` : e.name, what: e.program === 'workshop' ? 'céges workshop' : e.program === 'bevezetes' ? 'bevezetési program' : 'jelentkezés', href: '/admin/ceges' })),

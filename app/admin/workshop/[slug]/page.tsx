@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth';
 import { formatDate, formatMoney } from '@/lib/format';
 import { ConfirmButton } from '@/components/ConfirmButton';
-import { parseKostoloEntry, type KostoloEntry, type KostoloStatus } from '@/lib/kostolo';
+import { isSeated, parseKostoloEntry, type KostoloEntry, type KostoloStatus } from '@/lib/kostolo';
 import { SeatBar } from '@/components/SeatBar';
 import { loadWorkshop, seatTone, workshopPrice } from '@/lib/workshops';
 import { deleteEntry, toggleSeat } from '../actions';
@@ -23,9 +23,11 @@ const gap = (g: string) => ({ '--gap': g }) as React.CSSProperties;
 const STATUS: Record<KostoloStatus, string> = {
   paid: 'Fizetve',
   confirmed: 'Kézzel visszaigazolva',
+  gift: 'Ajándékhely',
   waitlist: 'Várólista',
   unpaid: 'Nem fizetett',
   released: 'Fizetett, hely visszavonva',
+  gift_released: 'Ajándékhely, visszavonva',
 };
 
 export default async function WorkshopDetailPage({ params, searchParams }: Props) {
@@ -42,17 +44,18 @@ export default async function WorkshopDetailPage({ params, searchParams }: Props
     .returns<Row[]>();
   const all: Entry[] = (data ?? []).map((r) => ({ ...r, ...parseKostoloEntry(r.message, r.handled_at) }));
 
-  const seated = all.filter((e) => e.status === 'paid' || e.status === 'confirmed');
+  const seated = all.filter((e) => isSeated(e.status));
   const waitlist = all.filter((e) => e.status === 'waitlist');
+  const giftsReleased = all.filter((e) => e.status === 'gift_released');
   // Aki fizetésre indult, de nem fizetett. Ha közben mégis megvette (ugyanazzal az e-maillel van foglalt helye), nem kell rá írni.
-  const seatedEmails = new Set(seated.map((e) => e.email));
+  const seatedEmails = new Set(seated.filter((e) => e.status !== 'gift').map((e) => e.email));
   const unpaid = all.filter((e) => (e.status === 'unpaid' || e.status === 'released') && !seatedEmails.has(e.email)).reverse();
   const free = Math.max(0, w.seats - seated.length);
   const revenue = seated.reduce((s, e) => s + (e.amount ?? 0), 0);
   const price = workshopPrice(w);
   const diets = seated.filter((e) => e.diet);
   const daysLeft = Math.ceil((Date.parse(w.startsAt) - Date.now()) / 864e5);
-  const bcc = (list: Entry[]) => `mailto:?bcc=${encodeURIComponent(list.map((e) => e.email).join(','))}&subject=${encodeURIComponent(w.name)}`;
+  const bcc = (list: Entry[]) => `mailto:?bcc=${encodeURIComponent([...new Set(list.map((e) => e.email).filter(Boolean))].join(','))}&subject=${encodeURIComponent(w.name)}`;
 
   const table = (rows: Entry[], opts: { seat: 'give' | 'take'; showTask?: boolean }) => (
     <div className="table-wrap">
@@ -65,13 +68,14 @@ export default async function WorkshopDetailPage({ params, searchParams }: Props
             <tr key={e.id}>
               <td className="vb-who"><b>{e.name}</b>{e.company && <span className="muted">{e.company}</span>}<span className="muted">{formatDate(e.created_at)}</span></td>
               <td className="vb-who">
-                <a href={`mailto:${e.email}?subject=${encodeURIComponent(w.name)}`}>{e.email}</a>
+                {e.email ? <a href={`mailto:${e.email}?subject=${encodeURIComponent(w.name)}`}>{e.email}</a> : <span className="muted">—</span>}
                 {e.phone && <a href={`tel:${e.phone}`} className="muted">{e.phone}</a>}
               </td>
               <td className="vb-who">{isKostolo && <span>{e.account || '—'}</span>}{e.diet ? <span className="ws-diet">🍽 {e.diet}</span> : !isKostolo && <span className="muted">—</span>}</td>
               {opts.showTask && <td className="ws-task">{e.task || <span className="muted">—</span>}</td>}
               <td><span className={`ws-st s-${e.status}`}>{STATUS[e.status]}</span>{e.amount ? <span className="ws-amt">{formatMoney(e.amount)}</span> : null}</td>
               <td className="ws-act">
+                {(isSeated(e.status) || e.status === 'gift_released') && <Link className="btn light sm" href={`/admin/workshop/${w.slug}/resztvevo/${e.id}`}>Szerkesztés</Link>}
                 <form action={toggleSeat}>
                   <input type="hidden" name="id" value={e.id} />
                   <input type="hidden" name="program" value={w.program} />
@@ -113,7 +117,9 @@ export default async function WorkshopDetailPage({ params, searchParams }: Props
         </div>
       </header>
 
-      {mentve && <div className="notice ok">Elmentve.{w.published ? ` A nyilvános oldal: andormarcsi.hu${w.path}` : ' A workshop még vázlat: pipáld be a „Megjelenik az oldalon” mezőt, ha élesíteni szeretnéd.'}</div>}
+      {mentve === 'ajandek' && <div className="notice ok">Az ajándékhely bekerült, a szabad helyek száma eggyel csökkent. Levelet nem küldtem ki.</div>}
+      {mentve === 'resztvevo' && <div className="notice ok">A résztvevő adatai elmentve.</div>}
+      {mentve === '1' && <div className="notice ok">Elmentve.{w.published ? ` A nyilvános oldal: andormarcsi.hu${w.path}` : ' A workshop még vázlat: pipáld be a „Megjelenik az oldalon” mezőt, ha élesíteni szeretnéd.'}</div>}
 
       <section className="adm-kpis">
         <div className="adm-kpi">
@@ -143,6 +149,7 @@ export default async function WorkshopDetailPage({ params, searchParams }: Props
       <section className="card stack" style={gap('14px')}>
         <div className="row between">
           <h2 className="h3" style={{ margin: 0 }}>Résztvevők <span className="muted adm-small">· {seated.length} fő</span></h2>
+          {free > 0 && <Link className="btn sm" href={`/admin/workshop/${w.slug}/resztvevo/uj`}>+ Ajándékhely</Link>}
         </div>
         {seated.length ? table(seated, { seat: 'take', showTask: true }) : <p className="muted" style={{ margin: 0 }}>Még nincs befizetett hely.</p>}
         {diets.length > 0 && (
@@ -152,6 +159,13 @@ export default async function WorkshopDetailPage({ params, searchParams }: Props
           </div>
         )}
       </section>
+
+      {giftsReleased.length > 0 && (
+        <section className="card stack" style={gap('14px')}>
+          <h2 className="h3" style={{ margin: 0 }}>Visszavont ajándékhelyek <span className="muted adm-small">· most nem foglalnak helyet</span></h2>
+          {table(giftsReleased, { seat: 'give' })}
+        </section>
+      )}
 
       {waitlist.length > 0 && (
         <section className="card stack" style={gap('14px')}>

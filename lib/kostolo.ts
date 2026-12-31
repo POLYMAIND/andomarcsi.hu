@@ -42,9 +42,11 @@ export function kostoloPrice(now: number = Date.now()) {
 export const CLAUDE_ACCOUNT_OPTIONS = ['Igen, van fizetős fiókom', 'Csak ingyenes fiókom van', 'Még nincs fiókom'];
 
 // ── Admin: a jelentkezés (company_inquiries, program = 'kostolo') szöveges mezőjének feldolgozása.
-// A message első sora az állapot: „[FIZETVE 29 900 Ft · 2026. 12. 01. · cs_…]”, „VÁRÓLISTA” vagy „[Fizetésre indult]”,
+// A message első sora az állapot: „[FIZETVE 29 900 Ft · 2026. 12. 01. · cs_…]”, „[AJÁNDÉK · 2026. 12. 31.]”, „VÁRÓLISTA” vagy „[Fizetésre indult]”,
 // utána „Kulcs: érték” sorok (lásd app/api/kostolo/route.ts). A handled_at jelzi, hogy a hely foglalt.
-export type KostoloStatus = 'paid' | 'confirmed' | 'waitlist' | 'unpaid' | 'released';
+export type KostoloStatus = 'paid' | 'confirmed' | 'gift' | 'waitlist' | 'unpaid' | 'released' | 'gift_released';
+// Foglalt helyet jelentő állapotok (= handled_at kitöltve).
+export const isSeated = (s: KostoloStatus) => s === 'paid' || s === 'confirmed' || s === 'gift';
 export type KostoloEntry = { status: KostoloStatus; amount: number | null; phone: string; account: string; diet: string; task: string };
 
 export function parseKostoloEntry(message: string, handledAt: string | null): KostoloEntry {
@@ -52,7 +54,8 @@ export function parseKostoloEntry(message: string, handledAt: string | null): Ko
   const head = lines[0] ?? '';
   const paid = head.match(/^\[FIZETVE ([^·]+?) Ft\b/);
   const amount = paid ? Number(paid[1].replace(/\D/g, '')) || null : null;
-  const status: KostoloStatus = handledAt ? (paid ? 'paid' : 'confirmed') : paid ? 'released' : head === 'VÁRÓLISTA' ? 'waitlist' : 'unpaid';
+  const gift = head.startsWith('[AJÁNDÉK');
+  const status: KostoloStatus = gift ? (handledAt ? 'gift' : 'gift_released') : handledAt ? (paid ? 'paid' : 'confirmed') : paid ? 'released' : head === 'VÁRÓLISTA' ? 'waitlist' : 'unpaid';
   const f = { phone: '', account: '', diet: '', task: '' };
   let inTask = false;
   for (const l of lines.slice(/^\[|^VÁRÓLISTA$/.test(head) ? 1 : 0)) {
@@ -64,4 +67,29 @@ export function parseKostoloEntry(message: string, handledAt: string | null): Ko
     else if (inTask) f.task += `\n${l}`;
   }
   return { status, amount, ...f };
+}
+
+export type EntryDetails = Pick<KostoloEntry, 'phone' | 'account' | 'diet' | 'task'>;
+
+export const giftHead = (now: Date = new Date()) => `[AJÁNDÉK · ${now.toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest' })}]`;
+
+// A jelentkezés szövege az adminban szerkesztett adatokkal. Az állapotsor (fizetés összege, Stripe-azonosító) változatlan marad,
+// és azok a sorok is, amelyeket nem ismerünk fel – így szerkesztéskor nem vész el adat.
+export function withEntryDetails(message: string, d: EntryDetails): string {
+  const lines = (message ?? '').split('\n');
+  const hasHead = /^\[|^VÁRÓLISTA$/.test(lines[0] ?? '');
+  // Ajándékhelynél az állapotsor végén helykitöltő szöveg is állhat („Név és e-mail később pótlandó.”): szerkesztéskor lekerül.
+  const head = hasHead ? (lines[0].startsWith('[AJÁNDÉK') ? lines[0].replace(/\].*$/, ']') : lines[0]) : '';
+  const known = /^(Telefon|Claude-fiók|Étkezési igény|Heti nyűg|Megjegyzés): /;
+  const taskAt = lines.findIndex((l) => /^(Heti nyűg|Megjegyzés): /.test(l));
+  const rest = lines.slice(hasHead ? 1 : 0, taskAt < 0 ? undefined : taskAt).filter((l) => l.trim() && !known.test(l));
+  const taskKey = taskAt >= 0 && lines[taskAt].startsWith('Heti nyűg: ') ? 'Heti nyűg' : 'Megjegyzés';
+  return [
+    head,
+    ...rest,
+    d.phone && `Telefon: ${d.phone}`,
+    d.account && `Claude-fiók: ${d.account}`,
+    d.diet && `Étkezési igény: ${d.diet}`,
+    d.task && `${taskKey}: ${d.task}`,
+  ].filter(Boolean).join('\n');
 }
