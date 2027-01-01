@@ -8,7 +8,7 @@ import { HIGGSFIELD_AFFILIATE_URL, REEL_GUIDE_PATH } from '@/lib/affiliate';
 
 export const metadata: Metadata = {
   title: 'Így készülnek a Reeljeim – ingyenes PDF',
-  description: 'Forgatás nélküli, animált Reel öt lépésben: a saját promptjaim, a valódi kreditszámok és az eszközök, amikkel dolgozom. Ingyenes, 3 oldalas PDF.',
+  description: 'Forgatás nélküli, animált Reel öt lépésben: a saját promptjaim, a valódi kreditszámok és az eszközök, amikkel dolgozom. Ingyenes, 4 oldalas PDF.',
   alternates: { canonical: REEL_GUIDE_PATH },
   ...(HIGGSFIELD_AFFILIATE_URL ? {} : { robots: { index: false } }),
 };
@@ -150,7 +150,7 @@ export default function ReelGuideLanding() {
         <div style={row}>
         <div className="stack" style={{ ...main, ...gap('18px') }}>
         <h2 className="h2">Kéred a teljes leírást?</h2>
-        <p className="lead" style={{ color: 'var(--ink)' }}>Három oldal PDF: az öt lépés, a kép- és a mozgásprompt, a költség, és amire figyelj, hogy ne menjen kárba a kredited. Előfizetés nélkül is a tiéd.</p>
+        <p className="lead" style={{ color: 'var(--ink)' }}>Négy oldal PDF: az öt lépés, a kép- és a mozgásprompt, a költség, a Higgsfield bekötése a Claude-ba, és amire figyelj, hogy ne menjen kárba a kredited. Előfizetés nélkül is a tiéd.</p>
         <div style={{ width: '100%', maxWidth: 560, background: '#fff', borderRadius: 24, padding: 20 }}>
           <LeadMagnetForm magnet="igy-keszulnek-a-reeljeim" button="Kérem" />
         </div>
