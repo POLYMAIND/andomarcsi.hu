@@ -29,6 +29,17 @@ const steps = [
 
 const numbers = [['45 mp', 'a kész Reel'], ['8', 'mozgó klip'], ['207', 'kredit a nyolc klipre'], ['0', 'forgatási nap']];
 
+const row = { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 'clamp(24px, 4vw, 56px)' } as React.CSSProperties;
+const main = { flex: '1 1 460px', minWidth: 'min(100%, 260px)' } as React.CSSProperties;
+
+function Animal({ name, alt, w, h, max }: { name: string; alt: string; w: number; h: number; max: number }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`${IMG}/${name}.webp`} alt={alt} width={w} height={h} loading="lazy"
+      style={{ flex: '0 1 auto', width: `min(70%, ${max}px)`, height: 'auto', margin: '0 auto', display: 'block' }} />
+  );
+}
+
 export default function ReelGuideLanding() {
   return (
     <div className="page">
@@ -68,7 +79,8 @@ export default function ReelGuideLanding() {
             <figcaption className="muted" style={{ marginTop: 10, fontSize: 15 }}>A kész jelenet</figcaption>
           </figure>
         </div>
-        <ol style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        <div style={row}>
+        <ol style={{ ...main, listStyle: 'none', margin: 0, padding: 0 }}>
           {steps.map(([t, d], i) => (
             <li key={t} style={{ display: 'grid', gridTemplateColumns: '32px minmax(0, 1fr)', gap: 12, padding: '16px 0', borderTop: '1px solid var(--line)' }}>
               <span className="mono" style={{ color: 'var(--purple)', paddingTop: 2 }}>{i + 1}</span>
@@ -76,11 +88,18 @@ export default function ReelGuideLanding() {
             </li>
           ))}
         </ol>
+        <Animal name="hod" alt="Fekete-fehér hód narancs sisakban, tervrajzzal" w={562} h={760} max={290} />
+        </div>
       </section>
 
       <section className="card stack" style={gap('18px')}>
-        <h2 className="h2">Ezzel a prompttal táncol a kecske.</h2>
-        <p className="lead">Cseréld ki benne az állatot, a tárgyat és a mozdulatot. Az utolsó mondatot hagyd benne, attól lesz könnyen kivágható.</p>
+        <div style={row}>
+          <div className="stack" style={{ ...main, ...gap('18px') }}>
+            <h2 className="h2">Ezzel a prompttal táncol a kecske.</h2>
+            <p className="lead">Cseréld ki benne az állatot, a tárgyat és a mozdulatot. Az utolsó mondatot hagyd benne, attól lesz könnyen kivágható.</p>
+          </div>
+          <Animal name="polip" alt="Fekete-fehér polip narancs telefonkagylóval" w={700} h={579} max={300} />
+        </div>
         <figure className="guide-prompt" style={{ margin: 0 }}>
           <figcaption><span className="mono">Prompt · Seedance 2.0, 5 mp, 3:4</span><CopyButton text={PROMPT} /></figcaption>
           <pre style={{ whiteSpace: 'pre-wrap' }}>{PROMPT}</pre>
@@ -97,6 +116,8 @@ export default function ReelGuideLanding() {
             </div>
           ))}
         </div>
+        <div style={row}>
+          <div className="stack" style={{ ...main, ...gap('20px') }}>
         <p className="lead" style={{ maxWidth: 680 }}>
           A képek ezen felül vannak, darabonként 1–2 kredit, és a próbálkozás is fogyaszt. A Higgsfield Plus csomagjában havi 1200 kredit van,
           ebből nagyjából öt ilyen videó jön ki. Elsőre egy jelenetet csinálj: az 5 másodperces klip nekem 22,5 kredit volt.
@@ -105,9 +126,14 @@ export default function ReelGuideLanding() {
           Saját fogyasztás, 2026. december 31. A csomag adatai a <a href="https://higgsfield.ai/pricing" target="_blank" rel="noopener nofollow" style={{ textDecoration: 'underline' }}>Higgsfield árlistájáról</a>, 2027. január 1-jén.
           Előfizetés előtt nézd meg a friss árat.
         </p>
+          </div>
+          <Animal name="horcsog" alt="Fekete-fehér hörcsög narancs nyakkendőben fut a mókuskerékben" w={647} h={760} max={320} />
+        </div>
       </section>
 
       <section id="higgsfield" className="card stack" style={{ ...gap('20px'), scrollMarginTop: 24 }}>
+        <div style={row}>
+        <div className="stack" style={{ ...main, ...gap('20px') }}>
         <h2 className="h2">Mielőtt regisztrálsz</h2>
         <div className="stack" style={{ ...gap('12px'), maxWidth: 680, lineHeight: 1.6, fontSize: 17 }}>
           <p style={{ margin: 0 }}><b>Legyen kész a szöveged.</b> Aki új fiókot nyit a linkemen, annak a Higgsfield jelenleg legfeljebb 50% kedvezményt ad az első fizetésre, de csak a regisztrációtól számított három órán át. A pontos ajánlatot náluk látod.</p>
@@ -115,13 +141,21 @@ export default function ReelGuideLanding() {
           <p style={{ margin: 0 }}><b>Nézd meg, melyik modell van a csomagban.</b> A Starterben a Seedance 2.0-nak csak a Fast és a Mini változata van. Én a teljes 2.0-t használom, az a Plusban van benne.</p>
         </div>
         <HiggsfieldLink>Megnyitom a Higgsfieldet</HiggsfieldLink>
+        </div>
+        <Animal name="pingvin" alt="Fekete-fehér pingvin búvárszemüvegben, naptárral a kezében" w={440} h={760} max={290} />
+        </div>
       </section>
 
       <section id="kerem" className="card amber stack" style={{ ...gap('18px'), scrollMarginTop: 24 }}>
+        <div style={row}>
+        <div className="stack" style={{ ...main, ...gap('18px') }}>
         <h2 className="h2">Kéred a teljes leírást?</h2>
         <p className="lead" style={{ color: 'var(--ink)' }}>Három oldal PDF: az öt lépés, a kép- és a mozgásprompt, a költség, és amire figyelj, hogy ne menjen kárba a kredited. Előfizetés nélkül is a tiéd.</p>
         <div style={{ width: '100%', maxWidth: 560, background: '#fff', borderRadius: 24, padding: 20 }}>
           <LeadMagnetForm magnet="igy-keszulnek-a-reeljeim" button="Kérem" />
+        </div>
+        </div>
+        <Animal name="kecske2" alt="Fekete-fehér kecske kalapban, bőrönddel" w={412} h={760} max={270} />
         </div>
       </section>
 
