@@ -60,7 +60,7 @@ export default function ReelGuideLanding() {
           <a href="#kerem" style={{ textDecoration: 'underline', textUnderlineOffset: 4, fontWeight: 600 }}>Előbb a PDF-et kérem, ingyen van</a>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <video src={`${IMG}/video.mp4`} poster={`${IMG}/borito.jpg`} controls playsInline preload="none" width={720} height={1280}
+          <video src={`${IMG}/video-v2.mp4`} poster={`${IMG}/video-borito.jpg`} controls playsInline preload="none" width={720} height={1280}
             style={{ width: 'min(100%, 340px)', height: 'auto', borderRadius: 24, background: 'var(--ink)' }} />
         </div>
       </section>
