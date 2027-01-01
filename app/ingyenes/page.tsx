@@ -5,6 +5,7 @@ import { SiteNav } from '@/components/SiteNav';
 import { getCurrentUser } from '@/lib/auth';
 import { getCatalog } from '@/lib/data';
 import { publicResources } from '@/lib/resources';
+import { HIGGSFIELD_AFFILIATE_URL, REEL_GUIDE_PATH } from '@/lib/affiliate';
 import { soonLabel } from '@/lib/types';
 import { JsonLd } from '@/components/JsonLd';
 import { ORGANIZATION, collectionPage, graph } from '@/lib/seo';
@@ -63,6 +64,14 @@ export default async function FreeResourcesPage() {
         <section className="stack" style={gap('16px')}>
           <h2 className="h2" style={{ margin: '8px 0 0' }}>Letölthető PDF-ek</h2>
           <div className="grid" style={{ '--min': '280px', '--gap': '16px' } as React.CSSProperties}>
+            {HIGGSFIELD_AFFILIATE_URL && (
+              <Link href={REEL_GUIDE_PATH} className="card stack ing-card" style={{ ...gap('12px'), padding: 32 }}>
+                <span className="pill ok" style={{ alignSelf: 'flex-start' }}>PDF · ingyenes</span>
+                <strong className="h3">Így készülnek a Reeljeim</strong>
+                <span className="muted" style={{ fontSize: 15 }}>Forgatás nélküli, animált Reel öt lépésben, a promptjaimmal és a valódi költséggel. Affiliate linket tartalmaz.</span>
+                <span style={{ fontWeight: 700, marginTop: 'auto' }}>Megnézem →</span>
+              </Link>
+            )}
             {pdfs.map((r) => (
               <Link key={r.id} href={`/ingyenes/${r.slug}`} className="card stack ing-card" style={{ ...gap('12px'), padding: 32 }}>
                 <span className="pill ok" style={{ alignSelf: 'flex-start' }}>PDF · ingyenes</span>

@@ -8,6 +8,11 @@ export const LEAD_MAGNETS: Record<string, { file: string; filename: string; land
     filename: 'Claude_Dashboard_Motion_ingyenes_segedlet.pdf',
     landing: '/ingyenes/claude-dashboard-motion',
   },
+  'igy-keszulnek-a-reeljeim': {
+    file: 'private/segedlet/igy-keszulnek-a-reeljeim.pdf',
+    filename: 'Igy_keszulnek_a_Reeljeim_Andor_Marcsi.pdf',
+    landing: '/ingyenes/igy-keszulnek-a-reeljeim',
+  },
 };
 
 export const leadCookieName = (slug: string) => `lm_${slug}`;

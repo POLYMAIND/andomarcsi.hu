@@ -1,3 +1,4 @@
+import { HIGGSFIELD_AFFILIATE_URL, REEL_GUIDE_PATH } from '@/lib/affiliate';
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/config';
 import { publicCatalog } from '@/lib/public-catalog';
@@ -34,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page('/mentorprogram', 0.7, 'monthly'),
     page('/ingyenes', 0.7, 'weekly', freeDate),
     page('/ingyenes/claude-dashboard-motion', 0.7, 'monthly'),
+    ...(HIGGSFIELD_AFFILIATE_URL ? [page(REEL_GUIDE_PATH, 0.7, 'monthly')] : []),
     ...courses.filter((c) => !COURSE_CANONICAL[c.slug]).map((c) => page(`/kurzusok/${c.slug}`, 0.8, 'weekly', courseDate(c))),
     // zsebcsomagok és ingyenes útmutatók (/kurzusok/zseb-…, /kurzusok/ingyenes-…): önálló, megvásárolható oldalak
     ...pockets.map((c) => page(`/kurzusok/${c.slug}`, 0.6, 'monthly', courseDate(c))),
